@@ -3,21 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Lienzo Minimalista - Estudio de Dibujo</title>
+    <title>Yoshi Picture - Estudio de Dibujo</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Inter & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <style>
-        body {
+        html, body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             user-select: none;
             -webkit-user-select: none;
+            touch-action: manipulation;
+            overscroll-behavior: none;
         }
 
-        /* Patrón sutil de transparencia para el fondo del lienzo */
+        .font-artistic {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .yoshi-brand-btn {
+            background-image: linear-gradient(120deg, #18181b 0%, #27272a 35%, #4f46e5 55%, #db2777 78%, #ea580c 100%);
+            background-size: 240% 240%;
+            background-position: 0% 50%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-position 0.6s ease, filter 0.35s ease;
+        }
+
+        .yoshi-brand-btn:hover {
+            background-position: 100% 50%;
+            transform: scale(1.06) translateY(-1px);
+            filter: drop-shadow(0 3px 10px rgba(99, 102, 241, 0.25));
+            animation: gradientShift 2.5s ease infinite;
+        }
+
+        .yoshi-brand-btn:active {
+            transform: scale(0.96);
+        }
+
+        button, label, input, [role="button"] {
+            touch-action: manipulation;
+        }
+
         .checkerboard {
             background-color: #ffffff;
             background-image: 
@@ -29,7 +64,6 @@
             background-position: 0 0, 0 10px, 10px -10px, -10px 0;
         }
 
-        /* Estilizado minimalista para los sliders */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
@@ -55,7 +89,6 @@
             transform: scale(1.15);
         }
 
-        /* Scrollbar ultra limpia */
         ::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -76,7 +109,6 @@
 
     <!-- ==================== PANTALLA DE INICIO (GALERÍA DE BORRADORES) ==================== -->
     <div id="home-screen" class="fixed inset-0 bg-zinc-50 z-50 flex flex-col overflow-hidden">
-        <!-- Cabecera de Inicio -->
         <header class="bg-white border-b border-zinc-200 px-4 sm:px-8 py-4 flex items-center justify-between gap-4 shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center shadow-xs">
@@ -85,7 +117,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-lg font-semibold text-zinc-900 tracking-tight">Estudio de Dibujo</h1>
+                    <h1 class="text-base sm:text-lg font-semibold text-zinc-900 tracking-tight">Yoshi Picture</h1>
                     <p class="text-xs text-zinc-500">Tus borradores guardados localmente</p>
                 </div>
             </div>
@@ -98,40 +130,31 @@
             </button>
         </header>
 
-        <!-- Cuadrícula de Borradores -->
         <div class="flex-1 overflow-y-auto p-4 sm:p-8">
             <div class="max-w-5xl mx-auto">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Borradores recientes</h2>
-                    <span id="drafts-count-label" class="text-xs text-zinc-400">0 proyectos</span>
+                    <span id="drafts-count-label" class="text-xs text-zinc-400">0 borradores</span>
                 </div>
-                <div id="drafts-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    <!-- Tarjetas generadas dinámicamente -->
-                </div>
+                <div id="drafts-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
             </div>
         </div>
     </div>
 
     <!-- ==================== VISTA DEL EDITOR DE DIBUJO ==================== -->
-    <!-- Barra Superior Minimalista y Responsiva -->
-    <header class="bg-white border-b border-zinc-200 px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0 shadow-2xs">
-        
-        <!-- Izquierda: Inicio -->
-        <div class="flex items-center gap-1.5 order-1">
-            <button id="btn-go-home" type="button" title="Guardar y volver al Inicio" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-700 text-xs font-medium transition-colors cursor-pointer">
-                <svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <header class="bg-white border-b border-zinc-200 px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2 z-20 shrink-0 shadow-2xs">
+        <div class="flex items-center gap-2.5 shrink-0">
+            <button id="btn-go-home" type="button" title="Guardar y volver al Inicio" class="flex items-center justify-center p-2 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-700 transition-colors cursor-pointer">
+                <svg class="w-5 h-5 text-zinc-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                     <polyline points="9 22 9 12 15 12 15 22"/>
                 </svg>
-                <span class="hidden sm:inline">Inicio</span>
             </button>
+            <button id="btn-brand-home" type="button" title="Guardar y volver al Inicio" class="hidden sm:inline-block font-artistic text-xl sm:text-2xl font-bold tracking-tight select-none cursor-pointer yoshi-brand-btn px-1 py-0.5 rounded-lg">Yoshi Picture</button>
         </div>
 
-        <!-- Centro: Selector de Colores Personalizables (2 en celular, 9 en escritorio) -->
-        <div class="flex items-center justify-center gap-1.5 sm:gap-2 order-2 overflow-x-auto py-1 px-1">
-            <div id="color-palette" class="flex items-center gap-1.5 py-1 px-1 shrink-0" title="Teclas 1-9 para elegir • Doble clic o clic derecho para editar color">
-                <!-- Generado dinámicamente por JS -->
-            </div>
+        <div class="flex items-center justify-center gap-1.5 sm:gap-2 overflow-x-auto py-1 px-1">
+            <div id="color-palette" class="flex items-center gap-1.5 py-1 px-1 shrink-0" title="Teclas 1-9 para elegir • Doble clic o clic derecho para editar color"></div>
             
             <div class="h-5 w-px bg-zinc-200 mx-0.5 shrink-0"></div>
             
@@ -142,8 +165,7 @@
             </label>
         </div>
 
-        <!-- Derecha: Importar Imagen, Descargar y Ocultar/Mostrar Panel Lateral -->
-        <div class="flex items-center gap-1.5 sm:gap-2 order-3">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <label for="input-import-image" title="Importar imagen al lienzo" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-700 text-xs font-medium transition-colors cursor-pointer">
                 <svg class="w-3.5 h-3.5 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
@@ -165,14 +187,14 @@
         </div>
     </header>
 
-    <!-- Área Principal: Lienzo + Barra Flotante Secundaria + Panel Lateral -->
+    <!-- Área Principal -->
     <main class="flex-1 flex relative overflow-hidden">
 
-        <!-- BARRA FLOTANTE SECUNDARIA (Panel de funciones flotante con límite horizontal y 2 filas) -->
-        <div id="secondary-bar-wrapper" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none w-full max-w-[330px] sm:max-w-[370px] px-2">
-            <div id="secondary-toolbar" class="pointer-events-auto flex flex-wrap items-center justify-center gap-1 bg-white/95 backdrop-blur-xs border border-zinc-200/90 shadow-md rounded-2xl px-2 py-1.5 transition-all duration-200 w-full">
-                <!-- Botón Capas (antes de deshacer) -->
-                <button id="btn-toggle-panel" type="button" title="Capas" class="p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer shrink-0">
+        <!-- BARRA FLOTANTE SECUNDARIA -->
+        <div id="secondary-bar-wrapper" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center pointer-events-none max-w-[94vw]">
+            <div id="secondary-toolbar" class="pointer-events-auto flex flex-wrap items-center justify-center gap-1 max-w-[330px] sm:max-w-[370px] bg-white/95 backdrop-blur-xs border border-zinc-200/90 shadow-md rounded-2xl px-2 py-1.5 transition-all duration-200">
+                <!-- Capas -->
+                <button id="btn-toggle-layers-popover" type="button" title="Abrir/Cerrar Capas" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="12 2 2 7 12 12 22 7 12 2"/>
                         <polyline points="2 17 12 22 22 17"/>
@@ -180,11 +202,10 @@
                     </svg>
                 </button>
 
-                <!-- Separador después de Capas -->
-                <div class="secondary-divider h-4 w-px bg-zinc-200 mx-0.5 shrink-0"></div>
+                <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
 
                 <!-- Deshacer -->
-                <button id="btn-undo" type="button" title="Deshacer último trazo o acción de capa (Ctrl+Z)" class="p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer shrink-0">
+                <button id="btn-undo" type="button" title="Deshacer (Ctrl+Z)" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 7v6h6"/>
                         <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
@@ -192,18 +213,17 @@
                 </button>
 
                 <!-- Rehacer -->
-                <button id="btn-redo" type="button" title="Rehacer acción deshecha (Ctrl+Y)" class="p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer shrink-0">
+                <button id="btn-redo" type="button" title="Rehacer (Ctrl+Y)" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 7v6h-6"/>
                         <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
                     </svg>
                 </button>
 
-                <!-- Separador después de Rehacer -->
-                <div class="secondary-divider h-4 w-px bg-zinc-200 mx-0.5 shrink-0"></div>
+                <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
 
-                <!-- Botón Pincel (después de rehacer) -->
-                <button id="tool-brush" type="button" title="Pincel (B) • Pulsa de nuevo para configurar" class="p-2 rounded-xl transition-all bg-zinc-900 text-white shadow-xs cursor-pointer shrink-0">
+                <!-- Pincel -->
+                <button id="tool-brush" type="button" title="Pincel (B) • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all bg-zinc-900 text-white shadow-xs cursor-pointer">
                     <svg id="icon-brush-tool" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
                     </svg>
@@ -213,8 +233,8 @@
                     </svg>
                 </button>
 
-                <!-- Botón Borrador (después del pincel) -->
-                <button id="tool-eraser" type="button" title="Borrador (E) • Pulsa de nuevo para configurar" class="p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer shrink-0">
+                <!-- Borrador -->
+                <button id="tool-eraser" type="button" title="Borrador (E) • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
                     <svg id="icon-eraser-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
                         <path d="M22 21H7"/>
@@ -226,11 +246,8 @@
                     </svg>
                 </button>
 
-                <!-- Separador después de Borrador -->
-                <div class="secondary-divider h-4 w-px bg-zinc-200 mx-0.5 shrink-0"></div>
-
-                <!-- Mano: Mover / Desplazar el lienzo (antes de transformar) -->
-                <button id="tool-pan" type="button" title="Mover lienzo (Mano • Barra espaciadora)" class="p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-all cursor-pointer shrink-0">
+                <!-- Mano: Mover, hacer zoom y girar lienzo -->
+                <button id="tool-pan" type="button" title="Mover, acercar o girar lienzo (Mano • Barra espaciadora)" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-all cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
                         <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
@@ -239,18 +256,28 @@
                     </svg>
                 </button>
 
-                <!-- Transformar / Recortar / Opacidad / Invertir -->
-                <button id="btn-secondary-transform" type="button" title="Transformar, recortar, opacidad e invertir" class="p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer shrink-0">
+                <!-- Restablecer vista (Zoom 100% y Rotación 0°) -->
+                <button id="btn-reset-view" type="button" title="Restablecer zoom y rotación del lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                </button>
+
+                <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
+
+                <!-- Transformar -->
+                <button id="btn-secondary-transform" type="button" title="Transformar, recortar, opacidad e invertir" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6 2v14a2 2 0 0 0 2 2h14"/>
                         <path d="M18 22V8a2 2 0 0 0-2-2H2"/>
                     </svg>
                 </button>
 
-                <div class="secondary-divider h-4 w-px bg-zinc-200 mx-0.5 shrink-0"></div>
+                <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
 
                 <!-- Lupa Acercar -->
-                <button id="btn-zoom-in" type="button" title="Acercar lienzo" class="p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer shrink-0">
+                <button id="btn-zoom-in" type="button" title="Acercar lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"/>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -260,7 +287,7 @@
                 </button>
 
                 <!-- Lupa Alejar -->
-                <button id="btn-zoom-out" type="button" title="Alejar lienzo" class="p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer shrink-0">
+                <button id="btn-zoom-out" type="button" title="Alejar lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"/>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -268,47 +295,21 @@
                     </svg>
                 </button>
 
-                <div class="secondary-divider h-4 w-px bg-zinc-200 mx-0.5 shrink-0"></div>
-
-                <!-- Difuminar -->
-                <button id="tool-smudge" type="button" title="Difuminar: Suavizar bordes y extender pigmento existente (Pulsa de nuevo para configurar)" class="p-2 rounded-xl text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-all cursor-pointer shrink-0">
-                    <svg id="icon-smudge-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-                    </svg>
-                    <svg id="icon-smudge-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                    </svg>
-                </button>
-
-                <!-- Mezclar -->
-                <button id="tool-mix" type="button" title="Mezclar: Fusionar colores distintos para crear nuevos tonos (Pulsa de nuevo para configurar)" class="p-2 rounded-xl text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-all cursor-pointer shrink-0">
-                    <svg id="icon-mix-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="9.5" cy="12" r="5.5"/>
-                        <circle cx="14.5" cy="12" r="5.5"/>
-                    </svg>
-                    <svg id="icon-mix-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                    </svg>
-                </button>
-
-                <div class="secondary-divider h-4 w-px bg-zinc-200 mx-0.5 shrink-0"></div>
+                <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
 
                 <!-- Botón plegar barra secundaria -->
-                <button id="btn-toggle-secondary" type="button" title="Ocultar barra de funciones" class="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer shrink-0">
+                <button id="btn-toggle-secondary" type="button" title="Ocultar barra de funciones" class="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer">
                     <svg id="icon-secondary-chevron" class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="18 15 12 9 6 15"/>
                     </svg>
                 </button>
             </div>
 
-            <!-- Panel Flotante de Capas / Configuración desplegable desde la barra de funciones -->
-            <aside id="layers-panel" class="pointer-events-auto mt-2 w-72 max-w-[90vw] max-h-[65vh] bg-white/95 backdrop-blur-xs border border-zinc-200/90 rounded-2xl shadow-xl flex flex-col overflow-hidden transition-all duration-200 hidden">
+            <!-- PANEL FLOTANTE DESPLEGABLE (CAPAS Y CONFIGURACIÓN DE HERRAMIENTAS) -->
+            <aside id="layers-panel" class="pointer-events-auto hidden mt-2 w-72 sm:w-80 max-w-[92vw] max-h-[72vh] bg-white/95 backdrop-blur-xs border border-zinc-200/90 rounded-2xl shadow-xl flex-col overflow-hidden">
                 
                 <!-- VISTA 1: PANEL DE CAPAS -->
                 <div id="panel-view-layers" class="flex-1 flex flex-col overflow-hidden">
-                    <!-- Encabezado de Capas -->
                     <div class="px-3.5 py-2.5 border-b border-zinc-100 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -326,7 +327,7 @@
                                 </svg>
                                 <span>Nueva</span>
                             </button>
-                            <button id="btn-collapse-panel-layers" type="button" title="Cerrar panel" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer">
+                            <button id="btn-collapse-panel-layers" type="button" title="Cerrar" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="18" y1="6" x2="6" y2="18"/>
                                     <line x1="6" y1="6" x2="18" y2="18"/>
@@ -335,19 +336,14 @@
                         </div>
                     </div>
 
-                    <!-- Control de Opacidad de la Capa Activa -->
                     <div class="px-3.5 py-2 border-b border-zinc-100 bg-zinc-50/60 flex items-center justify-between gap-2.5">
                         <span class="text-[11px] font-medium text-zinc-500 shrink-0">Opacidad capa</span>
                         <input type="range" id="layer-opacity-range" min="1" max="100" value="100" class="flex-1">
                         <span id="layer-opacity-val" class="text-[11px] font-medium text-zinc-700 w-8 text-right tabular-nums">100%</span>
                     </div>
 
-                    <!-- Lista de Capas -->
-                    <div id="layers-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5">
-                        <!-- Las tarjetas de capa se renderizan aquí -->
-                    </div>
+                    <div id="layers-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 max-h-60"></div>
 
-                    <!-- Pie del Panel: Limpiar capa activa o reiniciar todo -->
                     <div class="p-2.5 border-t border-zinc-100 bg-zinc-50/50 flex items-center justify-between gap-2">
                         <button id="btn-clear-layer" type="button" title="Borrar contenido de la capa actual" class="flex-1 py-1.5 px-2.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-600 hover:text-zinc-900 text-xs font-medium transition-colors cursor-pointer">
                             Limpiar capa
@@ -358,9 +354,8 @@
                     </div>
                 </div>
 
-                <!-- VISTA 2: CONFIGURACIÓN INDEPENDIENTE DE HERRAMIENTA -->
+                <!-- VISTA 2: CONFIGURACIÓN DE HERRAMIENTA -->
                 <div id="panel-view-settings" class="hidden flex-1 flex-col overflow-hidden">
-                    <!-- Encabezado con Botón Regresar a Capas + Cerrar Panel -->
                     <div class="px-3.5 py-2.5 border-b border-zinc-100 flex items-center justify-between gap-2">
                         <button id="btn-back-to-layers" type="button" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 text-xs font-medium transition-colors cursor-pointer">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -370,7 +365,7 @@
                         </button>
                         <div class="flex items-center gap-1.5">
                             <span id="settings-tool-title" class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Pincel</span>
-                            <button id="btn-collapse-panel-settings" type="button" title="Cerrar panel" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer">
+                            <button id="btn-collapse-panel-settings" type="button" title="Cerrar" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="18" y1="6" x2="6" y2="18"/>
                                     <line x1="6" y1="6" x2="18" y2="18"/>
@@ -379,24 +374,78 @@
                         </div>
                     </div>
 
-                    <!-- Opciones de Configuración -->
-                    <div class="flex-1 overflow-y-auto p-3.5 space-y-4">
-                        <!-- Vista Previa Visual del Trazo -->
-                        <div class="bg-zinc-50 checkerboard border border-zinc-200/80 rounded-xl p-2 flex items-center justify-center h-20 overflow-hidden">
-                            <canvas id="settings-stroke-preview" width="220" height="72" class="w-full h-full object-contain"></canvas>
+                    <div class="flex-1 overflow-y-auto p-3.5 space-y-4 max-h-[60vh]">
+                        <!-- Vista Previa Visual del Trazo con botón + para elegir pinceles -->
+                        <div class="space-y-2">
+                            <div class="relative bg-zinc-50 border border-zinc-200/80 rounded-xl p-2 flex items-center justify-center h-20 overflow-hidden">
+                                <canvas id="settings-stroke-preview" width="240" height="72" class="w-full h-full object-contain"></canvas>
+                                <span id="active-brush-badge" class="hidden absolute bottom-1.5 left-2 text-[10px] font-medium text-zinc-500 bg-white/90 px-1.5 py-0.5 rounded-md border border-zinc-200/70 truncate max-w-[165px]">Pincel Clásico</span>
+                                <button id="btn-toggle-brush-library" type="button" title="Explorar y personalizar pinceles" class="hidden absolute top-1.5 right-1.5 w-7 h-7 rounded-lg bg-white hover:bg-zinc-900 text-zinc-700 hover:text-white border border-zinc-200 shadow-2xs flex items-center justify-center transition-colors cursor-pointer">
+                                    <svg id="icon-brush-lib-plus" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                                        <line x1="12" y1="5" x2="12" y2="19"/>
+                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- Biblioteca desplegable de pinceles personalizables (4 por sección + estrella de personalizados) -->
+                            <div id="brush-library-drawer" class="hidden bg-zinc-50/90 border border-zinc-200/90 rounded-xl p-2.5 space-y-2">
+                                <div class="flex items-center justify-between px-0.5">
+                                    <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Biblioteca de pinceles</span>
+                                    <button id="btn-save-custom-brush" type="button" class="text-[11px] font-medium text-zinc-700 hover:text-zinc-900 bg-white hover:bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer">
+                                        + Guardar actual
+                                    </button>
+                                </div>
+                                <div id="brush-presets-list" class="space-y-1.5"></div>
+                                <div id="brush-pagination-bar" class="flex items-center justify-center gap-1 pt-1 border-t border-zinc-200/70 flex-wrap"></div>
+                            </div>
                         </div>
 
-                        <!-- Tipo de Punta (Solo para Pincel y Borrador, arriba de Tamaño) -->
+                        <!-- Acabado / Estilo del Trazo (Solo para Pincel) -->
+                        <div id="settings-style-group">
+                            <span class="block text-xs font-medium text-zinc-700 mb-2">Acabado del trazo</span>
+                            <div class="grid grid-cols-3 gap-1 bg-zinc-100 p-1 rounded-xl border border-zinc-200/70">
+                                <button id="settings-style-solid" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-white text-zinc-900 shadow-2xs transition-all cursor-pointer">
+                                    Sólido
+                                </button>
+                                <button id="settings-style-soft" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">
+                                    Difuso
+                                </button>
+                                <button id="settings-style-grain" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">
+                                    Textura
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Nivel de Difusión -->
+                        <div id="settings-blur-group" class="hidden">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="settings-blur" class="text-xs font-medium text-zinc-700">Difusión</label>
+                                <span id="settings-blur-label" class="text-xs font-semibold text-zinc-900 tabular-nums">65%</span>
+                            </div>
+                            <input type="range" id="settings-blur" min="10" max="100" value="65" class="w-full">
+                        </div>
+
+                        <!-- Nivel de Textura / Grano -->
+                        <div id="settings-grain-group" class="hidden">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="settings-grain" class="text-xs font-medium text-zinc-700">Textura</label>
+                                <span id="settings-grain-label" class="text-xs font-semibold text-zinc-900 tabular-nums">75%</span>
+                            </div>
+                            <input type="range" id="settings-grain" min="10" max="100" value="75" class="w-full">
+                        </div>
+
+                        <!-- Tipo de Punta (Solo para Pincel y Borrador) -->
                         <div id="settings-tip-group">
-                            <span class="block text-xs font-medium text-zinc-700 mb-1.5">Tipo de Punta</span>
+                            <span class="block text-xs font-medium text-zinc-700 mb-2">Tipo de Punta</span>
                             <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-xl border border-zinc-200/70">
-                                <button id="settings-tip-round" type="button" class="flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-medium bg-white text-zinc-900 shadow-2xs transition-all cursor-pointer">
+                                <button id="settings-tip-round" type="button" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-medium bg-white text-zinc-900 shadow-2xs transition-all cursor-pointer">
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                                         <line x1="5" y1="12" x2="19" y2="12"/>
                                     </svg>
                                     <span>Redondo</span>
                                 </button>
-                                <button id="settings-tip-tapered" type="button" class="flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">
+                                <button id="settings-tip-tapered" type="button" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
                                         <path d="M2 12C6 10.5 9.5 8.5 12 8.5C14.5 8.5 18 10.5 22 12C18 13.5 14.5 15.5 12 15.5C9.5 15.5 6 13.5 2 12Z"/>
                                     </svg>
@@ -415,7 +464,7 @@
                         </div>
 
                         <!-- Tamaño Independiente (1px - 250px) -->
-                        <div>
+                        <div class="pt-2 border-t border-zinc-100">
                             <div class="flex items-center justify-between mb-1.5">
                                 <label for="settings-size" class="text-xs font-medium text-zinc-700">Tamaño</label>
                                 <span id="settings-size-label" class="text-xs font-semibold text-zinc-900 tabular-nums">10px</span>
@@ -423,7 +472,7 @@
                             <input type="range" id="settings-size" min="1" max="250" value="10" class="w-full">
                         </div>
 
-                        <!-- Opacidad / Intensidad Independiente -->
+                        <!-- Opacidad -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
                                 <label id="settings-opacity-title" for="settings-opacity" class="text-xs font-medium text-zinc-700">Opacidad</label>
@@ -448,31 +497,24 @@
         
         <!-- Contenedor Central del Lienzo -->
         <div id="workspace" class="flex-1 flex items-center justify-center p-3 sm:p-8 overflow-hidden relative bg-zinc-100/80 touch-none cursor-none">
-            <!-- Marco del Lienzo con sombra suave y fondo de transparencia -->
-            <div id="canvas-wrapper" class="relative checkerboard shadow-lg rounded-lg overflow-hidden border border-zinc-300/80 bg-white origin-center cursor-none shrink-0 touch-none">
-                <!-- Los elementos <canvas> de cada capa se apilan aquí dinámicamente -->
-                <!-- Canvas temporal para previsualizar el trazo activo con opacidad limpia y punta fina -->
+            <div id="canvas-wrapper" style="touch-action: none;" class="relative checkerboard shadow-lg rounded-lg overflow-hidden border border-zinc-300/80 bg-white origin-center cursor-none shrink-0">
                 <canvas id="active-stroke-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
             </div>
 
             <!-- Capa interactiva para Transformar / Recortar Imagen o Capa -->
             <div id="transform-overlay" class="hidden fixed inset-0 z-30 pointer-events-none">
-                <!-- Recuadro de transformación sincronizado en pantalla -->
                 <div id="transform-box" class="pointer-events-auto absolute border-2 border-zinc-900 bg-zinc-900/5 cursor-move" style="box-shadow: 0 0 0 1px rgba(255,255,255,0.9);">
-                    <!-- Tirador superior de rotación -->
                     <div id="handle-rotate" title="Arrastrar para rotar" class="absolute -top-8 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-white border-2 border-zinc-900 shadow-sm flex items-center justify-center cursor-grab">
                         <div class="w-1.5 h-1.5 rounded-full bg-zinc-900"></div>
                     </div>
                     <div id="handle-rotate-line" class="absolute -top-3.5 left-1/2 -translate-x-1/2 w-0.5 h-3.5 bg-zinc-900 pointer-events-none"></div>
 
-                    <!-- Tiradores en las 4 esquinas para escalar / recortar -->
                     <div data-handle="nw" title="Escalar / Recortar" class="transform-handle absolute -top-2 -left-2 w-4 h-4 rounded-full bg-white border-2 border-zinc-900 shadow-xs cursor-nwse-resize"></div>
                     <div data-handle="ne" title="Escalar / Recortar" class="transform-handle absolute -top-2 -right-2 w-4 h-4 rounded-full bg-white border-2 border-zinc-900 shadow-xs cursor-nesw-resize"></div>
                     <div data-handle="sw" title="Escalar / Recortar" class="transform-handle absolute -bottom-2 -left-2 w-4 h-4 rounded-full bg-white border-2 border-zinc-900 shadow-xs cursor-nesw-resize"></div>
                     <div data-handle="se" title="Escalar / Recortar" class="transform-handle absolute -bottom-2 -right-2 w-4 h-4 rounded-full bg-white border-2 border-zinc-900 shadow-xs cursor-nwse-resize"></div>
                 </div>
 
-                <!-- Barra flotante inferior con Transformar, Recortar, Opacidad e Invertir -->
                 <div class="pointer-events-auto fixed bottom-5 left-1/2 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 bg-white border border-zinc-200 shadow-xl rounded-2xl px-3 py-2 max-w-[95vw]">
                     <button id="btn-mode-transform" type="button" class="px-2.5 py-1 rounded-xl bg-zinc-900 text-white text-xs font-medium transition-colors cursor-pointer">
                         Transformar
@@ -481,7 +523,6 @@
                         Recortar
                     </button>
                     <div class="h-4 w-px bg-zinc-200 mx-0.5"></div>
-                    <!-- Control rápido de opacidad -->
                     <div class="flex items-center gap-1.5 px-1.5" title="Opacidad">
                         <span class="text-[11px] font-medium text-zinc-500">Opacidad</span>
                         <input type="range" id="transform-opacity-range" min="1" max="100" value="100" class="w-16 sm:w-20">
@@ -501,7 +542,7 @@
                 </div>
             </div>
 
-            <!-- Cursor visual flotante (fuera de canvas-wrapper para coincidir al píxel incluso con zoom) -->
+            <!-- Cursor visual flotante -->
             <div id="brush-cursor" class="pointer-events-none fixed rounded-full border border-zinc-900/75 bg-white/10 -translate-x-1/2 -translate-y-1/2 hidden z-30" style="box-shadow: 0 0 0 1px rgba(255,255,255,0.85);">
                 <span class="w-1 h-1 rounded-full bg-zinc-900/80 block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></span>
             </div>
@@ -513,13 +554,13 @@
         <span id="toast-msg">Mensaje</span>
     </div>
 
-    <!-- Modal Minimalista de Tamaño de Lienzo -->
+    <!-- Modal Minimalista de Tamaño de Lienzo al Crear Nuevo Dibujo -->
     <div id="canvas-size-modal" class="fixed inset-0 bg-zinc-900/30 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
         <div class="bg-white border border-zinc-200 rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
             <div class="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
                 <div>
                     <h3 class="text-sm font-semibold text-zinc-900">Tamaño del Lienzo</h3>
-                    <p class="text-xs text-zinc-500 mt-0.5">Selecciona un formato predeterminado o define medidas personalizadas</p>
+                    <p class="text-xs text-zinc-500 mt-0.5">Selecciona un formato predeterminado (doble clic) o define medidas personalizadas</p>
                 </div>
                 <button id="close-size-modal" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -530,26 +571,20 @@
             </div>
 
             <div class="p-5 space-y-5">
-                <!-- Presets visuales -->
                 <div>
                     <span class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2.5">Formatos Predeterminados</span>
-                    <div id="preset-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <!-- Generados dinámicamente con vista previa visual -->
-                    </div>
+                    <div id="preset-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
                 </div>
 
-                <!-- Sección Personalizada con Vista Previa Dinámica -->
                 <div class="pt-4 border-t border-zinc-100">
                     <span class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-3">Tamaño Personalizado</span>
                     <div class="flex flex-col sm:flex-row items-center gap-4 bg-zinc-50 p-3.5 rounded-xl border border-zinc-200/80">
-                        <!-- Vista previa visual dinámica -->
                         <div class="w-24 h-24 shrink-0 bg-white rounded-lg border border-zinc-200/90 flex items-center justify-center p-2 relative">
                             <div id="custom-aspect-box" class="bg-zinc-900/10 border-2 border-zinc-800 rounded-[3px] transition-all duration-150 flex items-center justify-center" style="width: 56px; height: 56px;">
                                 <span id="custom-ratio-label" class="text-[9px] font-semibold text-zinc-700">1:1</span>
                             </div>
                         </div>
 
-                        <!-- Inputs Ancho / Alto -->
                         <div class="flex-1 w-full grid grid-cols-2 gap-3">
                             <div>
                                 <label for="input-canvas-w" class="block text-xs font-medium text-zinc-600 mb-1">Ancho (px)</label>
@@ -565,7 +600,7 @@
             </div>
 
             <div class="px-5 py-3.5 bg-zinc-50 border-t border-zinc-100 flex items-center justify-between gap-3">
-                <span class="text-[11px] text-zinc-500">Define las dimensiones de tu nuevo lienzo.</span>
+                <span class="text-[11px] text-zinc-500">Define las dimensiones antes de comenzar tu dibujo.</span>
                 <div class="flex items-center gap-2">
                     <button id="cancel-size-modal" type="button" class="px-3.5 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 text-xs font-medium transition-colors cursor-pointer">
                         Cancelar
@@ -580,17 +615,24 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Bloquear zoom accidental por doble toque o pellizco nativo en el navegador móvil
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', (e) => {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    if (e.cancelable) e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, { passive: false });
+
+            document.addEventListener('gesturestart', (e) => {
+                if (e.cancelable) e.preventDefault();
+            }, { passive: false });
+
             // --- PALETA POR DEFECTO (9 COLORES) ---
             const DEFAULT_COLORS = [
-                '#18181b', // 1 - Negro tinta
-                '#71717a', // 2 - Gris neutro
-                '#ef4444', // 3 - Rojo coral
-                '#f97316', // 4 - Naranja
-                '#eab308', // 5 - Amarillo
-                '#22c55e', // 6 - Verde
-                '#06b6d4', // 7 - Cian
-                '#3b82f6', // 8 - Azul
-                '#a855f7'  // 9 - Violeta
+                '#18181b', '#71717a', '#ef4444', '#f97316', '#eab308',
+                '#22c55e', '#06b6d4', '#3b82f6', '#a855f7'
             ];
 
             let savedColors = null;
@@ -606,71 +648,117 @@
                 savedColors = null;
             }
 
+            // --- PINCEL CLÁSICO ORIGINAL + CATÁLOGO DE 24 PINCELES ---
+            const DEFAULT_BRUSH_PRESETS = [
+                { id: 'classic-brush', name: 'Pincel Clásico', engine: 'classic', style: 'solid', size: 10, opacity: 1, stabilizer: 0.75, tip: 'round', taper: 0.75, blur: 65, grain: 75, builtIn: true },
+                { id: 'vector-pen', name: 'Pluma vectorial', engine: 'vector-smooth', style: 'solid', stampType: 'solid-round', size: 14, opacity: 1, stabilizer: 0.75, tip: 'tapered', taper: 0.95, minWidthRatio: 0.05, velocityWeight: 0.65, spacing: 0.08, blur: 0, grain: 0, builtIn: true },
+                { id: 'styled-brush', name: 'Pincel con estilo', engine: 'vector-smooth', style: 'solid', stampType: 'solid-round', size: 22, opacity: 1, stabilizer: 0.7, tip: 'tapered', taper: 0.9, minWidthRatio: 0.04, velocityWeight: 0.5, spacing: 0.08, exitTaperOnly: true, blur: 0, grain: 0, builtIn: true },
+                { id: 'pencil-2', name: 'Lápiz (#2)', style: 'grain', stampType: 'noise-round', size: 7, opacity: 0.75, stabilizer: 0.45, tip: 'tapered', taper: 0.5, minWidthRatio: 0.35, spacing: 0.15, grain: 40, blur: 0, builtIn: true },
+                { id: 'pencil-1', name: 'Lápiz (#1)', style: 'grain', stampType: 'soft-noise-round', size: 18, opacity: 0.65, stabilizer: 0.4, tip: 'tapered', taper: 0.55, minWidthRatio: 0.3, spacing: 0.15, grain: 55, blur: 45, randomRotate: true, builtIn: true },
+                { id: 'vector-marker', name: 'Rotulador vectorial', style: 'solid', stampType: 'solid-round', size: 10, opacity: 1, stabilizer: 0.65, tip: 'round', taper: 0, minWidthRatio: 1, spacing: 0.1, blur: 0, grain: 0, builtIn: true },
+                { id: 'pencil-graphite', name: 'Lápiz (Grafito)', style: 'grain', stampType: 'graphite-oval', size: 24, opacity: 0.85, stabilizer: 0.4, tip: 'tapered', taper: 0.5, minWidthRatio: 0.35, spacing: 0.12, grain: 45, blur: 25, fixedAngle: Math.PI / 4, builtIn: true },
+                { id: 'watercolor-blend', name: 'Acuarela (Mezcla)', style: 'soft', stampType: 'exp-radial', size: 28, opacity: 0.25, stabilizer: 0.5, tip: 'tapered', taper: 0.6, minWidthRatio: 0.4, spacing: 0.1, blur: 85, grain: 0, blendCanvas: 0.35, builtIn: true },
+                { id: 'smudge-pen-1', name: 'Rotulador de difuminado 1', style: 'soft', stampType: 'soft-round', size: 12, opacity: 0.35, stabilizer: 0.6, tip: 'tapered', taper: 0.8, minWidthRatio: 0.15, spacing: 0.12, blur: 70, grain: 0, fadeEnds: true, builtIn: true },
+                { id: 'wash-opaque', name: 'Aguada (Opaco)', style: 'grain', stampType: 'gouache-jagged', size: 26, opacity: 0.85, stabilizer: 0.45, tip: 'round', taper: 0.35, minWidthRatio: 0.6, spacing: 0.15, grain: 60, blur: 15, randomRotate: true, builtIn: true },
+                { id: 'wash-blend', name: 'Aguada (Mezcla)', style: 'soft', stampType: 'gouache-soft', size: 28, opacity: 0.5, stabilizer: 0.45, tip: 'round', taper: 0.4, minWidthRatio: 0.55, spacing: 0.15, blur: 60, grain: 40, blendCanvas: 0.4, randomRotate: true, builtIn: true },
+                { id: 'alcohol-marker-flat', name: 'Rotulador de alcohol (plano)', style: 'solid', stampType: 'flat-bevel', size: 22, opacity: 0.65, stabilizer: 0.65, tip: 'tapered', taper: 0.65, minWidthRatio: 0.35, spacing: 0.08, fixedAngle: (35 * Math.PI) / 180, blur: 15, grain: 0, builtIn: true },
+                { id: 'water-brush-blur', name: 'Pincel de Agua (Difuminado)', style: 'soft', stampType: 'cloud-soft', size: 36, opacity: 0.15, stabilizer: 0.4, tip: 'round', taper: 0.5, minWidthRatio: 0.5, spacing: 0.12, blur: 95, grain: 15, randomRotate: true, builtIn: true },
+                { id: 'smudge-pen-2', name: 'Rotulador de difuminado 2', style: 'soft', stampType: 'streaked-soft', size: 22, opacity: 0.4, stabilizer: 0.55, tip: 'tapered', taper: 0.75, minWidthRatio: 0.25, spacing: 0.12, blur: 65, grain: 35, followAngle: true, builtIn: true },
+                { id: 'wash-opaque-2', name: 'Aguada (Opaco 2)', style: 'grain', stampType: 'gouache-halo', size: 28, opacity: 0.8, stabilizer: 0.45, tip: 'round', taper: 0.35, minWidthRatio: 0.6, spacing: 0.14, grain: 65, blur: 35, randomRotate: true, builtIn: true },
+                { id: 'wash-blend-2', name: 'Aguada (Mezcla 2)', style: 'grain', stampType: 'gouache-soft', size: 30, opacity: 0.7, stabilizer: 0.45, tip: 'round', taper: 0.4, minWidthRatio: 0.55, spacing: 0.14, grain: 65, blur: 55, blendCanvas: 0.3, randomRotate: true, builtIn: true },
+                { id: 'acrylic-blend', name: 'Acrílico (Mezcla)', style: 'grain', stampType: 'acrylic-bristle', size: 32, opacity: 0.6, stabilizer: 0.35, tip: 'round', taper: 0.4, minWidthRatio: 0.5, spacing: 0.18, grain: 80, blur: 10, followAngle: true, blendCanvas: 0.25, builtIn: true },
+                { id: 'pencil-rough', name: 'Lápiz (áspero)', style: 'grain', stampType: 'rough-noise', size: 14, opacity: 0.35, stabilizer: 0.35, tip: 'tapered', taper: 0.55, minWidthRatio: 0.3, spacing: 0.2, grain: 70, blur: 0, randomRotate: true, builtIn: true },
+                { id: 'wash-water', name: 'Aguada (Agua)', style: 'grain', stampType: 'water-rim', size: 28, opacity: 0.3, stabilizer: 0.45, tip: 'round', taper: 0.4, minWidthRatio: 0.6, spacing: 0.15, grain: 55, blur: 30, randomRotate: true, builtIn: true },
+                { id: 'styled-marker', name: 'Marcador con estilo', style: 'solid', stampType: 'calligraphy-ellipse', size: 24, opacity: 1, stabilizer: 0.7, tip: 'round', taper: 0, minWidthRatio: 1, spacing: 0.06, fixedAngle: (30 * Math.PI) / 180, blur: 0, grain: 0, builtIn: true },
+                { id: 'textured-marker-square', name: 'Marcador de textura (cuadrado)', style: 'grain', stampType: 'square-noise', size: 26, opacity: 0.6, stabilizer: 0.55, tip: 'round', taper: 0.3, minWidthRatio: 0.7, spacing: 0.12, grain: 50, blur: 0, builtIn: true },
+                { id: 'textured-marker-rectangle', name: 'Marcador de textura (rectángulo)', style: 'grain', stampType: 'rect-noise', size: 24, opacity: 0.65, stabilizer: 0.55, tip: 'round', taper: 0.35, minWidthRatio: 0.65, spacing: 0.12, grain: 50, blur: 20, fixedAngle: (25 * Math.PI) / 180, builtIn: true },
+                { id: 'water-brush-real', name: 'Pincel de Agua (Real)', style: 'grain', stampType: 'water-amorphous', size: 30, opacity: 0.45, stabilizer: 0.35, tip: 'round', taper: 0.45, minWidthRatio: 0.5, spacing: 0.18, grain: 75, blur: 25, randomRotate: true, jitter: 0.15, builtIn: true },
+                { id: 'water-brush-dot', name: 'Pincel de Agua (Punto)', style: 'soft', stampType: 'water-dot', size: 32, opacity: 0.25, stabilizer: 0.4, tip: 'round', taper: 0.4, minWidthRatio: 0.6, spacing: 0.25, blur: 55, grain: 20, jitter: 0.1, scaleJitter: 0.2, builtIn: true },
+                { id: 'ink-bloom-flat', name: 'Floración de tinta - Plano', style: 'grain', stampType: 'ink-bloom', size: 36, opacity: 0.45, stabilizer: 0.35, tip: 'round', taper: 0.35, minWidthRatio: 0.6, spacing: 0.22, grain: 80, blur: 20, randomRotate: true, builtIn: true }
+            ];
+
+            let savedUserBrushes = [];
+            try {
+                const rawUserBrushes = localStorage.getItem('yoshi_user_custom_brushes_v2');
+                if (rawUserBrushes) {
+                    const parsed = JSON.parse(rawUserBrushes);
+                    if (Array.isArray(parsed)) {
+                        savedUserBrushes = parsed;
+                    }
+                }
+            } catch (e) {
+                savedUserBrushes = [];
+            }
+
+            const initialPresets = [
+                ...DEFAULT_BRUSH_PRESETS.map(p => ({ ...p })),
+                ...savedUserBrushes.map(p => ({ ...p, builtIn: false }))
+            ];
+            const firstBrush = initialPresets[0];
+
             // --- ESTADO DE LA APLICACIÓN ---
             const state = {
-                currentDraftId: null, // ID del borrador abierto
+                currentDraftId: null,
                 currentDraftTitle: 'Dibujo sin título',
-                layers: [],           // { id, name, visible, opacity, canvas, ctx, imageData? }
-                activeLayerId: null,  // ID de la capa seleccionada
-                layerCounter: 1,      // Contador para nombrar nuevas capas
-                tool: 'brush',        // 'brush' | 'eraser' | 'smudge' | 'mix' | 'pan'
-                // Configuraciones independientes por herramienta
+                layers: [],
+                activeLayerId: null,
+                layerCounter: 1,
+                tool: 'brush',
+                brushPresets: initialPresets,
+                activeBrushId: firstBrush.id,
+                brushLibraryOpen: false,
+                brushLibraryTab: 'builtin',
+                brushPage: 0,
                 toolConfigs: {
                     brush: {
-                        size: 10,
-                        opacity: 1,
-                        stabilizer: 0.75,
-                        tip: 'round',
-                        taper: 0.75
+                        engine: firstBrush.engine || 'classic',
+                        style: firstBrush.style || 'solid',
+                        size: firstBrush.size,
+                        opacity: firstBrush.opacity,
+                        stabilizer: firstBrush.stabilizer,
+                        tip: firstBrush.tip,
+                        taper: firstBrush.taper,
+                        blur: firstBrush.blur !== undefined ? firstBrush.blur : 65,
+                        grain: firstBrush.grain !== undefined ? firstBrush.grain : 75
                     },
                     eraser: {
+                        style: 'solid',
                         size: 24,
                         opacity: 1,
                         stabilizer: 0,
                         tip: 'round',
-                        taper: 0.75
-                    },
-                    smudge: {
-                        size: 36,
-                        opacity: 0.65,
-                        stabilizer: 0,
-                        tip: 'round',
-                        taper: 0.75
-                    },
-                    mix: {
-                        size: 32,
-                        opacity: 0.55,
-                        stabilizer: 0,
-                        tip: 'round',
-                        taper: 0.75
+                        taper: 0.75,
+                        blur: 0,
+                        grain: 0
                     }
                 },
-                panelView: 'layers',  // 'layers' | 'settings'
+                panelView: 'layers',
                 panelOpen: false,
-                zoom: 1,              // Nivel de zoom visual del lienzo (0.4 .. 3.0)
-                panX: 0,              // Desplazamiento horizontal del lienzo en px
-                panY: 0,              // Desplazamiento vertical del lienzo en px
-                isPanning: false,     // Estado activo de arrastre con la mano
+                zoom: 1,
+                panX: 0,
+                panY: 0,
+                rotation: 0,
+                isPanning: false,
                 panStartClient: { x: 0, y: 0 },
                 panStartOffset: { x: 0, y: 0 },
-                spacePanTemp: false,  // Activar mano temporalmente al mantener Espacio
-                undoStack: [],        // Historial de deshacer (trazos y acciones de capas, máx. 50)
-                redoStack: [],        // Historial de rehacer (máx. 50)
-                strokeSnapshot: null, // Instantánea de la capa antes de empezar un trazo
+                spacePanTemp: false,
+                activePointers: new Map(),
+                gestureStart: null,
+                undoStack: [],
+                redoStack: [],
+                strokeSnapshot: null,
                 colors: savedColors || [...DEFAULT_COLORS],
-                activeColorSlot: 0,   // Índice 0..8 (Teclas 1..9)
+                activeColorSlot: 0,
                 color: (savedColors || DEFAULT_COLORS)[0],
-                isDrawing: false,     // Estado del trazo
-                strokePoints: [],     // Puntos capturados en el trazo actual { x, y, pressure }
-                lastSamplePos: null,  // Última posición muestreada para difuminar/mezclar
-                canvasWidth: 1000,    // Resolución interna por defecto (1000x1000)
+                isDrawing: false,
+                strokePoints: [],
+                canvasWidth: 1000,
                 canvasHeight: 1000,
                 confirmClearAll: false,
-                // Estado de transformación / recorte de capa o imagen
                 transform: {
                     active: false,
                     targetLayerId: null,
-                    mode: 'transform', // 'transform' | 'crop'
+                    mode: 'transform',
                     img: null,
                     naturalW: 0,
                     naturalH: 0,
@@ -689,6 +777,7 @@
             };
 
             const MAX_HISTORY_STEPS = 50;
+            const BRUSHES_PER_PAGE = 4;
 
             const CANVAS_PRESETS = [
                 { label: 'Cuadrado', width: 1000, height: 1000, ratio: '1:1' },
@@ -707,6 +796,7 @@
             const draftsCountLabel = document.getElementById('drafts-count-label');
             const btnHomeNewDrawing = document.getElementById('btn-home-new-drawing');
             const btnGoHome = document.getElementById('btn-go-home');
+            const btnBrandHome = document.getElementById('btn-brand-home');
 
             const workspace = document.getElementById('workspace');
             const canvasWrapper = document.getElementById('canvas-wrapper');
@@ -717,7 +807,6 @@
             const customColorInput = document.getElementById('custom-color');
             const activeSlotIndicator = document.getElementById('active-slot-indicator');
 
-            // Botones de herramienta en barra secundaria
             const toolBrushBtn = document.getElementById('tool-brush');
             const toolEraserBtn = document.getElementById('tool-eraser');
             const iconBrushTool = document.getElementById('icon-brush-tool');
@@ -728,20 +817,15 @@
             const secondaryToolbar = document.getElementById('secondary-toolbar');
             const btnToggleSecondary = document.getElementById('btn-toggle-secondary');
             const iconSecondaryChevron = document.getElementById('icon-secondary-chevron');
+            const btnToggleLayersPopover = document.getElementById('btn-toggle-layers-popover');
             const btnUndo = document.getElementById('btn-undo');
             const btnRedo = document.getElementById('btn-redo');
             const btnSecondaryTransform = document.getElementById('btn-secondary-transform');
             const toolPanBtn = document.getElementById('tool-pan');
+            const btnResetView = document.getElementById('btn-reset-view');
             const btnZoomIn = document.getElementById('btn-zoom-in');
             const btnZoomOut = document.getElementById('btn-zoom-out');
-            const toolSmudgeBtn = document.getElementById('tool-smudge');
-            const toolMixBtn = document.getElementById('tool-mix');
-            const iconSmudgeTool = document.getElementById('icon-smudge-tool');
-            const iconSmudgeGear = document.getElementById('icon-smudge-gear');
-            const iconMixTool = document.getElementById('icon-mix-tool');
-            const iconMixGear = document.getElementById('icon-mix-gear');
 
-            // Controles de transformación / recorte de imagen o capa
             const inputImportImage = document.getElementById('input-import-image');
             const transformOverlay = document.getElementById('transform-overlay');
             const transformBox = document.getElementById('transform-box');
@@ -755,9 +839,7 @@
             const btnCancelTransform = document.getElementById('btn-cancel-transform');
             const btnApplyTransform = document.getElementById('btn-apply-transform');
 
-            // Controles del panel flotante y vistas
             const layersPanel = document.getElementById('layers-panel');
-            const btnTogglePanel = document.getElementById('btn-toggle-panel');
             const panelViewLayers = document.getElementById('panel-view-layers');
             const panelViewSettings = document.getElementById('panel-view-settings');
             const layerOpacityRange = document.getElementById('layer-opacity-range');
@@ -765,6 +847,25 @@
             const btnBackToLayers = document.getElementById('btn-back-to-layers');
             const settingsToolTitle = document.getElementById('settings-tool-title');
             const settingsStrokePreview = document.getElementById('settings-stroke-preview');
+            const activeBrushBadge = document.getElementById('active-brush-badge');
+            const btnToggleBrushLibrary = document.getElementById('btn-toggle-brush-library');
+            const iconBrushLibPlus = document.getElementById('icon-brush-lib-plus');
+            const brushLibraryDrawer = document.getElementById('brush-library-drawer');
+            const brushPresetsList = document.getElementById('brush-presets-list');
+            const brushPaginationBar = document.getElementById('brush-pagination-bar');
+            const btnSaveCustomBrush = document.getElementById('btn-save-custom-brush');
+
+            const settingsStyleGroup = document.getElementById('settings-style-group');
+            const settingsStyleSolidBtn = document.getElementById('settings-style-solid');
+            const settingsStyleSoftBtn = document.getElementById('settings-style-soft');
+            const settingsStyleGrainBtn = document.getElementById('settings-style-grain');
+            const settingsBlurGroup = document.getElementById('settings-blur-group');
+            const settingsBlurInput = document.getElementById('settings-blur');
+            const settingsBlurLabel = document.getElementById('settings-blur-label');
+            const settingsGrainGroup = document.getElementById('settings-grain-group');
+            const settingsGrainInput = document.getElementById('settings-grain');
+            const settingsGrainLabel = document.getElementById('settings-grain-label');
+
             const settingsSizeInput = document.getElementById('settings-size');
             const settingsSizeLabel = document.getElementById('settings-size-label');
             const settingsOpacityTitle = document.getElementById('settings-opacity-title');
@@ -784,7 +885,6 @@
             const toastEl = document.getElementById('toast');
             const toastMsg = document.getElementById('toast-msg');
 
-            // Referencias del Modal de Tamaño de Lienzo
             const canvasSizeModal = document.getElementById('canvas-size-modal');
             const presetCardsGrid = document.getElementById('preset-cards-grid');
             const inputCanvasW = document.getElementById('input-canvas-w');
@@ -821,6 +921,13 @@
                 } catch (e) {}
             }
 
+            function saveBrushPresets() {
+                try {
+                    const userOnly = state.brushPresets.filter(b => !b.builtIn);
+                    localStorage.setItem('yoshi_user_custom_brushes_v2', JSON.stringify(userOnly));
+                } catch (e) {}
+            }
+
             function fitCanvasToScreen() {
                 const padding = window.innerWidth < 640 ? 24 : 56;
                 const availW = workspace.clientWidth - padding;
@@ -840,7 +947,6 @@
                 applyCanvasZoom();
             }
 
-            // --- ZOOM Y AJUSTE DEL LIENZO (NÍTIDO SIN REESCALADO DE TEXTURA) ---
             function applyCanvasZoom() {
                 const padding = window.innerWidth < 640 ? 24 : 56;
                 const availW = workspace.clientWidth - padding;
@@ -859,11 +965,20 @@
 
                 canvasWrapper.style.width = `${zoomedW}px`;
                 canvasWrapper.style.height = `${zoomedH}px`;
-                canvasWrapper.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0)`;
+                canvasWrapper.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) rotate(${state.rotation}rad)`;
 
                 if (state.transform.active) {
                     updateTransformOverlayDOM();
                 }
+            }
+
+            function resetCanvasView() {
+                state.zoom = 1;
+                state.panX = 0;
+                state.panY = 0;
+                state.rotation = 0;
+                applyCanvasZoom();
+                showToast('Vista restablecida (100% • 0°)');
             }
 
             function changeZoom(delta) {
@@ -1042,7 +1157,6 @@
                 draftsCountLabel.textContent = `${drafts.length} ${drafts.length === 1 ? 'borrador' : 'borradores'}`;
                 draftsGrid.innerHTML = '';
 
-                // Tarjeta rápida para crear un nuevo dibujo
                 const newCard = document.createElement('button');
                 newCard.type = 'button';
                 newCard.className = 'group flex flex-col items-center justify-center min-h-[220px] rounded-2xl border-2 border-dashed border-zinc-300 hover:border-zinc-900 bg-white/70 hover:bg-white p-6 transition-all cursor-pointer';
@@ -1081,7 +1195,6 @@
                         </div>
                     `;
 
-                    // Renombrar borrador con doble clic
                     const titleEl = card.querySelector('.draft-title');
                     titleEl.addEventListener('dblclick', (e) => {
                         e.stopPropagation();
@@ -1108,7 +1221,6 @@
                         });
                     });
 
-                    // Eliminar borrador
                     const delBtn = card.querySelector('[data-delete-draft]');
                     delBtn.addEventListener('click', async (e) => {
                         e.stopPropagation();
@@ -1117,9 +1229,7 @@
                         renderHomeScreen();
                     });
 
-                    // Abrir borrador
                     card.addEventListener('click', () => openDraft(draft));
-
                     draftsGrid.appendChild(card);
                 });
             }
@@ -1146,6 +1256,7 @@
                 state.zoom = 1;
                 state.panX = 0;
                 state.panY = 0;
+                state.rotation = 0;
 
                 strokeCanvas.width = state.canvasWidth;
                 strokeCanvas.height = state.canvasHeight;
@@ -1176,6 +1287,7 @@
                 state.zoom = 1;
                 state.panX = 0;
                 state.panY = 0;
+                state.rotation = 0;
 
                 strokeCanvas.width = state.canvasWidth;
                 strokeCanvas.height = state.canvasHeight;
@@ -1242,7 +1354,7 @@
                 renderHomeScreen();
             }
 
-            // --- HISTORIAL DESHACER / REHACER (HASTA 50 PASOS: TRAZOS Y CAPAS) ---
+            // --- HISTORIAL DESHACER / REHACER ---
             function updateHistoryButtons() {
                 btnUndo.disabled = state.undoStack.length === 0;
                 btnRedo.disabled = state.redoStack.length === 0;
@@ -1273,13 +1385,8 @@
 
             function pushLayersHistorySnapshot(snapshot) {
                 if (!snapshot) return;
-                state.undoStack.push({
-                    type: 'layers_state',
-                    snapshot
-                });
-                if (state.undoStack.length > MAX_HISTORY_STEPS) {
-                    state.undoStack.shift();
-                }
+                state.undoStack.push({ type: 'layers_state', snapshot });
+                if (state.undoStack.length > MAX_HISTORY_STEPS) state.undoStack.shift();
                 state.redoStack = [];
                 updateHistoryButtons();
                 scheduleAutoSave();
@@ -1318,9 +1425,7 @@
 
             function pushHistoryEntry(layerId, beforeData, afterData) {
                 state.undoStack.push({ type: 'stroke', layerId, before: beforeData, after: afterData });
-                if (state.undoStack.length > MAX_HISTORY_STEPS) {
-                    state.undoStack.shift();
-                }
+                if (state.undoStack.length > MAX_HISTORY_STEPS) state.undoStack.shift();
                 state.redoStack = [];
                 updateHistoryButtons();
                 scheduleAutoSave();
@@ -1328,17 +1433,13 @@
 
             function performUndo() {
                 if (state.undoStack.length === 0) return;
-                if (state.transform.active) {
-                    finishImageTransform(false);
-                }
+                if (state.transform.active) finishImageTransform(false);
                 const entry = state.undoStack.pop();
 
                 if (entry.type === 'layers_state') {
                     const currentSnapshot = captureLayersSnapshot();
                     state.redoStack.push({ type: 'layers_state', snapshot: currentSnapshot });
-                    if (state.redoStack.length > MAX_HISTORY_STEPS) {
-                        state.redoStack.shift();
-                    }
+                    if (state.redoStack.length > MAX_HISTORY_STEPS) state.redoStack.shift();
                     restoreLayersSnapshot(entry.snapshot);
                     updateHistoryButtons();
                     scheduleAutoSave();
@@ -1350,9 +1451,8 @@
                 if (layer) {
                     layer.ctx.putImageData(entry.before, 0, 0);
                     state.redoStack.push(entry);
-                    if (state.redoStack.length > MAX_HISTORY_STEPS) {
-                        state.redoStack.shift();
-                    }
+                    if (state.redoStack.length > MAX_HISTORY_STEPS) state.redoStack.shift();
+                    refreshActiveLayerThumbnail();
                     showToast('Trazo deshecho');
                 }
                 updateHistoryButtons();
@@ -1361,17 +1461,13 @@
 
             function performRedo() {
                 if (state.redoStack.length === 0) return;
-                if (state.transform.active) {
-                    finishImageTransform(false);
-                }
+                if (state.transform.active) finishImageTransform(false);
                 const entry = state.redoStack.pop();
 
                 if (entry.type === 'layers_state') {
                     const currentSnapshot = captureLayersSnapshot();
                     state.undoStack.push({ type: 'layers_state', snapshot: currentSnapshot });
-                    if (state.undoStack.length > MAX_HISTORY_STEPS) {
-                        state.undoStack.shift();
-                    }
+                    if (state.undoStack.length > MAX_HISTORY_STEPS) state.undoStack.shift();
                     restoreLayersSnapshot(entry.snapshot);
                     updateHistoryButtons();
                     scheduleAutoSave();
@@ -1383,9 +1479,8 @@
                 if (layer) {
                     layer.ctx.putImageData(entry.after, 0, 0);
                     state.undoStack.push(entry);
-                    if (state.undoStack.length > MAX_HISTORY_STEPS) {
-                        state.undoStack.shift();
-                    }
+                    if (state.undoStack.length > MAX_HISTORY_STEPS) state.undoStack.shift();
+                    refreshActiveLayerThumbnail();
                     showToast('Trazo rehecho');
                 }
                 updateHistoryButtons();
@@ -1476,9 +1571,7 @@
             }
 
             function beginImageTransform(img, existingLayer = null) {
-                if (state.transform.active) {
-                    finishImageTransform(true);
-                }
+                if (state.transform.active) finishImageTransform(true);
 
                 if (existingLayer && existingLayer.imageData) {
                     const data = existingLayer.imageData;
@@ -1550,7 +1643,6 @@
                     return;
                 }
 
-                // Convertir contenido actual de la capa en objeto transformable
                 const snapshotCanvas = document.createElement('canvas');
                 snapshotCanvas.width = layer.canvas.width;
                 snapshotCanvas.height = layer.canvas.height;
@@ -1616,17 +1708,16 @@
                 transformOverlay.classList.add('hidden');
             }
 
-            // --- PALETA DE COLORES EDITABLES (SOLO 3 EN CELULAR, 9 EN ESCRITORIO) ---
+            // --- PALETA DE 9 COLORES (3 VISIBLES EN MÓVIL, 9 EN ESCRITORIO) ---
             function renderColorPalette() {
                 colorPalette.innerHTML = '';
 
                 state.colors.forEach((hex, index) => {
-                    const isSelected = index === state.activeColorSlot && (state.tool === 'brush' || state.tool === 'mix');
+                    const isSelected = index === state.activeColorSlot && state.tool === 'brush';
+                    const mobileHiddenClass = index >= 3 ? 'hidden md:flex' : 'flex';
                     const slotBtn = document.createElement('button');
                     slotBtn.type = 'button';
-                    // En móvil (< 640px) se muestran las primeras 3 ranuras de color
-                    const visibilityClass = index >= 3 ? 'hidden sm:flex' : 'flex';
-                    slotBtn.className = `${visibilityClass} relative w-7 h-7 rounded-full items-center justify-center text-[11px] font-semibold transition-transform cursor-pointer border ${
+                    slotBtn.className = `relative w-7 h-7 rounded-full ${mobileHiddenClass} items-center justify-center text-[11px] font-semibold transition-transform cursor-pointer border ${
                         isSelected
                             ? 'ring-2 ring-zinc-900 ring-offset-2 scale-105 border-black/20'
                             : 'border-black/15 hover:scale-105 opacity-95 hover:opacity-100'
@@ -1663,7 +1754,7 @@
                 if (index < 0 || index >= state.colors.length) return;
                 state.activeColorSlot = index;
                 state.color = state.colors[index];
-                if (state.tool === 'eraser' || state.tool === 'smudge' || state.tool === 'pan') {
+                if (state.tool === 'eraser' || state.tool === 'pan') {
                     selectTool('brush', false);
                 }
                 renderColorPalette();
@@ -1673,7 +1764,7 @@
             function updateActiveSlotColor(newHex) {
                 state.colors[state.activeColorSlot] = newHex;
                 state.color = newHex;
-                if (state.tool === 'eraser' || state.tool === 'smudge' || state.tool === 'pan') {
+                if (state.tool === 'eraser' || state.tool === 'pan') {
                     selectTool('brush', false);
                 }
                 savePalette();
@@ -1681,27 +1772,26 @@
                 syncSettingsUI();
             }
 
-            // --- PANEL FLOTANTE Y VISTAS (CAPAS vs CONFIGURACIÓN) ---
+            // --- PANEL FLOTANTE (CAPAS vs CONFIGURACIÓN + BIBLIOTECA DE PINCELES) ---
             function setPanelOpen(open) {
                 state.panelOpen = open;
-
                 if (open) {
                     layersPanel.classList.remove('hidden');
-                    btnTogglePanel.classList.add('bg-zinc-900', 'text-white', 'shadow-xs');
-                    btnTogglePanel.classList.remove('text-zinc-700', 'hover:bg-zinc-100');
+                    layersPanel.classList.add('flex');
+                    btnToggleLayersPopover.classList.add('bg-zinc-900', 'text-white', 'shadow-xs');
+                    btnToggleLayersPopover.classList.remove('text-zinc-700', 'hover:bg-zinc-100');
                 } else {
                     layersPanel.classList.add('hidden');
-                    btnTogglePanel.classList.remove('bg-zinc-900', 'text-white', 'shadow-xs');
-                    btnTogglePanel.classList.add('text-zinc-700', 'hover:bg-zinc-100');
+                    layersPanel.classList.remove('flex');
+                    btnToggleLayersPopover.classList.remove('bg-zinc-900', 'text-white', 'shadow-xs');
+                    btnToggleLayersPopover.classList.add('text-zinc-700', 'hover:bg-zinc-100');
                 }
             }
 
             function setPanelView(view) {
                 state.panelView = view;
                 if (view === 'settings') {
-                    if (!state.panelOpen) {
-                        setPanelOpen(true);
-                    }
+                    if (!state.panelOpen) setPanelOpen(true);
                     panelViewLayers.classList.add('hidden');
                     panelViewSettings.classList.remove('hidden');
                     panelViewSettings.classList.add('flex');
@@ -1713,21 +1803,350 @@
                 }
             }
 
+            function applyBrushPreset(presetId) {
+                const preset = state.brushPresets.find(p => p.id === presetId);
+                if (!preset) return;
+                state.activeBrushId = preset.id;
+                const cfg = state.toolConfigs.brush;
+                cfg.engine = preset.engine || 'stamp';
+                cfg.style = preset.style || 'solid';
+                if (preset.stampType) cfg.stampType = preset.stampType;
+                else delete cfg.stampType;
+                cfg.size = preset.size;
+                cfg.opacity = preset.opacity;
+                cfg.stabilizer = preset.stabilizer;
+                cfg.tip = preset.tip;
+                cfg.taper = preset.taper;
+                cfg.blur = preset.blur !== undefined ? preset.blur : 65;
+                cfg.grain = preset.grain !== undefined ? preset.grain : 75;
+                cfg.minWidthRatio = preset.minWidthRatio;
+                cfg.velocityWeight = preset.velocityWeight;
+                cfg.spacing = preset.spacing;
+                cfg.exitTaperOnly = preset.exitTaperOnly;
+                cfg.randomRotate = preset.randomRotate;
+                cfg.fixedAngle = preset.fixedAngle;
+                cfg.followAngle = preset.followAngle;
+                cfg.blendCanvas = preset.blendCanvas;
+                cfg.fadeEnds = preset.fadeEnds;
+                cfg.jitter = preset.jitter;
+                cfg.scaleJitter = preset.scaleJitter;
+
+                if (preset.builtIn) {
+                    const builtinList = state.brushPresets.filter(b => b.builtIn);
+                    const bIdx = builtinList.findIndex(b => b.id === preset.id);
+                    if (bIdx >= 0) {
+                        state.brushLibraryTab = 'builtin';
+                        state.brushPage = Math.floor(bIdx / BRUSHES_PER_PAGE);
+                    }
+                } else {
+                    const customList = state.brushPresets.filter(b => !b.builtIn);
+                    const cIdx = customList.findIndex(b => b.id === preset.id);
+                    if (cIdx >= 0) {
+                        state.brushLibraryTab = 'custom';
+                        state.brushPage = Math.floor(cIdx / BRUSHES_PER_PAGE);
+                    }
+                }
+
+                syncSettingsUI();
+            }
+
+            function syncActiveBrushPreset() {
+                if (state.tool !== 'brush') return;
+                const preset = state.brushPresets.find(p => p.id === state.activeBrushId);
+                if (!preset) return;
+                const cfg = state.toolConfigs.brush;
+                preset.engine = cfg.engine || 'stamp';
+                preset.style = cfg.style || 'solid';
+                if (cfg.stampType) preset.stampType = cfg.stampType;
+                else delete preset.stampType;
+                preset.size = cfg.size;
+                preset.opacity = cfg.opacity;
+                preset.stabilizer = cfg.stabilizer;
+                preset.tip = cfg.tip;
+                preset.taper = cfg.taper;
+                preset.blur = cfg.blur;
+                preset.grain = cfg.grain;
+                if (!preset.builtIn) saveBrushPresets();
+            }
+
+            function getPreviewPoints(width, height) {
+                const padX = 24;
+                const usableW = Math.max(40, width - padX * 2);
+                const midY = height / 2;
+                const amp = height * 0.24;
+                const count = 24;
+                const pts = [];
+                for (let i = 0; i <= count; i++) {
+                    const t = i / count;
+                    pts.push({
+                        x: padX + usableW * t,
+                        y: midY - Math.sin(t * Math.PI * 2) * amp,
+                        pressure: null
+                    });
+                }
+                return pts;
+            }
+
+            function drawBrushPreviewOnCanvas(canvasEl, cfg, colorHex) {
+                const ctx = canvasEl.getContext('2d');
+                const w = canvasEl.width;
+                const h = canvasEl.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const previewSize = Math.max(1.5, Math.min(h * 0.42, cfg.size * 0.48 + 2));
+                const pts = getPreviewPoints(w, h);
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0.2, cfg.opacity);
+
+                if (cfg.engine === 'classic' && (cfg.style || 'solid') === 'solid') {
+                    if (cfg.tip === 'tapered') {
+                        renderTaperedPath(ctx, pts, previewSize, cfg.taper, colorHex);
+                    } else {
+                        renderRoundPath(ctx, pts, previewSize, colorHex);
+                    }
+                } else if (cfg.engine === 'vector-smooth' && (cfg.style || 'solid') === 'solid') {
+                    renderSmoothVectorStroke(ctx, pts, { ...cfg, size: previewSize, opacity: 1 }, colorHex);
+                } else {
+                    renderStampStroke(ctx, pts, { ...cfg, size: previewSize, opacity: 1 }, colorHex, null);
+                }
+
+                ctx.restore();
+            }
+
+            function renderBrushPresetsList() {
+                brushPresetsList.innerHTML = '';
+                brushPaginationBar.innerHTML = '';
+
+                const builtinList = state.brushPresets.filter(b => b.builtIn);
+                const customList = state.brushPresets.filter(b => !b.builtIn);
+
+                const totalBuiltinPages = Math.max(1, Math.ceil(builtinList.length / BRUSHES_PER_PAGE));
+                const totalCustomPages = Math.max(1, Math.ceil(customList.length / BRUSHES_PER_PAGE));
+
+                const starBtn = document.createElement('button');
+                starBtn.type = 'button';
+                starBtn.title = `Pinceles personalizados (${customList.length})`;
+                const isStarActive = state.brushLibraryTab === 'custom';
+                starBtn.className = `w-6 h-6 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                    isStarActive
+                        ? 'bg-amber-500 text-white shadow-2xs'
+                        : 'bg-white hover:bg-amber-50 text-amber-500 border border-zinc-200'
+                }`;
+                starBtn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+                starBtn.addEventListener('click', () => {
+                    state.brushLibraryTab = 'custom';
+                    state.brushPage = 0;
+                    renderBrushPresetsList();
+                });
+                brushPaginationBar.appendChild(starBtn);
+
+                for (let p = 0; p < totalBuiltinPages; p++) {
+                    const pageBtn = document.createElement('button');
+                    pageBtn.type = 'button';
+                    const isPageActive = state.brushLibraryTab === 'builtin' && state.brushPage === p;
+                    pageBtn.className = `w-6 h-6 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                        isPageActive
+                            ? 'bg-zinc-900 text-white shadow-2xs'
+                            : 'bg-white hover:bg-zinc-200/70 text-zinc-600 border border-zinc-200'
+                    }`;
+                    pageBtn.textContent = String(p + 1);
+                    pageBtn.addEventListener('click', () => {
+                        state.brushLibraryTab = 'builtin';
+                        state.brushPage = p;
+                        renderBrushPresetsList();
+                    });
+                    brushPaginationBar.appendChild(pageBtn);
+                }
+
+                const activeList = state.brushLibraryTab === 'custom' ? customList : builtinList;
+                const maxPages = state.brushLibraryTab === 'custom' ? totalCustomPages : totalBuiltinPages;
+                if (state.brushPage >= maxPages) {
+                    state.brushPage = Math.max(0, maxPages - 1);
+                }
+
+                const startIdx = state.brushPage * BRUSHES_PER_PAGE;
+                const pageItems = activeList.slice(startIdx, startIdx + BRUSHES_PER_PAGE);
+
+                if (pageItems.length === 0 && state.brushLibraryTab === 'custom') {
+                    const emptyMsg = document.createElement('div');
+                    emptyMsg.className = 'text-center py-4 px-2 text-[11px] text-zinc-400 bg-white rounded-lg border border-dashed border-zinc-200';
+                    emptyMsg.textContent = 'Aún no tienes pinceles personalizados. Pulsa "+ Guardar actual" para crear uno.';
+                    brushPresetsList.appendChild(emptyMsg);
+                    return;
+                }
+
+                pageItems.forEach(preset => {
+                    const isSelected = preset.id === state.activeBrushId;
+                    const card = document.createElement('div');
+                    card.className = `group flex items-center justify-between gap-2 p-2 rounded-lg border transition-all cursor-pointer ${
+                        isSelected
+                            ? 'bg-zinc-900 text-white border-zinc-900 shadow-2xs'
+                            : 'bg-white hover:bg-zinc-100/80 text-zinc-800 border-zinc-200/80'
+                    }`;
+
+                    const infoCol = document.createElement('div');
+                    infoCol.className = 'min-w-0 flex-1';
+
+                    const nameEl = document.createElement('div');
+                    nameEl.className = 'text-[11px] font-semibold truncate';
+                    nameEl.textContent = preset.name;
+                    nameEl.title = 'Doble clic para renombrar pincel';
+
+                    nameEl.addEventListener('dblclick', (e) => {
+                        e.stopPropagation();
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.value = preset.name;
+                        input.className = 'w-full bg-white text-zinc-900 px-1 py-0.5 rounded text-[11px] font-semibold outline-none';
+                        nameEl.replaceWith(input);
+                        input.focus();
+                        input.select();
+                        const commit = () => {
+                            const val = input.value.trim();
+                            if (val) {
+                                preset.name = val;
+                                if (!preset.builtIn) saveBrushPresets();
+                            }
+                            syncSettingsUI();
+                        };
+                        input.addEventListener('blur', commit);
+                        input.addEventListener('keydown', (ev) => {
+                            if (ev.key === 'Enter') commit();
+                            if (ev.key === 'Escape') syncSettingsUI();
+                        });
+                    });
+
+                    const tipLabel = preset.tip === 'tapered' ? 'Punta fina' : 'Redondo';
+                    const metaEl = document.createElement('div');
+                    metaEl.className = `text-[9px] tabular-nums ${isSelected ? 'text-zinc-300' : 'text-zinc-400'}`;
+                    metaEl.textContent = `${preset.size}px • ${Math.round(preset.opacity * 100)}% • ${tipLabel}`;
+
+                    infoCol.append(nameEl, metaEl);
+
+                    const miniCanvas = document.createElement('canvas');
+                    miniCanvas.width = 110;
+                    miniCanvas.height = 34;
+                    miniCanvas.className = `w-[96px] h-[30px] rounded border shrink-0 ${isSelected ? 'bg-white border-white/20' : 'bg-zinc-50 border-zinc-200/70'}`;
+                    drawBrushPreviewOnCanvas(miniCanvas, preset, state.color);
+
+                    card.append(infoCol, miniCanvas);
+
+                    if (!preset.builtIn) {
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.title = 'Eliminar pincel personalizado';
+                        delBtn.className = `p-1 rounded transition-colors cursor-pointer ${
+                            isSelected ? 'text-zinc-400 hover:text-red-300' : 'text-zinc-400 hover:text-red-600'
+                        }`;
+                        delBtn.innerHTML = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+                        delBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            state.brushPresets = state.brushPresets.filter(p => p.id !== preset.id);
+                            if (state.activeBrushId === preset.id) {
+                                applyBrushPreset(state.brushPresets[0].id);
+                            }
+                            saveBrushPresets();
+                            renderBrushPresetsList();
+                            showToast('Pincel eliminado');
+                        });
+                        card.appendChild(delBtn);
+                    }
+
+                    card.addEventListener('click', () => {
+                        applyBrushPreset(preset.id);
+                    });
+
+                    brushPresetsList.appendChild(card);
+                });
+
+                if (state.brushLibraryTab === 'custom' && totalCustomPages > 1) {
+                    const subNav = document.createElement('div');
+                    subNav.className = 'flex items-center justify-center gap-1 pt-1';
+                    for (let cp = 0; cp < totalCustomPages; cp++) {
+                        const subBtn = document.createElement('button');
+                        subBtn.type = 'button';
+                        subBtn.className = `px-1.5 py-0.5 rounded text-[10px] font-medium cursor-pointer ${
+                            state.brushPage === cp ? 'bg-amber-500 text-white' : 'bg-white text-zinc-500 border border-zinc-200'
+                        }`;
+                        subBtn.textContent = `★${cp + 1}`;
+                        subBtn.addEventListener('click', () => {
+                            state.brushPage = cp;
+                            renderBrushPresetsList();
+                        });
+                        subNav.appendChild(subBtn);
+                    }
+                    brushPresetsList.appendChild(subNav);
+                }
+            }
+
             function syncSettingsUI() {
                 const cfg = getCurrentToolConfig();
                 const isBrush = state.tool === 'brush';
                 const isEraser = state.tool === 'eraser';
-                const isSmudge = state.tool === 'smudge';
-                const isMix = state.tool === 'mix';
 
-                const titles = {
-                    brush: 'Pincel',
-                    eraser: 'Borrador',
-                    smudge: 'Difuminar',
-                    mix: 'Mezclar'
-                };
+                const titles = { brush: 'Pincel', eraser: 'Borrador' };
                 settingsToolTitle.textContent = titles[state.tool] || 'Herramienta';
-                settingsOpacityTitle.textContent = (isSmudge || isMix) ? 'Intensidad' : 'Opacidad';
+                settingsOpacityTitle.textContent = 'Opacidad';
+
+                if (isBrush) {
+                    btnToggleBrushLibrary.classList.remove('hidden');
+                    activeBrushBadge.classList.remove('hidden');
+                    const activePreset = state.brushPresets.find(p => p.id === state.activeBrushId);
+                    activeBrushBadge.textContent = activePreset ? activePreset.name : 'Personalizado';
+                    if (state.brushLibraryOpen) {
+                        brushLibraryDrawer.classList.remove('hidden');
+                        iconBrushLibPlus.classList.add('rotate-45');
+                        renderBrushPresetsList();
+                    } else {
+                        brushLibraryDrawer.classList.add('hidden');
+                        iconBrushLibPlus.classList.remove('rotate-45');
+                    }
+                } else {
+                    btnToggleBrushLibrary.classList.add('hidden');
+                    activeBrushBadge.classList.add('hidden');
+                    brushLibraryDrawer.classList.add('hidden');
+                }
+
+                if (isBrush) {
+                    settingsStyleGroup.classList.remove('hidden');
+                    const currentStyle = cfg.style || 'solid';
+                    const styleBtns = [
+                        { btn: settingsStyleSolidBtn, val: 'solid' },
+                        { btn: settingsStyleSoftBtn, val: 'soft' },
+                        { btn: settingsStyleGrainBtn, val: 'grain' }
+                    ];
+                    styleBtns.forEach(({ btn, val }) => {
+                        if (currentStyle === val) {
+                            btn.classList.add('bg-white', 'text-zinc-900', 'shadow-2xs');
+                            btn.classList.remove('text-zinc-500');
+                        } else {
+                            btn.classList.remove('bg-white', 'text-zinc-900', 'shadow-2xs');
+                            btn.classList.add('text-zinc-500');
+                        }
+                    });
+
+                    if (currentStyle === 'soft') {
+                        settingsBlurGroup.classList.remove('hidden');
+                        settingsGrainGroup.classList.add('hidden');
+                        const blurPct = Math.round(cfg.blur !== undefined ? cfg.blur : 65);
+                        settingsBlurInput.value = blurPct;
+                        settingsBlurLabel.textContent = `${blurPct}%`;
+                    } else if (currentStyle === 'grain') {
+                        settingsGrainGroup.classList.remove('hidden');
+                        settingsBlurGroup.classList.add('hidden');
+                        const grainPct = Math.round(cfg.grain !== undefined ? cfg.grain : 75);
+                        settingsGrainInput.value = grainPct;
+                        settingsGrainLabel.textContent = `${grainPct}%`;
+                    } else {
+                        settingsBlurGroup.classList.add('hidden');
+                        settingsGrainGroup.classList.add('hidden');
+                    }
+                } else {
+                    settingsStyleGroup.classList.add('hidden');
+                    settingsBlurGroup.classList.add('hidden');
+                    settingsGrainGroup.classList.add('hidden');
+                }
 
                 settingsSizeInput.value = cfg.size;
                 settingsSizeLabel.textContent = `${cfg.size}px`;
@@ -1736,7 +2155,6 @@
                 settingsOpacityInput.value = opacityPct;
                 settingsOpacityLabel.textContent = `${opacityPct}%`;
 
-                // Estabilización solo visible para Pincel
                 if (isBrush) {
                     settingsStabilizerGroup.classList.remove('hidden');
                     const stabPct = Math.round((cfg.stabilizer !== undefined ? cfg.stabilizer : 0.75) * 100);
@@ -1746,7 +2164,6 @@
                     settingsStabilizerGroup.classList.add('hidden');
                 }
 
-                // Tipo de punta solo para Pincel y Borrador
                 if (isBrush || isEraser) {
                     settingsTipGroup.classList.remove('hidden');
                     if (cfg.tip === 'round') {
@@ -1771,41 +2188,15 @@
                     settingsTaperGroup.classList.add('hidden');
                 }
 
-                const previewSize = Math.max(2, Math.min(34, cfg.size * 0.24));
-                const previewColor = (isBrush || isMix) ? state.color : '#a1a1aa';
-                const pCtx = settingsStrokePreview.getContext('2d');
-                const pw = settingsStrokePreview.width;
-                const ph = settingsStrokePreview.height;
-
-                pCtx.clearRect(0, 0, pw, ph);
-                pCtx.save();
-                pCtx.globalAlpha = Math.max(0.12, cfg.opacity);
-
-                // Curva en S suave para demostrar el comportamiento real del trazo
-                const samplePoints = [];
-                const steps = 28;
-                for (let i = 0; i <= steps; i++) {
-                    const t = i / steps;
-                    const x = 26 + t * (pw - 52);
-                    const y = ph / 2 - Math.sin(t * Math.PI * 2) * 14;
-                    samplePoints.push({ x, y, pressure: null });
-                }
-
-                if ((isBrush || isEraser) && cfg.tip === 'tapered') {
-                    renderTaperedPath(pCtx, samplePoints, previewSize, cfg.taper, previewColor);
-                } else {
-                    renderRoundPath(pCtx, samplePoints, previewSize, previewColor);
-                }
-
-                pCtx.restore();
+                const previewColor = isBrush ? state.color : '#71717a';
+                drawBrushPreviewOnCanvas(settingsStrokePreview, cfg, previewColor);
             }
 
-            // --- SELECCIÓN DE HERRAMIENTA (2º CLIC ABRE CONFIGURACIÓN EN PANEL LATERAL) ---
+            // --- SELECCIÓN DE HERRAMIENTA ---
             function selectTool(toolName, allowOpenSettings = true) {
                 const wasAlreadyActive = state.tool === toolName;
                 state.tool = toolName;
 
-                // Reiniciar estilos de los botones de herramienta
                 toolBrushBtn.classList.remove('bg-zinc-900', 'text-white', 'shadow-xs');
                 toolBrushBtn.classList.add('text-zinc-600', 'hover:text-zinc-900', 'hover:bg-zinc-100');
                 iconBrushTool.classList.remove('hidden');
@@ -1819,17 +2210,6 @@
                 toolPanBtn.classList.remove('bg-zinc-900', 'text-white', 'shadow-xs');
                 toolPanBtn.classList.add('text-zinc-700', 'hover:bg-zinc-100');
 
-                toolSmudgeBtn.classList.remove('bg-zinc-900', 'text-white', 'shadow-xs');
-                toolSmudgeBtn.classList.add('text-zinc-600', 'hover:text-zinc-900', 'hover:bg-zinc-100');
-                iconSmudgeTool.classList.remove('hidden');
-                iconSmudgeGear.classList.add('hidden');
-
-                toolMixBtn.classList.remove('bg-zinc-900', 'text-white', 'shadow-xs');
-                toolMixBtn.classList.add('text-zinc-600', 'hover:text-zinc-900', 'hover:bg-zinc-100');
-                iconMixTool.classList.remove('hidden');
-                iconMixGear.classList.add('hidden');
-
-                // Cursor según herramienta (mano vs círculo de dibujo)
                 if (toolName === 'pan') {
                     workspace.classList.remove('cursor-none');
                     canvasWrapper.classList.remove('cursor-none');
@@ -1843,7 +2223,6 @@
                     canvasWrapper.classList.add('cursor-none');
                 }
 
-                // Activar estado y mostrar engranaje en la herramienta seleccionada
                 if (toolName === 'brush') {
                     toolBrushBtn.classList.add('bg-zinc-900', 'text-white', 'shadow-xs');
                     toolBrushBtn.classList.remove('text-zinc-600', 'hover:text-zinc-900', 'hover:bg-zinc-100');
@@ -1857,16 +2236,6 @@
                 } else if (toolName === 'pan') {
                     toolPanBtn.classList.add('bg-zinc-900', 'text-white', 'shadow-xs');
                     toolPanBtn.classList.remove('text-zinc-700', 'hover:bg-zinc-100');
-                } else if (toolName === 'smudge') {
-                    toolSmudgeBtn.classList.add('bg-zinc-900', 'text-white', 'shadow-xs');
-                    toolSmudgeBtn.classList.remove('text-zinc-600', 'hover:text-zinc-900', 'hover:bg-zinc-100');
-                    iconSmudgeTool.classList.add('hidden');
-                    iconSmudgeGear.classList.remove('hidden');
-                } else if (toolName === 'mix') {
-                    toolMixBtn.classList.add('bg-zinc-900', 'text-white', 'shadow-xs');
-                    toolMixBtn.classList.remove('text-zinc-600', 'hover:text-zinc-900', 'hover:bg-zinc-100');
-                    iconMixTool.classList.add('hidden');
-                    iconMixGear.classList.remove('hidden');
                 }
 
                 renderColorPalette();
@@ -1874,7 +2243,7 @@
                 if (toolName !== 'pan') {
                     if (wasAlreadyActive && allowOpenSettings) {
                         setPanelView('settings');
-                    } else if (state.panelView === 'settings') {
+                    } else if (state.panelOpen && state.panelView === 'settings') {
                         syncSettingsUI();
                     }
                 }
@@ -1940,7 +2309,6 @@
                 syncLayerOpacityUI();
             }
 
-            // Genera o actualiza la miniatura de previsualización de una capa
             function updateLayerThumbnail(layer, thumbCanvas) {
                 if (!layer || !thumbCanvas) return;
                 const tCtx = thumbCanvas.getContext('2d');
@@ -1977,7 +2345,6 @@
                             : 'bg-white hover:bg-zinc-50 text-zinc-700 border-zinc-200/80'
                     }`;
 
-                    // Sistema de arrastre fluido con Pointer Events y previsualización visual
                     item.style.touchAction = 'none';
                     item.addEventListener('pointerdown', (e) => {
                         if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -1988,7 +2355,7 @@
                         const startY = e.clientY;
                         let isDragging = false;
                         let dropTargetIndex = null;
-                        let dropPosition = null; // 'above' | 'below'
+                        let dropPosition = null;
                         let dragGhost = null;
                         let grabOffsetX = 0;
                         let grabOffsetY = 0;
@@ -2105,9 +2472,7 @@
                                     const [movedLayer] = state.layers.splice(draggedLayerIndex, 1);
 
                                     let insertIdx = state.layers.indexOf(targetLayer);
-                                    if (dropPosition === 'above') {
-                                        insertIdx += 1;
-                                    }
+                                    if (dropPosition === 'above') insertIdx += 1;
                                     insertIdx = Math.max(0, Math.min(state.layers.length, insertIdx));
                                     state.layers.splice(insertIdx, 0, movedLayer);
 
@@ -2128,13 +2493,11 @@
                         window.addEventListener('pointercancel', onPointerUp, true);
                     });
 
-                    // Indicador sutil de agarre para arrastrar
                     const dragGrip = document.createElement('div');
                     dragGrip.title = 'Arrastrar para subir o bajar capa';
                     dragGrip.className = `shrink-0 cursor-grab active:cursor-grabbing ${isActive ? 'text-zinc-400' : 'text-zinc-300 group-hover:text-zinc-500'}`;
                     dragGrip.innerHTML = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>`;
 
-                    // Botón de visibilidad (Ojo)
                     const visBtn = document.createElement('button');
                     visBtn.type = 'button';
                     visBtn.title = layer.visible ? 'Ocultar capa' : 'Mostrar capa';
@@ -2153,7 +2516,6 @@
                         scheduleAutoSave();
                     });
 
-                    // Miniatura de previsualización del contenido de la capa
                     const thumbWrapper = document.createElement('div');
                     thumbWrapper.className = `w-9 h-9 rounded-lg checkerboard overflow-hidden shrink-0 border flex items-center justify-center ${
                         isActive ? 'border-white/30' : 'border-zinc-200'
@@ -2224,38 +2586,55 @@
 
                     controls.append(delBtn);
                     item.append(dragGrip, visBtn, thumbWrapper, nameSpan, controls);
-
                     layersList.appendChild(item);
                 }
                 syncLayerOpacityUI();
             }
 
-            // --- MOTOR DE TRAZADO FLUIDO, PUNTA FINA, DIFUMINADO Y MEZCLADO ---
-            let cachedCanvasRect = null;
-            let cachedRectScaleX = 1;
-            let cachedRectScaleY = 1;
-
-            function refreshCachedCanvasRect() {
-                cachedCanvasRect = canvasWrapper.getBoundingClientRect();
-                cachedRectScaleX = state.canvasWidth / (cachedCanvasRect.width || 1);
-                cachedRectScaleY = state.canvasHeight / (cachedCanvasRect.height || 1);
-            }
+            // --- MOTOR DE TRAZADO CLÁSICO Y ESTAMPADO CON CACHÉ EN MEMORIA ---
+            let cachedCanvasCenter = null;
 
             function getCanvasCoordinates(e) {
-                const rect = (state.isDrawing && cachedCanvasRect) ? cachedCanvasRect : canvasWrapper.getBoundingClientRect();
-                const scaleX = (state.isDrawing && cachedCanvasRect) ? cachedRectScaleX : (state.canvasWidth / (rect.width || 1));
-                const scaleY = (state.isDrawing && cachedCanvasRect) ? cachedRectScaleY : (state.canvasHeight / (rect.height || 1));
+                if (!cachedCanvasCenter) {
+                    const rect = canvasWrapper.getBoundingClientRect();
+                    const padding = window.innerWidth < 640 ? 24 : 56;
+                    const availW = workspace.clientWidth - padding;
+                    const availH = workspace.clientHeight - padding;
+                    const aspect = state.canvasWidth / state.canvasHeight;
+                    let baseW = availW;
+                    let baseH = baseW / aspect;
+                    if (baseH > availH) {
+                        baseH = availH;
+                        baseW = baseH * aspect;
+                    }
+                    cachedCanvasCenter = {
+                        cx: rect.left + rect.width / 2,
+                        cy: rect.top + rect.height / 2,
+                        unrotatedW: Math.max(140, Math.round(baseW * state.zoom)),
+                        unrotatedH: Math.max(140, Math.round(baseH * state.zoom))
+                    };
+                }
+
+                const dx = e.clientX - cachedCanvasCenter.cx;
+                const dy = e.clientY - cachedCanvasCenter.cy;
+                const cos = Math.cos(-state.rotation);
+                const sin = Math.sin(-state.rotation);
+                const localX = dx * cos - dy * sin + cachedCanvasCenter.unrotatedW / 2;
+                const localY = dx * sin + dy * cos + cachedCanvasCenter.unrotatedH / 2;
+
                 const pressure = (e.pointerType === 'pen' && typeof e.pressure === 'number' && e.pressure > 0)
                     ? e.pressure
                     : null;
+
                 return {
-                    x: (e.clientX - rect.left) * scaleX,
-                    y: (e.clientY - rect.top) * scaleY,
-                    pressure
+                    x: (localX / cachedCanvasCenter.unrotatedW) * state.canvasWidth,
+                    y: (localY / cachedCanvasCenter.unrotatedH) * state.canvasHeight,
+                    pressure,
+                    time: performance.now()
                 };
             }
 
-            // ===================== TRAZO FINO =====================
+            // ===================== MOTOR CLÁSICO (PINCEL CLÁSICO Y BORRADOR) =====================
             const TAPER_PRESSURE_ALPHA = 0.15;
             const TAPER_BAKE_BATCH = 64;
 
@@ -2428,7 +2807,6 @@
                 bakedTo: -1, pStart: null, bbox: null
             };
             let taperBake = null;
-            let taperFrame = null;
 
             function ensureTaperCanvas(holder, w, h) {
                 if (!holder) {
@@ -2474,13 +2852,10 @@
                 }
             }
 
-            function renderTaperedIncremental(targetCtx, raw, baseSize, taperAmount, color, opacity) {
+            function renderTaperedIncremental(targetCtx, raw, baseSize, taperAmount, color) {
                 const n = raw.length;
                 if (n < 2) {
-                    targetCtx.save();
-                    targetCtx.globalAlpha = opacity;
                     renderTaperedPath(targetCtx, raw, baseSize, taperAmount, color);
-                    targetCtx.restore();
                     return;
                 }
 
@@ -2528,13 +2903,10 @@
                     const anchors = p ? taperAnchors(d, p, L, T) : [1, 1];
                     const radii = taperRadiusList(d, p, L, T, baseRadius, anchors[0], anchors[1]);
 
-                    targetCtx.save();
-                    targetCtx.globalAlpha = opacity;
                     targetCtx.fillStyle = color;
                     targetCtx.beginPath();
                     addTaperedGeometry(targetCtx, pts, radii, false);
                     targetCtx.fill();
-                    targetCtx.restore();
                     return;
                 }
 
@@ -2599,34 +2971,59 @@
                     bh = Math.min(h, Math.ceil(c.bbox.y1)) - by;
                 }
 
-                targetCtx.save();
-                if (opacity >= 0.999) {
-                    targetCtx.globalAlpha = 1;
-                    if (bw > 0 && bh > 0) targetCtx.drawImage(taperBake.canvas, bx, by, bw, bh, bx, by, bw, bh);
-                    targetCtx.fillStyle = color;
-                    targetCtx.beginPath();
-                    addTaperedGeometry(targetCtx, pts, radii, false);
-                    targetCtx.fill();
-                } else {
-                    taperFrame = ensureTaperCanvas(taperFrame, w, h);
-                    const fctx = taperFrame.ctx;
-                    fctx.clearRect(0, 0, w, h);
-                    if (bw > 0 && bh > 0) fctx.drawImage(taperBake.canvas, bx, by, bw, bh, bx, by, bw, bh);
-                    fctx.fillStyle = color;
-                    fctx.beginPath();
-                    addTaperedGeometry(fctx, pts, radii, false);
-                    fctx.fill();
-                    targetCtx.globalAlpha = opacity;
-                    targetCtx.drawImage(taperFrame.canvas, 0, 0);
-                }
-                targetCtx.restore();
+                if (bw > 0 && bh > 0) targetCtx.drawImage(taperBake.canvas, bx, by, bw, bh, bx, by, bw, bh);
+                targetCtx.fillStyle = color;
+                targetCtx.beginPath();
+                addTaperedGeometry(targetCtx, pts, radii, false);
+                targetCtx.fill();
             }
 
-            // Caché incremental para trazo redondo (evita redibujar miles de puntos desde 0)
-            const roundCache = {
-                raw: null,
-                drawnIndex: 0
-            };
+            let roundRenderIndex = 0;
+            function renderRoundIncremental(ctx, points, size, color) {
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = size;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const n = points.length;
+                if (n === 0) return;
+                if (n === 1) {
+                    ctx.beginPath();
+                    ctx.arc(points[0].x, points[0].y, size / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    roundRenderIndex = 1;
+                    return;
+                }
+
+                if (roundRenderIndex < 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(points[0].x, points[0].y);
+                    if (n === 2) {
+                        const midX = (points[0].x + points[1].x) / 2;
+                        const midY = (points[0].y + points[1].y) / 2;
+                        ctx.lineTo(midX, midY);
+                        ctx.stroke();
+                        roundRenderIndex = 1;
+                        return;
+                    }
+                    roundRenderIndex = 1;
+                }
+
+                ctx.beginPath();
+                const startIdx = Math.max(1, roundRenderIndex);
+                const prevMidX = (points[startIdx - 1].x + points[startIdx].x) / 2;
+                const prevMidY = (points[startIdx - 1].y + points[startIdx].y) / 2;
+                ctx.moveTo(prevMidX, prevMidY);
+
+                for (let i = startIdx; i < n - 1; i++) {
+                    const midX = (points[i].x + points[i + 1].x) / 2;
+                    const midY = (points[i].y + points[i + 1].y) / 2;
+                    ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+                }
+                ctx.stroke();
+                roundRenderIndex = Math.max(1, n - 1);
+            }
 
             function renderRoundPath(ctx, points, size, color) {
                 ctx.strokeStyle = color;
@@ -2656,48 +3053,563 @@
                 ctx.stroke();
             }
 
-            function renderRoundIncremental(ctx, points, size, color) {
-                const n = points.length;
-                if (n === 0) return;
+            // ===================== MOTOR DE ESTAMPADO (CATÁLOGO DE 24 PINCELES) =====================
+            function hexToRgb(hex) {
+                const clean = hex.replace('#', '');
+                return {
+                    r: parseInt(clean.substring(0, 2), 16) || 0,
+                    g: parseInt(clean.substring(2, 4), 16) || 0,
+                    b: parseInt(clean.substring(4, 6), 16) || 0
+                };
+            }
 
-                if (roundCache.raw !== points || n <= 2) {
-                    roundCache.raw = points;
-                    roundCache.drawnIndex = 0;
-                    ctx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
-                    renderRoundPath(ctx, points, size, color);
-                    roundCache.drawnIndex = Math.max(0, n - 2);
+            function createSeededRandom(seed) {
+                let s = seed % 2147483647;
+                if (s <= 0) s += 2147483646;
+                return () => {
+                    s = (s * 16807) % 2147483647;
+                    return (s - 1) / 2147483646;
+                };
+            }
+
+            const stampBitmapCache = new Map();
+
+            function getCachedStamp(cfg, colorHex) {
+                const style = cfg.style || 'solid';
+                const stampType = cfg.stampType || (style === 'soft' ? 'soft-round' : style === 'grain' ? 'noise-round' : 'solid-round');
+                const grainVal = Math.round(cfg.grain !== undefined ? cfg.grain : 50);
+                const blurVal = Math.round(cfg.blur !== undefined ? cfg.blur : 50);
+                const bucketSize = Math.max(2, Math.min(256, Math.ceil(cfg.size)));
+                const key = `${stampType}|${style}|${colorHex}|${bucketSize}|${grainVal}|${blurVal}`;
+
+                if (stampBitmapCache.has(key)) {
+                    return stampBitmapCache.get(key);
+                }
+
+                if (stampBitmapCache.size > 60) {
+                    const firstKey = stampBitmapCache.keys().next().value;
+                    stampBitmapCache.delete(firstKey);
+                }
+
+                const dim = Math.max(4, Math.ceil(bucketSize * 1.4));
+                const offCanvas = (typeof OffscreenCanvas !== 'undefined')
+                    ? new OffscreenCanvas(dim, dim)
+                    : document.createElement('canvas');
+                offCanvas.width = dim;
+                offCanvas.height = dim;
+                const ctx = offCanvas.getContext('2d');
+                const { r, g, b } = hexToRgb(colorHex);
+                const cx = dim / 2;
+                const cy = dim / 2;
+                const radius = bucketSize / 2;
+                const rand = createSeededRandom(dim * 31 + grainVal * 17 + blurVal * 13);
+
+                if (stampType === 'solid-round') {
+                    ctx.fillStyle = `rgb(${r},${g},${b})`;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (stampType === 'soft-round') {
+                    const innerStop = Math.max(0.02, 1 - (blurVal / 100) * 0.96);
+                    const grad = ctx.createRadialGradient(cx, cy, radius * innerStop * 0.1, cx, cy, radius);
+                    grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
+                    grad.addColorStop(innerStop, `rgba(${r},${g},${b},0.75)`);
+                    grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (stampType === 'exp-radial') {
+                    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+                    grad.addColorStop(0, `rgba(${r},${g},${b},0.65)`);
+                    grad.addColorStop(0.35, `rgba(${r},${g},${b},0.35)`);
+                    grad.addColorStop(0.7, `rgba(${r},${g},${b},0.1)`);
+                    grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (stampType === 'cloud-soft') {
+                    for (let i = 0; i < 6; i++) {
+                        const ang = (i / 6) * Math.PI * 2;
+                        const ox = cx + Math.cos(ang) * radius * 0.22;
+                        const oy = cy + Math.sin(ang) * radius * 0.22;
+                        const subR = radius * 0.78;
+                        const grad = ctx.createRadialGradient(ox, oy, 0, ox, oy, subR);
+                        grad.addColorStop(0, `rgba(${r},${g},${b},0.45)`);
+                        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(ox, oy, subR, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else if (stampType === 'streaked-soft') {
+                    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+                    grad.addColorStop(0, `rgba(${r},${g},${b},0.55)`);
+                    grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = `rgba(${r},${g},${b},0.85)`;
+                    for (let s = -2; s <= 2; s++) {
+                        const sy = cy + s * (radius * 0.32);
+                        ctx.beginPath();
+                        ctx.ellipse(cx, sy, radius * 0.65, Math.max(1, radius * 0.09), 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else if (stampType === 'noise-round' || stampType === 'rough-noise' || stampType === 'soft-noise-round') {
+                    if (stampType === 'soft-noise-round') {
+                        const grad = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius);
+                        grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
+                        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+                        ctx.fillStyle = grad;
+                    } else {
+                        ctx.fillStyle = `rgb(${r},${g},${b})`;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const imgData = ctx.getImageData(0, 0, dim, dim);
+                    const data = imgData.data;
+                    const dropProb = (grainVal / 100) * (stampType === 'rough-noise' ? 0.85 : 0.65);
+                    for (let p = 0; p < data.length; p += 4) {
+                        if (data[p + 3] > 0) {
+                            if (rand() < dropProb) {
+                                data[p + 3] = 0;
+                            } else {
+                                data[p + 3] = Math.round(data[p + 3] * (0.45 + rand() * 0.55));
+                            }
+                        }
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                } else if (stampType === 'graphite-oval') {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.scale(1, 0.58);
+                    const grad = ctx.createRadialGradient(0, 0, radius * 0.45, 0, 0, radius);
+                    grad.addColorStop(0, `rgba(${r},${g},${b},0.95)`);
+                    grad.addColorStop(1, `rgba(${r},${g},${b},0.15)`);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+
+                    const imgData = ctx.getImageData(0, 0, dim, dim);
+                    const data = imgData.data;
+                    const dropProb = (grainVal / 100) * 0.35;
+                    for (let p = 0; p < data.length; p += 4) {
+                        if (data[p + 3] > 0 && rand() < dropProb) {
+                            data[p + 3] = Math.round(data[p + 3] * 0.25);
+                        }
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                } else if (stampType === 'flat-bevel') {
+                    const w = radius * 1.9;
+                    const h = Math.max(2, radius * 0.48);
+                    ctx.fillStyle = `rgb(${r},${g},${b})`;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - w / 2, cy - h / 2, w, h, Math.min(3, h * 0.25));
+                    ctx.fill();
+                } else if (stampType === 'calligraphy-ellipse') {
+                    ctx.fillStyle = `rgb(${r},${g},${b})`;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, radius, Math.max(1.5, radius * 0.28), 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (stampType === 'square-noise' || stampType === 'rect-noise') {
+                    const w = radius * 1.75;
+                    const h = stampType === 'rect-noise' ? Math.max(3, radius * 0.7) : w;
+                    ctx.fillStyle = `rgb(${r},${g},${b})`;
+                    ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+
+                    const imgData = ctx.getImageData(0, 0, dim, dim);
+                    const data = imgData.data;
+                    const dropProb = (grainVal / 100) * 0.48;
+                    for (let p = 0; p < data.length; p += 4) {
+                        if (data[p + 3] > 0 && rand() < dropProb) {
+                            data[p + 3] = Math.round(data[p + 3] * 0.3);
+                        }
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                } else if (stampType === 'gouache-jagged' || stampType === 'gouache-soft' || stampType === 'gouache-halo') {
+                    const lobes = 18;
+                    const drawBlob = (radScale, alpha) => {
+                        ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+                        ctx.beginPath();
+                        for (let i = 0; i <= lobes; i++) {
+                            const ang = (i / lobes) * Math.PI * 2;
+                            const jag = 0.78 + rand() * 0.32;
+                            const rr = radius * radScale * jag;
+                            const px = cx + Math.cos(ang) * rr;
+                            const py = cy + Math.sin(ang) * rr;
+                            if (i === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                    };
+
+                    if (stampType === 'gouache-halo') {
+                        drawBlob(1.0, 0.35);
+                        drawBlob(0.76, 0.95);
+                    } else {
+                        drawBlob(0.95, stampType === 'gouache-soft' ? 0.75 : 1);
+                    }
+
+                    const imgData = ctx.getImageData(0, 0, dim, dim);
+                    const data = imgData.data;
+                    const dropProb = (grainVal / 100) * 0.35;
+                    for (let p = 0; p < data.length; p += 4) {
+                        if (data[p + 3] > 0 && rand() < dropProb) {
+                            data[p + 3] = Math.round(data[p + 3] * 0.4);
+                        }
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                } else if (stampType === 'acrylic-bristle') {
+                    const bristles = 22;
+                    for (let i = 0; i < bristles; i++) {
+                        const bx = cx + (rand() - 0.5) * radius * 1.5;
+                        const by = cy + (rand() - 0.5) * radius * 1.5;
+                        const br = Math.max(1, radius * (0.1 + rand() * 0.22));
+                        ctx.fillStyle = `rgba(${r},${g},${b},${0.35 + rand() * 0.65})`;
+                        ctx.beginPath();
+                        ctx.ellipse(bx, by, br * 1.4, br * 0.75, rand() * Math.PI, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else if (stampType === 'water-rim') {
+                    const lobes = 20;
+                    ctx.beginPath();
+                    for (let i = 0; i <= lobes; i++) {
+                        const ang = (i / lobes) * Math.PI * 2;
+                        const rr = radius * (0.82 + rand() * 0.24);
+                        const px = cx + Math.cos(ang) * rr;
+                        const py = cy + Math.sin(ang) * rr;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fillStyle = `rgba(${r},${g},${b},0.45)`;
+                    ctx.fill();
+                    ctx.lineWidth = Math.max(1.2, radius * 0.14);
+                    ctx.strokeStyle = `rgba(${r},${g},${b},0.9)`;
+                    ctx.stroke();
+                } else if (stampType === 'water-amorphous' || stampType === 'ink-bloom') {
+                    const spots = stampType === 'ink-bloom' ? 28 : 16;
+                    for (let i = 0; i < spots; i++) {
+                        const ang = rand() * Math.PI * 2;
+                        const dist = Math.pow(rand(), 0.7) * radius * 0.85;
+                        const sx = cx + Math.cos(ang) * dist;
+                        const sy = cy + Math.sin(ang) * dist;
+                        const sr = Math.max(1.2, radius * (0.15 + rand() * 0.35));
+                        ctx.fillStyle = `rgba(${r},${g},${b},${0.4 + rand() * 0.6})`;
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else if (stampType === 'water-dot') {
+                    const grad = ctx.createRadialGradient(cx, cy, radius * 0.3, cx, cy, radius);
+                    grad.addColorStop(0, `rgba(${r},${g},${b},0.85)`);
+                    grad.addColorStop(0.8, `rgba(${r},${g},${b},0.55)`);
+                    grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = `rgb(${r},${g},${b})`;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const result = { canvas: offCanvas, size: bucketSize };
+                stampBitmapCache.set(key, result);
+                return result;
+            }
+
+            function blendHexWithLayerSample(baseHex, layer, x, y, ratio) {
+                if (!layer || !ratio) return baseHex;
+                const sx = Math.max(0, Math.min(layer.canvas.width - 1, Math.round(x)));
+                const sy = Math.max(0, Math.min(layer.canvas.height - 1, Math.round(y)));
+                const pixel = layer.ctx.getImageData(sx, sy, 1, 1).data;
+                if (pixel[3] < 12) return baseHex;
+                const { r, g, b } = hexToRgb(baseHex);
+                const mr = Math.round(r * (1 - ratio) + pixel[0] * ratio);
+                const mg = Math.round(g * (1 - ratio) + pixel[1] * ratio);
+                const mb = Math.round(b * (1 - ratio) + pixel[2] * ratio);
+                return `#${[mr, mg, mb].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+            }
+
+            function renderStampStroke(ctx, rawPoints, cfg, colorHex, targetLayer) {
+                if (!rawPoints || rawPoints.length === 0) return;
+
+                const baseSize = Math.max(1, cfg.size);
+                const spacingFactor = cfg.spacing || 0.12;
+                const isTapered = cfg.tip === 'tapered';
+                const taperAmt = cfg.taper !== undefined ? cfg.taper : 0.75;
+                const minRatio = cfg.minWidthRatio !== undefined ? cfg.minWidthRatio : 0.06;
+                const velWeight = cfg.velocityWeight || 0;
+
+                if (rawPoints.length === 1) {
+                    const p = rawPoints[0];
+                    const initScale = isTapered ? Math.max(minRatio, 0.35) : 1;
+                    const drawSize = Math.max(1, baseSize * initScale);
+                    const stamp = getCachedStamp({ ...cfg, size: drawSize }, colorHex);
+                    const ratio = drawSize / stamp.size;
+                    const dim = stamp.canvas.width * ratio;
+                    ctx.save();
+                    ctx.globalAlpha = cfg.opacity;
+                    ctx.drawImage(stamp.canvas, p.x - dim / 2, p.y - dim / 2, dim, dim);
+                    ctx.restore();
                     return;
                 }
 
-                ctx.strokeStyle = color;
-                ctx.lineWidth = size;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
+                const densePoints = [];
+                for (let i = 0; i < rawPoints.length - 1; i++) {
+                    const p0 = rawPoints[Math.max(0, i - 1)];
+                    const p1 = rawPoints[i];
+                    const p2 = rawPoints[i + 1];
+                    const p3 = rawPoints[Math.min(rawPoints.length - 1, i + 2)];
+                    const segDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+                    const dt = (p2.time && p1.time) ? Math.max(1, p2.time - p1.time) : 16;
+                    const speed = segDist / dt;
+                    const steps = Math.max(2, Math.min(200, Math.ceil(segDist / Math.max(0.35, baseSize * spacingFactor * 0.5))));
 
-                const startIdx = Math.max(1, roundCache.drawnIndex);
-                ctx.beginPath();
+                    if (i === 0) {
+                        densePoints.push({ x: p1.x, y: p1.y, pressure: p1.pressure, speed });
+                    }
+                    for (let s = 1; s <= steps; s++) {
+                        const t = s / steps;
+                        const t2 = t * t;
+                        const t3 = t2 * t;
+                        const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+            function renderSmoothVectorStroke(ctx, rawPoints, cfg, colorHex) {
+                if (!rawPoints || rawPoints.length === 0) return;
 
-                if (startIdx === 1) {
-                    ctx.moveTo(points[0].x, points[0].y);
-                } else {
-                    const prevMidX = (points[startIdx - 1].x + points[startIdx].x) / 2;
-                    const prevMidY = (points[startIdx - 1].y + points[startIdx].y) / 2;
-                    ctx.moveTo(prevMidX, prevMidY);
+                const baseRadius = Math.max(0.5, cfg.size / 2);
+                const isTapered = cfg.tip === 'tapered';
+                const taperAmt = cfg.taper !== undefined ? cfg.taper : 0.9;
+                const minRatio = cfg.minWidthRatio !== undefined ? cfg.minWidthRatio : 0.05;
+                const velWeight = cfg.velocityWeight || 0;
+
+                ctx.fillStyle = colorHex;
+
+                if (rawPoints.length === 1) {
+                    const initScale = isTapered && !cfg.exitTaperOnly ? Math.max(minRatio, 0.25) : 1;
+                    ctx.beginPath();
+                    ctx.arc(rawPoints[0].x, rawPoints[0].y, Math.max(0.4, baseRadius * initScale), 0, Math.PI * 2);
+                    ctx.fill();
+                    return;
                 }
 
-                for (let i = startIdx; i < n - 1; i++) {
-                    const midX = (points[i].x + points[i + 1].x) / 2;
-                    const midY = (points[i].y + points[i + 1].y) / 2;
-                    ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+                const pts = [];
+                for (let i = 0; i < rawPoints.length - 1; i++) {
+                    const p0 = rawPoints[Math.max(0, i - 1)];
+                    const p1 = rawPoints[i];
+                    const p2 = rawPoints[i + 1];
+                    const p3 = rawPoints[Math.min(rawPoints.length - 1, i + 2)];
+                    const segDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+                    const dt = (p2.time && p1.time) ? Math.max(1, p2.time - p1.time) : 16;
+                    const speed = segDist / dt;
+                    const steps = Math.max(2, Math.min(200, Math.ceil(segDist / 1.5)));
+
+                    if (i === 0) {
+                        pts.push({ x: p1.x, y: p1.y, pressure: p1.pressure, speed });
+                    }
+                    for (let s = 1; s <= steps; s++) {
+                        const t = s / steps;
+                        const t2 = t * t;
+                        const t3 = t2 * t;
+                        const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+                        const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+                        const pressure = (p1.pressure !== null && p2.pressure !== null)
+                            ? p1.pressure + (p2.pressure - p1.pressure) * t
+                            : null;
+                        densePoints.push({ x, y, pressure, speed });
+                    }
                 }
 
-                ctx.stroke();
-                roundCache.drawnIndex = Math.max(1, n - 2);
+                const n = densePoints.length;
+                if (n === 0) return;
+
+                const dists = new Array(n);
+                dists[0] = 0;
+                for (let i = 1; i < n; i++) {
+                    dists[i] = dists[i - 1] + Math.hypot(densePoints[i].x - densePoints[i - 1].x, densePoints[i].y - densePoints[i - 1].y);
+                }
+                const totalLen = dists[n - 1];
+                const taperLen = isTapered ? Math.min(totalLen * 0.48, Math.max(8, baseSize * (0.8 + taperAmt * 4.2))) : 0;
+
+                const rand = createSeededRandom(n * 97 + Math.round(baseSize * 13));
+                let activeColor = colorHex;
+                if (cfg.blendCanvas && targetLayer && densePoints.length > 0) {
+                    activeColor = blendHexWithLayerSample(colorHex, targetLayer, densePoints[0].x, densePoints[0].y, cfg.blendCanvas);
+                }
+
+                let nextStampDist = 0;
+                let smoothedSpeed = densePoints[0].speed || 0;
+
+                ctx.save();
+                for (let i = 0; i < n; i++) {
+                    const d = dists[i];
+                    const pt = densePoints[i];
+                    smoothedSpeed = smoothedSpeed + ((pt.speed || 0) - smoothedSpeed) * 0.25;
+
+                    if (d < nextStampDist && i !== 0 && i !== n - 1) continue;
+
+                    let scale = 1;
+                    let alphaScale = 1;
+                    if (isTapered && taperLen > 0.5) {
+                        const entryT = cfg.exitTaperOnly ? 1 : Math.min(1, d / taperLen);
+                        const exitT = Math.min(1, (totalLen - d) / taperLen);
+                        const profile = Math.min(taperEase(entryT), taperEase(exitT));
+                        scale *= minRatio + (1 - minRatio) * profile;
+                        if (cfg.fadeEnds) alphaScale *= (0.15 + 0.85 * profile);
+                    }
+                    if (velWeight > 0) {
+                        const speedNorm = Math.min(1, smoothedSpeed / 2.2);
+                        scale *= (1 - velWeight * 0.65 * speedNorm);
+                    }
+                    if (pt.pressure !== null) {
+                        scale *= (0.35 + 0.65 * pt.pressure);
+                    }
+                    if (cfg.scaleJitter) {
+                        scale *= (1 + (rand() - 0.5) * 2 * cfg.scaleJitter);
+                    }
+
+                    const curSize = Math.max(1, baseSize * scale);
+                    const stepDist = Math.max(0.35, curSize * spacingFactor);
+                    nextStampDist = d + stepDist;
+
+                    if (cfg.blendCanvas && targetLayer && i % 8 === 0) {
+                        activeColor = blendHexWithLayerSample(colorHex, targetLayer, pt.x, pt.y, cfg.blendCanvas);
+                    }
+
+                    const stamp = getCachedStamp({ ...cfg, size: curSize }, activeColor);
+                    const drawRatio = curSize / stamp.size;
+                    const drawDim = stamp.canvas.width * drawRatio;
+
+                    let ox = 0;
+                    let oy = 0;
+                    if (cfg.jitter) {
+                        ox = (rand() - 0.5) * curSize * cfg.jitter;
+                        oy = (rand() - 0.5) * curSize * cfg.jitter;
+                    }
+
+                    let angle = 0;
+                    if (cfg.fixedAngle !== undefined) {
+                        angle = cfg.fixedAngle;
+                    } else if (cfg.randomRotate) {
+                        angle = rand() * Math.PI * 2;
+                    } else if (cfg.followAngle) {
+                        const prev = densePoints[Math.max(0, i - 1)];
+                        const next = densePoints[Math.min(n - 1, i + 1)];
+                        angle = Math.atan2(next.y - prev.y, next.x - prev.x);
+                    }
+
+                    ctx.globalAlpha = Math.max(0.01, Math.min(1, cfg.opacity * alphaScale));
+                    if (angle !== 0) {
+                        ctx.save();
+                        ctx.translate(pt.x + ox, pt.y + oy);
+                        ctx.rotate(angle);
+                        ctx.drawImage(stamp.canvas, -drawDim / 2, -drawDim / 2, drawDim, drawDim);
+                        ctx.restore();
+                    } else {
+                        ctx.drawImage(stamp.canvas, pt.x + ox - drawDim / 2, pt.y + oy - drawDim / 2, drawDim, drawDim);
+                    }
+                }
+                ctx.restore();
             }
 
-            function renderActiveStroke(isFinalPass = false) {
-                const n = state.strokePoints.length;
-                if (n === 0) {
+            function renderSmoothVectorStroke(ctx, rawPoints, cfg, colorHex) {
+                if (!rawPoints || rawPoints.length === 0) return;
+
+                const baseRadius = Math.max(0.5, cfg.size / 2);
+                const isTapered = cfg.tip === 'tapered';
+                const taperAmt = cfg.taper !== undefined ? cfg.taper : 0.9;
+                const minRatio = cfg.minWidthRatio !== undefined ? cfg.minWidthRatio : 0.05;
+                const velWeight = cfg.velocityWeight || 0;
+
+                ctx.fillStyle = colorHex;
+
+                if (rawPoints.length === 1) {
+                    const initScale = isTapered && !cfg.exitTaperOnly ? Math.max(minRatio, 0.25) : 1;
+                    ctx.beginPath();
+                    ctx.arc(rawPoints[0].x, rawPoints[0].y, Math.max(0.4, baseRadius * initScale), 0, Math.PI * 2);
+                    ctx.fill();
+                    return;
+                }
+
+                const pts = [];
+                for (let i = 0; i < rawPoints.length - 1; i++) {
+                    const p0 = rawPoints[Math.max(0, i - 1)];
+                    const p1 = rawPoints[i];
+                    const p2 = rawPoints[i + 1];
+                    const p3 = rawPoints[Math.min(rawPoints.length - 1, i + 2)];
+                    const segDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+                    const dt = (p2.time && p1.time) ? Math.max(1, p2.time - p1.time) : 16;
+                    const speed = segDist / dt;
+                    const steps = Math.max(2, Math.min(200, Math.ceil(segDist / 1.5)));
+
+                    if (i === 0) {
+                        pts.push({ x: p1.x, y: p1.y, pressure: p1.pressure, speed });
+                    }
+                    for (let s = 1; s <= steps; s++) {
+                        const t = s / steps;
+                        const t2 = t * t;
+                        const t3 = t2 * t;
+                        const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+                        const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+                        const pressure = (p1.pressure !== null && p2.pressure !== null)
+                            ? p1.pressure + (p2.pressure - p1.pressure) * t
+                            : null;
+                        pts.push({ x, y, pressure, speed });
+                    }
+                }
+
+                const n = pts.length;
+                const dists = new Array(n);
+                dists[0] = 0;
+                for (let i = 1; i < n; i++) {
+                    dists[i] = dists[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+                }
+                const totalLen = dists[n - 1];
+                const taperLen = isTapered ? Math.min(totalLen * 0.48, Math.max(8, cfg.size * (0.8 + taperAmt * 4.2))) : 0;
+
+                const radii = new Array(n);
+                let smoothedSpeed = pts[0].speed || 0;
+                for (let i = 0; i < n; i++) {
+                    const d = dists[i];
+                    const pt = pts[i];
+                    smoothedSpeed = smoothedSpeed + ((pt.speed || 0) - smoothedSpeed) * 0.25;
+
+                    let scale = 1;
+                    if (isTapered && taperLen > 0.5) {
+                        const entryT = cfg.exitTaperOnly ? 1 : Math.min(1, d / taperLen);
+                        const exitT = Math.min(1, (totalLen - d) / taperLen);
+                        const profile = Math.min(taperEase(entryT), taperEase(exitT));
+                        scale *= minRatio + (1 - minRatio) * profile;
+                    }
+                    if (velWeight > 0) {
+                        const speedNorm = Math.min(1, smoothedSpeed / 2.2);
+                        scale *= (1 - velWeight * 0.65 * speedNorm);
+                    }
+                    if (pt.pressure !== null) {
+                        scale *= (0.35 + 0.65 * pt.pressure);
+                    }
+                    radii[i] = Math.max(0.35, baseRadius * scale);
+                }
+
+                ctx.beginPath();
+                addTaperedGeometry(ctx, pts, radii, false);
+                ctx.fill();
+            }
+
+            function renderActiveStroke() {
+                if (state.strokePoints.length === 0) {
                     strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
                     return;
                 }
@@ -2706,98 +3618,30 @@
                 const isEraser = state.tool === 'eraser';
                 const drawColor = isEraser ? '#ffffff' : state.color;
 
-                // Aplicamos la opacidad a nivel de capa visual para evitar composiciones dobles por fotograma
-                strokeCanvas.style.opacity = cfg.opacity;
+                if (isEraser || (cfg.engine === 'classic' && (cfg.style || 'solid') === 'solid')) {
+                    strokeCanvas.style.opacity = cfg.opacity;
+                    strokeCtx.globalAlpha = 1;
 
-                if (cfg.tip === 'tapered') {
-                    strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
-                    renderTaperedIncremental(strokeCtx, state.strokePoints, cfg.size, cfg.taper, drawColor, 1);
-                } else if (isFinalPass) {
-                    strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
-                    renderRoundPath(strokeCtx, state.strokePoints, cfg.size, drawColor);
-                } else {
-                    renderRoundIncremental(strokeCtx, state.strokePoints, cfg.size, drawColor);
-                }
-            }
-
-            // Difuminar: toma el pigmento existente y lo arrastra suavizando bordes
-            const smudgeStampCanvas = document.createElement('canvas');
-            const smudgeStampCtx = smudgeStampCanvas.getContext('2d');
-
-            function applySmudgeStep(layer, fromPos, toPos) {
-                const cfg = state.toolConfigs.smudge;
-                const radius = Math.max(2, cfg.size / 2);
-                const diameter = Math.ceil(radius * 2);
-
-                smudgeStampCanvas.width = diameter;
-                smudgeStampCanvas.height = diameter;
-                smudgeStampCtx.clearRect(0, 0, diameter, diameter);
-
-                const grad = smudgeStampCtx.createRadialGradient(radius, radius, radius * 0.1, radius, radius, radius);
-                grad.addColorStop(0, `rgba(0,0,0,${Math.min(0.85, cfg.opacity * 0.75)})`);
-                grad.addColorStop(1, 'rgba(0,0,0,0)');
-                smudgeStampCtx.fillStyle = grad;
-                smudgeStampCtx.fillRect(0, 0, diameter, diameter);
-
-                smudgeStampCtx.globalCompositeOperation = 'source-in';
-                smudgeStampCtx.drawImage(
-                    layer.canvas,
-                    fromPos.x - radius, fromPos.y - radius, diameter, diameter,
-                    0, 0, diameter, diameter
-                );
-                smudgeStampCtx.globalCompositeOperation = 'source-over';
-
-                const dist = Math.hypot(toPos.x - fromPos.x, toPos.y - fromPos.y);
-                const steps = Math.max(1, Math.ceil(dist / Math.max(1.5, radius * 0.25)));
-
-                for (let i = 1; i <= steps; i++) {
-                    const t = i / steps;
-                    const ix = fromPos.x + (toPos.x - fromPos.x) * t;
-                    const iy = fromPos.y + (toPos.y - fromPos.y) * t;
-                    layer.ctx.drawImage(smudgeStampCanvas, ix - radius, iy - radius);
-                }
-            }
-
-            // Mezclar: fusiona el color seleccionado con los tonos subyacentes
-            function applyMixStep(layer, fromPos, toPos) {
-                const cfg = state.toolConfigs.mix;
-                const radius = Math.max(2, cfg.size / 2);
-                const dist = Math.hypot(toPos.x - fromPos.x, toPos.y - fromPos.y);
-                const steps = Math.max(1, Math.ceil(dist / Math.max(1.5, radius * 0.25)));
-
-                const hex = state.color.replace('#', '');
-                const r = parseInt(hex.substring(0, 2), 16) || 0;
-                const g = parseInt(hex.substring(2, 4), 16) || 0;
-                const b = parseInt(hex.substring(4, 6), 16) || 0;
-
-                for (let i = 1; i <= steps; i++) {
-                    const t = i / steps;
-                    const ix = fromPos.x + (toPos.x - fromPos.x) * t;
-                    const iy = fromPos.y + (toPos.y - fromPos.y) * t;
-
-                    const sx = Math.max(0, Math.min(layer.canvas.width - 1, Math.round(ix)));
-                    const sy = Math.max(0, Math.min(layer.canvas.height - 1, Math.round(iy)));
-                    const pixel = layer.ctx.getImageData(sx, sy, 1, 1).data;
-
-                    let mixR = r;
-                    let mixG = g;
-                    let mixB = b;
-                    if (pixel[3] > 10) {
-                        mixR = Math.round((r + pixel[0]) / 2);
-                        mixG = Math.round((g + pixel[1]) / 2);
-                        mixB = Math.round((b + pixel[2]) / 2);
+                    if (cfg.tip === 'tapered') {
+                        strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
+                        renderTaperedIncremental(strokeCtx, state.strokePoints, cfg.size, cfg.taper, drawColor);
+                    } else {
+                        renderRoundIncremental(strokeCtx, state.strokePoints, cfg.size, drawColor);
                     }
-
-                    const grad = layer.ctx.createRadialGradient(ix, iy, radius * 0.1, ix, iy, radius);
-                    const alpha = Math.min(0.45, cfg.opacity * 0.28);
-                    grad.addColorStop(0, `rgba(${mixR}, ${mixG}, ${mixB}, ${alpha})`);
-                    grad.addColorStop(1, `rgba(${mixR}, ${mixG}, ${mixB}, 0)`);
-
-                    layer.ctx.fillStyle = grad;
-                    layer.ctx.beginPath();
-                    layer.ctx.arc(ix, iy, radius, 0, Math.PI * 2);
-                    layer.ctx.fill();
+                    return;
                 }
+
+                if (cfg.engine === 'vector-smooth' && (cfg.style || 'solid') === 'solid') {
+                    strokeCanvas.style.opacity = cfg.opacity;
+                    strokeCtx.globalAlpha = 1;
+                    strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
+                    renderSmoothVectorStroke(strokeCtx, state.strokePoints, cfg, drawColor);
+                    return;
+                }
+
+                strokeCanvas.style.opacity = 1;
+                strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
+                renderStampStroke(strokeCtx, state.strokePoints, cfg, drawColor, getActiveLayer());
             }
 
             function commitStrokeToActiveLayer() {
@@ -2807,38 +3651,70 @@
                     strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
                     strokeCanvas.style.opacity = 1;
                     state.strokePoints = [];
-                    roundCache.raw = null;
+                    roundRenderIndex = 0;
                     return;
                 }
 
+                const isEraser = state.tool === 'eraser';
                 const ctx = layer.ctx;
                 ctx.save();
-                ctx.globalAlpha = cfg.opacity;
-                ctx.globalCompositeOperation = state.tool === 'eraser' ? 'destination-out' : 'source-over';
+                ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+                if (isEraser || ((cfg.engine === 'classic' || cfg.engine === 'vector-smooth') && (cfg.style || 'solid') === 'solid')) {
+                    ctx.globalAlpha = cfg.opacity;
+                } else {
+                    ctx.globalAlpha = 1;
+                }
                 ctx.drawImage(strokeCanvas, 0, 0);
                 ctx.restore();
 
                 strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
                 strokeCanvas.style.opacity = 1;
                 state.strokePoints = [];
-                roundCache.raw = null;
+                roundRenderIndex = 0;
+            }
+
+            function getTouchDistance(p1, p2) {
+                return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            }
+
+            function getTouchAngle(p1, p2) {
+                return Math.atan2(p2.y - p1.y, p2.x - p1.x);
+            }
+
+            function getTouchMidpoint(p1, p2) {
+                return { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
             }
 
             function startDrawing(e) {
                 if (state.transform.active) return;
-                if (e.button !== 0 && e.pointerType === 'mouse' && e.button !== 1) return;
 
-                // Modo mano (herramienta activa, clic central o barra espaciadora)
                 if (state.tool === 'pan' || state.spacePanTemp || e.button === 1) {
-                    state.isPanning = true;
-                    state.panStartClient = { x: e.clientX, y: e.clientY };
-                    state.panStartOffset = { x: state.panX, y: state.panY };
-                    workspace.classList.remove('cursor-grab');
-                    canvasWrapper.classList.remove('cursor-grab');
-                    workspace.classList.add('cursor-grabbing');
-                    canvasWrapper.classList.add('cursor-grabbing');
+                    state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
                     if (workspace.setPointerCapture) {
-                        workspace.setPointerCapture(e.pointerId);
+                        try { workspace.setPointerCapture(e.pointerId); } catch (err) {}
+                    }
+
+                    if (state.activePointers.size === 2) {
+                        const pts = Array.from(state.activePointers.values());
+                        state.isPanning = false;
+                        state.gestureStart = {
+                            dist: Math.max(10, getTouchDistance(pts[0], pts[1])),
+                            angle: getTouchAngle(pts[0], pts[1]),
+                            mid: getTouchMidpoint(pts[0], pts[1]),
+                            zoom: state.zoom,
+                            rotation: state.rotation,
+                            panX: state.panX,
+                            panY: state.panY
+                        };
+                    } else if (state.activePointers.size === 1) {
+                        state.isPanning = true;
+                        state.gestureStart = null;
+                        state.panStartClient = { x: e.clientX, y: e.clientY };
+                        state.panStartOffset = { x: state.panX, y: state.panY };
+                        workspace.classList.remove('cursor-grab');
+                        canvasWrapper.classList.remove('cursor-grab');
+                        workspace.classList.add('cursor-grabbing');
+                        canvasWrapper.classList.add('cursor-grabbing');
                     }
                     return;
                 }
@@ -2853,8 +3729,10 @@
                 }
 
                 state.isDrawing = true;
-                refreshCachedCanvasRect();
-                roundCache.raw = null;
+                cachedCanvasCenter = null;
+                roundRenderIndex = 0;
+                strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
+
                 if (canvasWrapper.setPointerCapture) {
                     try { canvasWrapper.setPointerCapture(e.pointerId); } catch (err) {}
                 }
@@ -2863,15 +3741,7 @@
 
                 const pos = getCanvasCoordinates(e);
                 state.strokePoints = [pos];
-                state.lastSamplePos = pos;
-
-                if (state.tool === 'smudge') {
-                    applySmudgeStep(layer, pos, pos);
-                } else if (state.tool === 'mix') {
-                    applyMixStep(layer, pos, pos);
-                } else {
-                    renderActiveStroke(false);
-                }
+                renderActiveStroke();
             }
 
             let strokeRenderQueued = false;
@@ -2880,38 +3750,49 @@
                 strokeRenderQueued = true;
                 requestAnimationFrame(() => {
                     strokeRenderQueued = false;
-                    if (state.isDrawing && state.strokePoints.length > 0 &&
-                        (state.tool === 'brush' || state.tool === 'eraser')) {
-                        renderActiveStroke(false);
+                    if (state.isDrawing && state.strokePoints.length > 0) {
+                        renderActiveStroke();
                     }
                 });
             }
 
             function draw(e) {
-                if (state.isPanning) {
-                    state.panX = state.panStartOffset.x + (e.clientX - state.panStartClient.x);
-                    state.panY = state.panStartOffset.y + (e.clientY - state.panStartClient.y);
-                    applyCanvasZoom();
-                    return;
-                }
+                if (state.activePointers.has(e.pointerId)) {
+                    state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-                if (!state.isDrawing) {
-                    updateCursorPosition(e);
-                    return;
+                    if (state.activePointers.size >= 2 && state.gestureStart) {
+                        const pts = Array.from(state.activePointers.values());
+                        const curDist = Math.max(10, getTouchDistance(pts[0], pts[1]));
+                        const curAngle = getTouchAngle(pts[0], pts[1]);
+                        const curMid = getTouchMidpoint(pts[0], pts[1]);
+
+                        const scaleFactor = curDist / state.gestureStart.dist;
+                        state.zoom = Math.max(0.35, Math.min(4.5, state.gestureStart.zoom * scaleFactor));
+                        state.rotation = state.gestureStart.rotation + (curAngle - state.gestureStart.angle);
+                        state.panX = state.gestureStart.panX + (curMid.x - state.gestureStart.mid.x);
+                        state.panY = state.gestureStart.panY + (curMid.y - state.gestureStart.mid.y);
+                        applyCanvasZoom();
+                        return;
+                    }
+
+                    if (state.isPanning && state.activePointers.size === 1) {
+                        state.panX = state.panStartOffset.x + (e.clientX - state.panStartClient.x);
+                        state.panY = state.panStartOffset.y + (e.clientY - state.panStartClient.y);
+                        applyCanvasZoom();
+                        return;
+                    }
                 }
 
                 updateCursorPosition(e);
+                if (!state.isDrawing) return;
 
                 if (e.pointerType === 'mouse' && e.buttons === 0) {
                     stopDrawing(e);
                     return;
                 }
 
-                const isStrokeTool = state.tool === 'brush' || state.tool === 'eraser';
                 const stab = state.tool === 'brush' ? (state.toolConfigs.brush.stabilizer || 0) : 0;
-                const coalesced = (isStrokeTool && typeof e.getCoalescedEvents === 'function')
-                    ? e.getCoalescedEvents()
-                    : null;
+                const coalesced = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : null;
                 const events = (coalesced && coalesced.length > 0) ? coalesced : [e];
 
                 let needsRender = false;
@@ -2921,28 +3802,19 @@
 
                     let pos = rawPos;
                     if (state.tool === 'brush' && stab > 0) {
-                        const factor = Math.max(0.15, 1 - stab * 0.82);
+                        const factor = Math.max(0.14, 1 - stab * 0.82);
                         pos = {
                             x: prev.x + (rawPos.x - prev.x) * factor,
                             y: prev.y + (rawPos.y - prev.y) * factor,
-                            pressure: rawPos.pressure
+                            pressure: rawPos.pressure,
+                            time: rawPos.time
                         };
                     }
 
                     const dist = Math.hypot(pos.x - prev.x, pos.y - prev.y);
-
-                    if (dist >= 1.0) {
+                    if (dist >= 0.8) {
                         state.strokePoints.push(pos);
-                        const layer = getActiveLayer();
-                        if (state.tool === 'smudge' && layer) {
-                            applySmudgeStep(layer, state.lastSamplePos || prev, pos);
-                            state.lastSamplePos = pos;
-                        } else if (state.tool === 'mix' && layer) {
-                            applyMixStep(layer, state.lastSamplePos || prev, pos);
-                            state.lastSamplePos = pos;
-                        } else {
-                            needsRender = true;
-                        }
+                        needsRender = true;
                     }
                 }
 
@@ -2950,55 +3822,67 @@
             }
 
             function stopDrawing(e) {
-                if (state.isPanning) {
-                    state.isPanning = false;
-                    if (e && workspace.hasPointerCapture && workspace.hasPointerCapture(e.pointerId)) {
-                        workspace.releasePointerCapture(e.pointerId);
+                if (e && state.activePointers.has(e.pointerId)) {
+                    state.activePointers.delete(e.pointerId);
+                    if (workspace.hasPointerCapture && workspace.hasPointerCapture(e.pointerId)) {
+                        try { workspace.releasePointerCapture(e.pointerId); } catch (err) {}
                     }
-                    workspace.classList.remove('cursor-grabbing');
-                    canvasWrapper.classList.remove('cursor-grabbing');
-                    if (state.tool === 'pan' || state.spacePanTemp) {
-                        workspace.classList.add('cursor-grab');
-                        canvasWrapper.classList.add('cursor-grab');
+
+                    if (state.activePointers.size === 1) {
+                        const remaining = Array.from(state.activePointers.values())[0];
+                        state.gestureStart = null;
+                        state.isPanning = true;
+                        state.panStartClient = { x: remaining.x, y: remaining.y };
+                        state.panStartOffset = { x: state.panX, y: state.panY };
+                        return;
+                    } else if (state.activePointers.size === 0) {
+                        state.isPanning = false;
+                        state.gestureStart = null;
+                        workspace.classList.remove('cursor-grabbing');
+                        canvasWrapper.classList.remove('cursor-grabbing');
+                        if (state.tool === 'pan' || state.spacePanTemp) {
+                            workspace.classList.add('cursor-grab');
+                            canvasWrapper.classList.add('cursor-grab');
+                        }
+                        return;
                     }
-                    return;
                 }
 
                 if (!state.isDrawing) return;
                 state.isDrawing = false;
-                cachedCanvasRect = null;
+                cachedCanvasCenter = null;
+
                 if (e && canvasWrapper.hasPointerCapture && canvasWrapper.hasPointerCapture(e.pointerId)) {
                     try { canvasWrapper.releasePointerCapture(e.pointerId); } catch (err) {}
                 }
 
-                if (state.tool === 'brush' || state.tool === 'eraser') {
-                    const pts = state.strokePoints;
-                    if (pts.length >= 3) {
-                        const a = pts[Math.max(0, pts.length - 3)];
-                        const last = pts[pts.length - 1];
-                        const dx = last.x - a.x;
-                        const dy = last.y - a.y;
-                        const len = Math.hypot(dx, dy);
-                        if (len > 1.2) {
-                            const cfgEnd = getCurrentToolConfig();
-                            const lastStep = Math.hypot(last.x - pts[pts.length - 2].x, last.y - pts[pts.length - 2].y);
-                            const reach = Math.min(Math.max(lastStep, 4), Math.max(8, cfgEnd.size * 2));
-                            const ux = dx / len;
-                            const uy = dy / len;
-                            let step = reach * 0.5;
-                            let cx = last.x;
-                            let cy = last.y;
-                            while (step >= 0.8) {
-                                cx += ux * step;
-                                cy += uy * step;
-                                pts.push({ x: cx, y: cy, pressure: last.pressure });
-                                step *= 0.5;
-                            }
+                const cfgEnd = getCurrentToolConfig();
+                const pts = state.strokePoints;
+                if (cfgEnd.tip === 'tapered' && pts.length >= 3) {
+                    const a = pts[Math.max(0, pts.length - 3)];
+                    const last = pts[pts.length - 1];
+                    const dx = last.x - a.x;
+                    const dy = last.y - a.y;
+                    const len = Math.hypot(dx, dy);
+                    if (len > 1.2) {
+                        const lastStep = Math.hypot(last.x - pts[pts.length - 2].x, last.y - pts[pts.length - 2].y);
+                        const reach = Math.min(Math.max(lastStep, 4), Math.max(8, cfgEnd.size * 2));
+                        const ux = dx / len;
+                        const uy = dy / len;
+                        let step = reach * 0.5;
+                        let cx = last.x;
+                        let cy = last.y;
+                        while (step >= 0.8) {
+                            cx += ux * step;
+                            cy += uy * step;
+                            pts.push({ x: cx, y: cy, pressure: last.pressure, time: last.time });
+                            step *= 0.5;
                         }
                     }
-                    renderActiveStroke(true);
-                    commitStrokeToActiveLayer();
                 }
+
+                renderActiveStroke();
+                commitStrokeToActiveLayer();
 
                 const layer = getActiveLayer();
                 if (layer && state.strokeSnapshot) {
@@ -3009,16 +3893,15 @@
 
                 state.strokeSnapshot = null;
                 state.strokePoints = [];
-                state.lastSamplePos = null;
             }
 
-            // --- CURSOR VISUAL FLOTANTE (COINCIDE AL PÍXEL CON EL TRAZO EN CUALQUIER ZOOM) ---
+            // --- CURSOR VISUAL FLOTANTE ---
             function updateCursorPosition(e) {
-                if (state.transform.active || state.tool === 'pan' || state.spacePanTemp || state.isPanning || e.pointerType === 'touch') {
+                if (state.transform.active || state.tool === 'pan' || state.spacePanTemp || state.isPanning) {
                     brushCursor.classList.add('hidden');
                     return;
                 }
-                const rect = (state.isDrawing && cachedCanvasRect) ? cachedCanvasRect : canvasWrapper.getBoundingClientRect();
+                const rect = canvasWrapper.getBoundingClientRect();
                 const isInside = (
                     e.clientX >= rect.left &&
                     e.clientX <= rect.right &&
@@ -3026,7 +3909,7 @@
                     e.clientY <= rect.bottom
                 );
 
-                if (!isInside) {
+                if (!isInside || e.pointerType === 'touch') {
                     brushCursor.classList.add('hidden');
                     return;
                 }
@@ -3050,10 +3933,14 @@
             canvasWrapper.addEventListener('pointerdown', startDrawing);
             window.addEventListener('pointermove', draw);
             window.addEventListener('pointerup', stopDrawing);
-            window.addEventListener('pointercancel', stopDrawing);
+            window.addEventListener('pointercancel', (e) => {
+                if (state.activePointers.has(e.pointerId)) {
+                    stopDrawing(e);
+                }
+            });
             workspace.addEventListener('pointerleave', () => brushCursor.classList.add('hidden'));
 
-            // --- MODAL DE TAMAÑO DE LIENZO CON REPRESENTACIÓN VISUAL ---
+            // --- MODAL DE TAMAÑO DE LIENZO CON DOBLE CLIC ---
             function gcd(a, b) {
                 return b === 0 ? a : gcd(b, a % b);
             }
@@ -3082,6 +3969,9 @@
 
                 renderPresetCards(w, h);
             }
+
+            let lastPresetTapKey = '';
+            let lastPresetTapTime = 0;
 
             function renderPresetCards(selectedW = 1000, selectedH = 1000) {
                 presetCardsGrid.innerHTML = '';
@@ -3116,10 +4006,40 @@
                         <span class="text-[10px] ${isSelected ? 'text-zinc-300' : 'text-zinc-400'} mt-0.5">${preset.label} (${preset.ratio})</span>
                     `;
 
-                    card.addEventListener('click', () => {
+                    const handleSelectOrConfirm = () => {
+                        const now = Date.now();
+                        const presetKey = `${preset.width}x${preset.height}`;
+                        if (lastPresetTapKey === presetKey && (now - lastPresetTapTime) < 450) {
+                            lastPresetTapKey = '';
+                            lastPresetTapTime = 0;
+                            closeSizeModal();
+                            startNewDraft(preset.width, preset.height);
+                            return;
+                        }
+                        lastPresetTapKey = presetKey;
+                        lastPresetTapTime = now;
                         inputCanvasW.value = preset.width;
                         inputCanvasH.value = preset.height;
                         updateCustomPreviewBox();
+                    };
+
+                    card.addEventListener('pointerup', (e) => {
+                        if (e.pointerType !== 'mouse') {
+                            e.preventDefault();
+                            handleSelectOrConfirm();
+                        }
+                    });
+
+                    card.addEventListener('click', (e) => {
+                        if (e.detail === 0) return;
+                        handleSelectOrConfirm();
+                    });
+
+                    card.addEventListener('dblclick', () => {
+                        lastPresetTapKey = '';
+                        lastPresetTapTime = 0;
+                        closeSizeModal();
+                        startNewDraft(preset.width, preset.height);
                     });
 
                     presetCardsGrid.appendChild(card);
@@ -3127,6 +4047,8 @@
             }
 
             function openSizeModal() {
+                lastPresetTapKey = '';
+                lastPresetTapTime = 0;
                 inputCanvasW.value = 1000;
                 inputCanvasH.value = 1000;
                 updateCustomPreviewBox();
@@ -3142,15 +4064,67 @@
             // --- EVENTOS DE INTERFAZ ---
             btnHomeNewDrawing.addEventListener('click', openSizeModal);
             btnGoHome.addEventListener('click', goHomeAndSave);
+            if (btnBrandHome) btnBrandHome.addEventListener('click', goHomeAndSave);
 
             toolBrushBtn.addEventListener('click', () => selectTool('brush'));
             toolEraserBtn.addEventListener('click', () => selectTool('eraser'));
             toolPanBtn.addEventListener('click', () => selectTool('pan', false));
-            toolSmudgeBtn.addEventListener('click', () => selectTool('smudge'));
-            toolMixBtn.addEventListener('click', () => selectTool('mix'));
+            btnResetView.addEventListener('click', resetCanvasView);
             btnBackToLayers.addEventListener('click', () => setPanelView('layers'));
 
-            // Eventos de la barra flotante secundaria
+            btnToggleBrushLibrary.addEventListener('click', () => {
+                state.brushLibraryOpen = !state.brushLibraryOpen;
+                syncSettingsUI();
+            });
+
+            btnSaveCustomBrush.addEventListener('click', () => {
+                const cfg = state.toolConfigs.brush;
+                const count = state.brushPresets.filter(p => !p.builtIn).length + 1;
+                const newPreset = {
+                    id: `custom-${Date.now()}`,
+                    name: `Personalizado ${count}`,
+                    engine: cfg.engine || 'stamp',
+                    style: cfg.style || 'solid',
+                    stampType: cfg.stampType,
+                    size: cfg.size,
+                    opacity: cfg.opacity,
+                    stabilizer: cfg.stabilizer,
+                    tip: cfg.tip,
+                    taper: cfg.taper,
+                    blur: cfg.blur !== undefined ? cfg.blur : 65,
+                    grain: cfg.grain !== undefined ? cfg.grain : 75,
+                    minWidthRatio: cfg.minWidthRatio,
+                    velocityWeight: cfg.velocityWeight,
+                    spacing: cfg.spacing,
+                    exitTaperOnly: cfg.exitTaperOnly,
+                    randomRotate: cfg.randomRotate,
+                    fixedAngle: cfg.fixedAngle,
+                    followAngle: cfg.followAngle,
+                    blendCanvas: cfg.blendCanvas,
+                    fadeEnds: cfg.fadeEnds,
+                    jitter: cfg.jitter,
+                    scaleJitter: cfg.scaleJitter,
+                    builtIn: false
+                };
+                state.brushPresets.push(newPreset);
+                state.activeBrushId = newPreset.id;
+                state.brushLibraryTab = 'custom';
+                const customCount = state.brushPresets.filter(b => !b.builtIn).length;
+                state.brushPage = Math.max(0, Math.ceil(customCount / BRUSHES_PER_PAGE) - 1);
+                saveBrushPresets();
+                syncSettingsUI();
+                showToast(`"${newPreset.name}" guardado`);
+            });
+
+            btnToggleLayersPopover.addEventListener('click', () => {
+                if (state.panelOpen && state.panelView === 'layers') {
+                    setPanelOpen(false);
+                } else {
+                    setPanelView('layers');
+                    setPanelOpen(true);
+                }
+            });
+
             btnUndo.addEventListener('click', performUndo);
             btnRedo.addEventListener('click', performRedo);
             btnSecondaryTransform.addEventListener('click', openActiveLayerTransform);
@@ -3160,14 +4134,16 @@
             let secondaryCollapsed = false;
             btnToggleSecondary.addEventListener('click', () => {
                 secondaryCollapsed = !secondaryCollapsed;
-                const items = secondaryToolbar.querySelectorAll('button:not(#btn-toggle-secondary), div.secondary-divider');
-                items.forEach(el => {
+                secondaryToolbar.querySelectorAll('.secondary-item, .secondary-sep').forEach(el => {
                     el.classList.toggle('hidden', secondaryCollapsed);
                 });
-                secondaryToolbar.classList.toggle('w-full', !secondaryCollapsed);
-                secondaryToolbar.classList.toggle('w-auto', secondaryCollapsed);
-                if (secondaryCollapsed && state.panelOpen) {
+                if (secondaryCollapsed) {
+                    secondaryToolbar.classList.remove('max-w-[330px]', 'sm:max-w-[370px]', 'px-2', 'py-1.5');
+                    secondaryToolbar.classList.add('w-fit', 'px-1.5', 'py-1');
                     setPanelOpen(false);
+                } else {
+                    secondaryToolbar.classList.add('max-w-[330px]', 'sm:max-w-[370px]', 'px-2', 'py-1.5');
+                    secondaryToolbar.classList.remove('w-fit', 'px-1.5', 'py-1');
                 }
                 iconSecondaryChevron.classList.toggle('rotate-180', secondaryCollapsed);
                 btnToggleSecondary.title = secondaryCollapsed ? 'Mostrar barra de funciones' : 'Ocultar barra de funciones';
@@ -3206,7 +4182,6 @@
             btnCancelTransform.addEventListener('click', () => finishImageTransform(false));
             btnApplyTransform.addEventListener('click', () => finishImageTransform(true));
 
-            // Arrastre para mover, escalar, rotar o recortar
             transformBox.addEventListener('pointerdown', (e) => {
                 if (!state.transform.active) return;
                 if (e.target.classList.contains('transform-handle') || e.target === handleRotate || handleRotate.contains(e.target)) {
@@ -3215,10 +4190,7 @@
                 e.stopPropagation();
                 state.transform.dragAction = 'move';
                 state.transform.startPointer = { x: e.clientX, y: e.clientY };
-                state.transform.startState = {
-                    x: state.transform.x,
-                    y: state.transform.y
-                };
+                state.transform.startState = { x: state.transform.x, y: state.transform.y };
             });
 
             handleRotate.addEventListener('pointerdown', (e) => {
@@ -3283,11 +4255,7 @@
                         const prevCx = s.x + s.width / 2;
                         const prevCy = s.y + s.height / 2;
 
-                        let leftOffset = 0;
-                        let rightOffset = 0;
-                        let topOffset = 0;
-                        let bottomOffset = 0;
-
+                        let leftOffset = 0, rightOffset = 0, topOffset = 0, bottomOffset = 0;
                         if (corner.includes('w')) leftOffset = Math.max(0, Math.min(s.width - 20, localDx));
                         if (corner.includes('e')) rightOffset = Math.max(0, Math.min(s.width - 20, -localDx));
                         if (corner.includes('n')) topOffset = Math.max(0, Math.min(s.height - 20, localDy));
@@ -3330,19 +4298,13 @@
                 }
             });
 
-            // Eventos para ocultar/mostrar panel flotante de capas
-            btnTogglePanel.addEventListener('click', () => {
-                if (state.panelOpen && state.panelView === 'settings') {
-                    setPanelView('layers');
-                } else {
-                    setPanelView('layers');
-                    setPanelOpen(!state.panelOpen);
-                }
+            window.addEventListener('pointerup', () => {
+                if (state.transform.active) state.transform.dragAction = null;
             });
+
             document.getElementById('btn-collapse-panel-layers').addEventListener('click', () => setPanelOpen(false));
             document.getElementById('btn-collapse-panel-settings').addEventListener('click', () => setPanelOpen(false));
 
-            // Eventos de opacidad de capa activa
             let layerOpacityBeforeSnap = null;
             layerOpacityRange.addEventListener('pointerdown', () => {
                 layerOpacityBeforeSnap = captureLayersSnapshot();
@@ -3362,22 +4324,58 @@
                 }
             });
 
-            // Eventos de configuración independiente de herramienta
+            function updateBrushStyle(newStyle) {
+                if (state.tool !== 'brush') return;
+                const cfg = state.toolConfigs.brush;
+                cfg.style = newStyle;
+                if (cfg.engine === 'classic' && newStyle === 'solid') {
+                    delete cfg.stampType;
+                } else {
+                    cfg.engine = 'stamp';
+                    if (newStyle === 'solid') cfg.stampType = 'solid-round';
+                    else if (newStyle === 'soft') cfg.stampType = 'soft-round';
+                    else if (newStyle === 'grain') cfg.stampType = 'noise-round';
+                }
+                syncActiveBrushPreset();
+                syncSettingsUI();
+            }
+
+            settingsStyleSolidBtn.addEventListener('click', () => updateBrushStyle('solid'));
+            settingsStyleSoftBtn.addEventListener('click', () => updateBrushStyle('soft'));
+            settingsStyleGrainBtn.addEventListener('click', () => updateBrushStyle('grain'));
+
+            settingsBlurInput.addEventListener('input', () => {
+                const cfg = getCurrentToolConfig();
+                cfg.blur = parseInt(settingsBlurInput.value, 10);
+                syncActiveBrushPreset();
+                syncSettingsUI();
+            });
+
+            settingsGrainInput.addEventListener('input', () => {
+                const cfg = getCurrentToolConfig();
+                cfg.grain = parseInt(settingsGrainInput.value, 10);
+                syncActiveBrushPreset();
+                syncSettingsUI();
+            });
+
             settingsSizeInput.addEventListener('input', () => {
                 const cfg = getCurrentToolConfig();
                 cfg.size = parseInt(settingsSizeInput.value, 10);
+                syncActiveBrushPreset();
                 syncSettingsUI();
             });
 
             settingsOpacityInput.addEventListener('input', () => {
                 const cfg = getCurrentToolConfig();
                 cfg.opacity = parseInt(settingsOpacityInput.value, 10) / 100;
+                syncActiveBrushPreset();
                 syncSettingsUI();
             });
 
             settingsStabilizerInput.addEventListener('input', () => {
                 if (state.tool === 'brush') {
                     state.toolConfigs.brush.stabilizer = parseInt(settingsStabilizerInput.value, 10) / 100;
+                    syncActiveBrushPreset();
                     syncSettingsUI();
                 }
             });
@@ -3385,22 +4383,24 @@
             settingsTipRoundBtn.addEventListener('click', () => {
                 const cfg = getCurrentToolConfig();
                 cfg.tip = 'round';
+                syncActiveBrushPreset();
                 syncSettingsUI();
             });
 
             settingsTipTaperedBtn.addEventListener('click', () => {
                 const cfg = getCurrentToolConfig();
                 cfg.tip = 'tapered';
+                syncActiveBrushPreset();
                 syncSettingsUI();
             });
 
             settingsTaperInput.addEventListener('input', () => {
                 const cfg = getCurrentToolConfig();
                 cfg.taper = parseInt(settingsTaperInput.value, 10) / 100;
+                syncActiveBrushPreset();
                 syncSettingsUI();
             });
 
-            // Eventos del modal de dimensiones al crear nuevo dibujo
             document.getElementById('close-size-modal').addEventListener('click', closeSizeModal);
             document.getElementById('cancel-size-modal').addEventListener('click', closeSizeModal);
             canvasSizeModal.addEventListener('click', (e) => {
@@ -3410,11 +4410,11 @@
             inputCanvasW.addEventListener('input', updateCustomPreviewBox);
             inputCanvasH.addEventListener('input', updateCustomPreviewBox);
 
-            document.getElementById('apply-canvas-size').addEventListener('click', async () => {
+            document.getElementById('apply-canvas-size').addEventListener('click', () => {
                 const newW = parseInt(inputCanvasW.value, 10) || 1000;
                 const newH = parseInt(inputCanvasH.value, 10) || 1000;
                 closeSizeModal();
-                await startNewDraft(newW, newH);
+                startNewDraft(newW, newH);
             });
 
             customColorInput.addEventListener('input', (e) => {
@@ -3473,11 +4473,8 @@
                 showToast('Lienzo reiniciado');
             });
 
-            // Exportar y Descargar PNG combinando las capas visibles
             document.getElementById('btn-download').addEventListener('click', () => {
-                if (state.transform.active) {
-                    finishImageTransform(true);
-                }
+                if (state.transform.active) finishImageTransform(true);
 
                 const exportCanvas = document.createElement('canvas');
                 exportCanvas.width = state.canvasWidth;
@@ -3494,13 +4491,12 @@
                 });
 
                 const link = document.createElement('a');
-                link.download = `dibujo-${Date.now()}.png`;
+                link.download = `yoshi-picture-${Date.now()}.png`;
                 link.href = exportCanvas.toDataURL('image/png');
                 link.click();
                 showToast('Imagen descargada');
             });
 
-            // Atajos de teclado minimalistas
             window.addEventListener('keydown', (e) => {
                 if (e.target.tagName === 'INPUT') return;
 
@@ -3530,11 +4526,8 @@
 
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
                     e.preventDefault();
-                    if (e.shiftKey) {
-                        performRedo();
-                    } else {
-                        performUndo();
-                    }
+                    if (e.shiftKey) performRedo();
+                    else performUndo();
                     return;
                 }
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
@@ -3559,12 +4552,14 @@
                 if (e.key === '[') {
                     const cfg = getCurrentToolConfig();
                     cfg.size = Math.max(1, cfg.size - 5);
-                    if (state.panelView === 'settings') syncSettingsUI();
+                    syncActiveBrushPreset();
+                    if (state.panelOpen && state.panelView === 'settings') syncSettingsUI();
                 }
                 if (e.key === ']') {
                     const cfg = getCurrentToolConfig();
                     cfg.size = Math.min(250, cfg.size + 5);
-                    if (state.panelView === 'settings') syncSettingsUI();
+                    syncActiveBrushPreset();
+                    if (state.panelOpen && state.panelView === 'settings') syncSettingsUI();
                 }
             });
 
@@ -3586,7 +4581,7 @@
 
             // --- INICIALIZACIÓN ---
             renderColorPalette();
-            setPanelOpen(state.panelOpen);
+            setPanelOpen(false);
             selectTool('brush', false);
             syncSettingsUI();
             updateHistoryButtons();
