@@ -163,6 +163,75 @@
         @media (prefers-reduced-motion: reduce) {
             #splash-screen svg * { animation-duration: 0.01s !important; animation-delay: 0s !important; }
         }
+
+        /* ===== Barra personalizable: selector, botones flotantes, onboarding ===== */
+        .tbx-off { display: none !important; }
+        .tbx-sep-off { display: none !important; }
+        #secondary-toolbar .secondary-item, .tbx-float-wrap > button { touch-action: none; -webkit-user-select: none; user-select: none; }
+        #secondary-toolbar.tbx-drop-target { outline: 2px dashed #86d9a8; outline-offset: 3px; }
+        #tbx-float-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+        .tbx-float-wrap {
+            position: absolute; pointer-events: auto; padding: 4px; border-radius: 16px;
+            background: rgba(255,255,255,.95); border: 1px solid rgba(228,228,231,.9);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+            backdrop-filter: blur(4px); transition: box-shadow .15s ease;
+        }
+        .tbx-float-wrap.tbx-dragging { box-shadow: 0 12px 24px -6px rgba(0,0,0,.25); z-index: 5; }
+        .tbx-float-wrap.tbx-dragging > button { pointer-events: none; }
+        .tbx-return {
+            position: absolute; top: -7px; left: -7px; width: 16px; height: 16px; border-radius: 999px;
+            background: #fff; border: 1px solid #e4e4e7; color: #71717a; display: flex; align-items: center; justify-content: center;
+            opacity: 0; transform: scale(.7); transition: opacity .15s, transform .15s; padding: 0;
+        }
+        .tbx-float-wrap:hover .tbx-return, .tbx-float-wrap:focus-within .tbx-return { opacity: 1; transform: scale(1); }
+        @media (hover: none) { .tbx-return { opacity: .9; transform: scale(1); } }
+        .tbx-return:hover { color: #18181b; background: #f4f4f5; }
+
+        @keyframes tbxHint { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-3px); } 70% { transform: translateY(1px); } }
+        .tbx-hint { animation: tbxHint .6s ease-in-out 2; }
+
+        #tbx-modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(24,24,27,.35); backdrop-filter: blur(2px); }
+        #tbx-modal.tbx-open { display: flex; }
+        .tbx-card { width: 100%; max-width: 360px; background: #fff; border: 1px solid #e4e4e7; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,.3); overflow: hidden; }
+        .tbx-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #f4f4f5; }
+        .tbx-head h3 { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #71717a; margin: 0; }
+        .tbx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 14px 10px; padding: 18px 16px 14px; justify-items: center; }
+        .tbx-item { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; font-size: 10px; color: #52525b; text-align: center; line-height: 1.15; }
+        .tbx-circle {
+            position: relative; width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            border: 2.5px solid; transition: border-color .2s, background-color .2s, color .2s; color: #3f3f46;
+        }
+        .tbx-circle svg.tbx-ic { width: 22px; height: 22px; }
+        .tbx-item.tbx-yes .tbx-circle { border-color: #86d9a8; background: #f0fbf4; }
+        .tbx-item.tbx-no .tbx-circle { border-color: #f2a3a3; background: #fff5f5; color: #a1a1aa; }
+        .tbx-badge {
+            position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            border: 1.5px solid; background: #fff; transition: border-color .2s, color .2s, background-color .2s;
+        }
+        .tbx-badge svg { width: 12px; height: 12px; }
+        .tbx-item.tbx-yes .tbx-badge { border-color: #86d9a8; color: #3fae6e; background: #e6f8ed; }
+        .tbx-item.tbx-no .tbx-badge { border-color: #f2a3a3; color: #d95c5c; background: #fdeaea; }
+        .tbx-item.tbx-yes .tbx-badge .tbx-x, .tbx-item.tbx-no .tbx-badge .tbx-ck { display: none; }
+        @keyframes tbxPop { 0% { transform: scale(1); } 35% { transform: scale(.86); } 70% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .tbx-circle.tbx-pop { animation: tbxPop .38s cubic-bezier(.34,1.56,.64,1); }
+        .tbx-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid #f4f4f5; }
+        .tbx-btn { font-size: 11px; font-weight: 500; padding: 6px 12px; border-radius: 10px; background: #f4f4f5; color: #27272a; border: 0; transition: background .15s; }
+        .tbx-btn:hover { background: #e4e4e7; }
+        .tbx-btn.tbx-dark { background: #18181b; color: #fff; }
+        .tbx-btn.tbx-dark:hover { background: #27272a; }
+        @media (prefers-reduced-motion: reduce) { .tbx-hint, .tbx-circle.tbx-pop { animation: none; } }
+
+        #tbx-guide { position: fixed; z-index: 2100; pointer-events: none; display: flex; align-items: flex-start; gap: 2px; animation: tbxGuide 2.5s ease forwards; }
+        #tbx-guide span { margin-top: 30px; font-size: 11px; font-weight: 600; color: #111; background: #fff; border: 1px solid #e4e4e7; border-radius: 999px; padding: 3px 9px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+        #tbx-guide svg { width: 54px; height: 46px; flex: none; overflow: visible; }
+        @keyframes tbxGuide {
+            0% { opacity: 0; transform: translate(-6px, -6px); }
+            14% { opacity: 1; transform: translate(0, 0); }
+            55% { opacity: 1; transform: translate(6px, 6px); }
+            78% { opacity: 1; transform: translate(0, 0); }
+            100% { opacity: 0; transform: translate(8px, 8px); }
+        }
+        @media (prefers-reduced-motion: reduce) { #tbx-guide { animation-duration: 2.5s; } }
     </style>
 </head>
 <body class="bg-zinc-100 text-zinc-800 h-screen w-screen overflow-hidden flex flex-col">
@@ -372,6 +441,23 @@
         </div>
     </header>
 
+    <div id="tbx-float-layer"></div>
+    <div id="tbx-modal" role="dialog" aria-modal="true" aria-label="Herramientas de la barra">
+        <div class="tbx-card">
+            <div class="tbx-head">
+                <h3>Herramientas</h3>
+                <button id="tbx-close" type="button" title="Cerrar" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div id="tbx-grid" class="tbx-grid"></div>
+            <div class="tbx-foot">
+                <button id="tbx-reset" type="button" class="tbx-btn">Restaurar barra</button>
+                <button id="tbx-done" type="button" class="tbx-btn tbx-dark">Listo</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Área Principal -->
     <main class="flex-1 flex relative overflow-hidden">
 
@@ -477,6 +563,14 @@
                         <circle cx="11" cy="11" r="8"/>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                         <line x1="8" y1="11" x2="14" y2="11"/>
+                    </svg>
+                </button>
+
+                <!-- Personalizar barra (fijo) -->
+                <button id="btn-toolbar-customize" type="button" title="Personalizar herramientas de la barra" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer" data-tbx-fixed="1">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
                 </button>
 
@@ -5140,6 +5234,295 @@
                 iconSecondaryChevron.classList.toggle('rotate-180', secondaryCollapsed);
                 btnToggleSecondary.title = secondaryCollapsed ? 'Mostrar barra de funciones' : 'Ocultar barra de funciones';
             });
+
+            // ===== BARRA PERSONALIZABLE: selector "+", botones flotantes y onboarding =====
+            (() => {
+                const KEY = 'yoshisketch.toolbar.v1';
+                const SVG = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+                const TOOLS = [
+                    { id: 'btn-toggle-layers-popover', label: 'Capas', icon: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>' },
+                    { id: 'btn-undo', label: 'Deshacer', icon: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>' },
+                    { id: 'btn-redo', label: 'Rehacer', icon: '<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>' },
+                    { id: 'tool-brush', label: 'Pincel', icon: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>' },
+                    { id: 'tool-eraser', label: 'Borrador', icon: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>' },
+                    { id: 'tool-pan', label: 'Mano', icon: '<path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>' },
+                    { id: 'btn-reset-view', label: 'Restablecer vista', icon: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>' },
+                    { id: 'btn-secondary-transform', label: 'Transformar', icon: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>' },
+                    { id: 'btn-zoom-in', label: 'Acercar', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>' },
+                    { id: 'btn-zoom-out', label: 'Alejar', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>' }
+                ];
+                const byId = Object.fromEntries(TOOLS.map(t => [t.id, t]));
+                const layer = document.getElementById('tbx-float-layer');
+                const modal = document.getElementById('tbx-modal');
+                const grid = document.getElementById('tbx-grid');
+                const bar = secondaryToolbar;
+                const cfg = { active: {}, floats: {} };
+                TOOLS.forEach(t => cfg.active[t.id] = true);
+
+                try {
+                    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+                    if (saved && typeof saved === 'object') {
+                        TOOLS.forEach(t => { if (saved.active && saved.active[t.id] === false) cfg.active[t.id] = false; });
+                        if (saved.floats) TOOLS.forEach(t => {
+                            const f = saved.floats[t.id];
+                            if (f && Number.isFinite(f.x) && Number.isFinite(f.y) && cfg.active[t.id]) cfg.floats[t.id] = { x: f.x, y: f.y };
+                        });
+                    }
+                } catch (_) {}
+                const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (_) {} };
+
+                const el = id => document.getElementById(id);
+                const wrapOf = id => layer.querySelector(`.tbx-float-wrap[data-tbx-for="${id}"]`);
+                const phOf = id => bar.querySelector(`.tbx-ph[data-tbx-for="${id}"]`);
+
+                // Separadores: solo entre grupos con herramientas visibles
+                function refreshSeps() {
+                    const kids = [...bar.children];
+                    let seen = false;
+                    kids.forEach((k, i) => {
+                        if (!k.classList.contains('secondary-sep')) {
+                            if (!k.classList.contains('tbx-ph') && !k.classList.contains('tbx-off')) seen = true;
+                            return;
+                        }
+                        let next = false;
+                        for (let j = i + 1; j < kids.length; j++) {
+                            const n = kids[j];
+                            if (n.classList.contains('secondary-sep')) break;
+                            if (!n.classList.contains('tbx-ph') && !n.classList.contains('tbx-off')) { next = true; break; }
+                        }
+                        k.classList.toggle('tbx-sep-off', !(seen && next));
+                        if (seen && next) seen = false;
+                    });
+                }
+
+                function clampPos(x, y, w, h) {
+                    return { x: Math.min(Math.max(0, x), Math.max(0, window.innerWidth - w)), y: Math.min(Math.max(0, y), Math.max(0, window.innerHeight - h)) };
+                }
+
+                function makeWrap(id, btn) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'tbx-float-wrap';
+                    wrap.dataset.tbxFor = id;
+                    const ret = document.createElement('button');
+                    ret.type = 'button';
+                    ret.className = 'tbx-return';
+                    ret.title = 'Devolver a la barra';
+                    ret.setAttribute('aria-label', 'Devolver a la barra');
+                    ret.innerHTML = `<svg ${SVG} style="width:9px;height:9px"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
+                    ret.addEventListener('click', (e) => { e.stopPropagation(); dock(id); });
+                    wrap.appendChild(btn);
+                    wrap.appendChild(ret);
+                    layer.appendChild(wrap);
+                    return wrap;
+                }
+
+                function floatTo(id, x, y, btnEl) {
+                    const btn = btnEl || el(id);
+                    if (!btn) return null;
+                    let wrap = wrapOf(id);
+                    if (!wrap) {
+                        if (btn.parentElement === bar) {
+                            const ph = document.createElement('span');
+                            ph.className = 'tbx-ph tbx-off';
+                            ph.dataset.tbxFor = id;
+                            bar.insertBefore(ph, btn);
+                        }
+                        wrap = makeWrap(id, btn);
+                    }
+                    const r = wrap.getBoundingClientRect();
+                    const p = clampPos(x, y, r.width || 44, r.height || 44);
+                    wrap.style.left = p.x + 'px';
+                    wrap.style.top = p.y + 'px';
+                    cfg.floats[id] = { x: p.x, y: p.y };
+                    refreshSeps();
+                    return wrap;
+                }
+
+                function dock(id, persist = true) {
+                    const wrap = wrapOf(id), ph = phOf(id), btn = el(id);
+                    if (btn && ph) { ph.replaceWith(btn); }
+                    else if (btn && !btn.parentElement?.isSameNode(bar)) { bar.insertBefore(btn, bar.querySelector('#btn-toolbar-customize')); }
+                    if (wrap) wrap.remove();
+                    delete cfg.floats[id];
+                    refreshSeps();
+                    if (persist) save();
+                }
+
+                function setActive(id, on) {
+                    cfg.active[id] = on;
+                    if (!on) { dock(id, false); el(id).classList.add('tbx-off'); }
+                    else el(id).classList.remove('tbx-off');
+                    refreshSeps();
+                    save();
+                }
+
+                // ---- Modal ----
+                function renderGrid() {
+                    grid.innerHTML = '';
+                    TOOLS.forEach(t => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'tbx-item ' + (cfg.active[t.id] ? 'tbx-yes' : 'tbx-no');
+                        b.dataset.tbxId = t.id;
+                        b.setAttribute('role', 'switch');
+                        b.setAttribute('aria-checked', String(cfg.active[t.id]));
+                        b.innerHTML = `
+                            <span class="tbx-circle">
+                                <svg class="tbx-ic" ${SVG}>${t.icon}</svg>
+                                <span class="tbx-badge">
+                                    <svg class="tbx-ck" ${SVG} stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                                    <svg class="tbx-x" ${SVG} stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </span>
+                            </span>
+                            <span>${t.label}</span>`;
+                        b.addEventListener('click', () => {
+                            const on = !cfg.active[t.id];
+                            setActive(t.id, on);
+                            b.classList.toggle('tbx-yes', on);
+                            b.classList.toggle('tbx-no', !on);
+                            b.setAttribute('aria-checked', String(on));
+                            const c = b.querySelector('.tbx-circle');
+                            c.classList.remove('tbx-pop'); void c.offsetWidth; c.classList.add('tbx-pop');
+                        });
+                        grid.appendChild(b);
+                    });
+                }
+                function showGuide(anchor) {
+                    document.getElementById('tbx-guide')?.remove();
+                    const r = anchor.getBoundingClientRect();
+                    const g = document.createElement('div');
+                    g.id = 'tbx-guide';
+                    g.setAttribute('aria-hidden', 'true');
+                    g.innerHTML = `<svg viewBox="0 0 54 46" fill="none"><path d="M4 4 C 6 30, 24 40, 44 38" stroke="#111" stroke-width="2.2" stroke-linecap="round"/><path d="M37 31 L45 38 L36 44" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Arrástrame al lienzo</span>`;
+                    g.style.left = Math.min(Math.max(8, r.left + r.width * 0.5), window.innerWidth - 200) + 'px';
+                    g.style.top = Math.min(r.bottom + 2, window.innerHeight - 80) + 'px';
+                    document.body.appendChild(g);
+                    g.addEventListener('animationend', () => g.remove(), { once: true });
+                }
+                const openModal = () => { renderGrid(); modal.classList.add('tbx-open'); };
+                // Guía "Arrástrame al lienzo": una sola vez, al pulsar una herramienta de la barra principal
+                let dragHintShown = false;
+                try { dragHintShown = !!localStorage.getItem('dragHintShown'); } catch (_) {}
+                document.addEventListener('click', (e) => {
+                    if (dragHintShown) return;
+                    const btn = e.target.closest && e.target.closest('#secondary-toolbar > button[id]');
+                    if (!btn || !byId[btn.id] || btn.parentElement !== bar) return;
+                    dragHintShown = true;
+                    try { localStorage.setItem('dragHintShown', '1'); } catch (_) {}
+                    showGuide(btn);
+                }, true);
+                const closeModal = () => { modal.classList.remove('tbx-open'); document.getElementById('tbx-guide')?.remove(); };
+                el('btn-toolbar-customize').addEventListener('click', openModal);
+                el('tbx-close').addEventListener('click', closeModal);
+                el('tbx-done').addEventListener('click', closeModal);
+                modal.addEventListener('pointerdown', (e) => { if (e.target === modal) closeModal(); });
+                window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('tbx-open')) { closeModal(); e.stopPropagation(); } }, true);
+                el('tbx-reset').addEventListener('click', () => {
+                    TOOLS.forEach(t => { dock(t.id, false); cfg.active[t.id] = true; el(t.id).classList.remove('tbx-off'); });
+                    refreshSeps(); save(); renderGrid();
+                });
+
+                // ---- Drag & drop (umbral > 6 px) ----
+                const THRESH = 6;
+                let drag = null;
+                let suppressClickUntil = 0;
+                const overBar = (x, y) => {
+                    const r = bar.getBoundingClientRect();
+                    return x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8;
+                };
+
+                document.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0 || !e.isPrimary || drag) return;
+                    const btn = e.target.closest && e.target.closest('button[id]');
+                    if (!btn || !byId[btn.id] || btn.disabled) return;
+                    const inBar = btn.parentElement === bar, inFloat = btn.parentElement && btn.parentElement.classList.contains('tbx-float-wrap');
+                    if (!inBar && !inFloat) return;
+                    drag = { id: btn.id, btn, pid: e.pointerId, sx: e.clientX, sy: e.clientY, started: false, wrap: inFloat ? btn.parentElement : null, ox: 0, oy: 0 };
+                }, true);
+
+                window.addEventListener('pointermove', (e) => {
+                    if (!drag || e.pointerId !== drag.pid) return;
+                    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+                    if (!drag.started) {
+                        if (Math.hypot(dx, dy) <= THRESH) return;
+                        drag.started = true;
+                        const r = (drag.wrap || drag.btn).getBoundingClientRect();
+                        if (!drag.wrap) {
+                            drag.wrap = floatTo(drag.id, r.left - 4, r.top - 4, drag.btn);
+                            drag.wasDocked = true;
+                        }
+                        const wr = drag.wrap.getBoundingClientRect();
+                        drag.ox = e.clientX - wr.left; drag.oy = e.clientY - wr.top;
+                        drag.wrap.classList.add('tbx-dragging');
+                        try { drag.btn.setPointerCapture(e.pointerId); } catch (_) {}
+                    }
+                    const wr = drag.wrap.getBoundingClientRect();
+                    const p = clampPos(e.clientX - drag.ox, e.clientY - drag.oy, wr.width, wr.height);
+                    drag.wrap.style.left = p.x + 'px';
+                    drag.wrap.style.top = p.y + 'px';
+                    bar.classList.toggle('tbx-drop-target', overBar(e.clientX, e.clientY));
+                    e.preventDefault();
+                });
+
+                const endDrag = (e, cancelled) => {
+                    if (!drag || e.pointerId !== drag.pid) return;
+                    const d = drag; drag = null;
+                    bar.classList.remove('tbx-drop-target');
+                    if (!d.started) return;
+                    suppressClickUntil = performance.now() + 120;
+                    d.wrap.classList.remove('tbx-dragging');
+                    try { d.btn.releasePointerCapture(d.pid); } catch (_) {}
+                    if (!cancelled && overBar(e.clientX, e.clientY)) { dock(d.id); return; }
+                    const wr = d.wrap.getBoundingClientRect();
+                    const p = clampPos(wr.left, wr.top, wr.width, wr.height);
+                    cfg.floats[d.id] = { x: p.x, y: p.y };
+                    save();
+                };
+                window.addEventListener('pointerup', (e) => endDrag(e, false));
+                window.addEventListener('pointercancel', (e) => endDrag(e, true));
+
+                // Un arrastre nunca debe disparar clic / doble clic de la herramienta
+                ['click', 'dblclick'].forEach(type => document.addEventListener(type, (e) => {
+                    if (performance.now() < suppressClickUntil && e.target.closest && e.target.closest('.tbx-float-wrap, #secondary-toolbar')) {
+                        e.stopImmediatePropagation(); e.preventDefault();
+                    }
+                }, true));
+
+                window.addEventListener('resize', () => {
+                    Object.keys(cfg.floats).forEach(id => {
+                        const w = wrapOf(id); if (!w) return;
+                        const r = w.getBoundingClientRect();
+                        const p = clampPos(r.left, r.top, r.width, r.height);
+                        w.style.left = p.x + 'px'; w.style.top = p.y + 'px';
+                        cfg.floats[id] = p;
+                    });
+                    save();
+                });
+
+                // ---- Estado inicial guardado ----
+                TOOLS.forEach(t => { if (!cfg.active[t.id]) el(t.id).classList.add('tbx-off'); });
+                Object.keys(cfg.floats).forEach(id => floatTo(id, cfg.floats[id].x, cfg.floats[id].y));
+                refreshSeps();
+
+                // ---- Onboarding: micro-animación de "se pueden mover" ----
+                function playHint() {
+                    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                    const items = [...bar.querySelectorAll('.secondary-item:not(.hidden):not(.tbx-off)'), ...layer.querySelectorAll('.tbx-float-wrap > button')]
+                        .filter(b => b.id !== 'btn-toolbar-customize');
+                    items.forEach((b, i) => {
+                        b.style.animationDelay = (i * 70) + 'ms';
+                        b.classList.remove('tbx-hint'); void b.offsetWidth; b.classList.add('tbx-hint');
+                        b.addEventListener('animationend', () => { b.classList.remove('tbx-hint'); b.style.animationDelay = ''; }, { once: true });
+                    });
+                }
+                let hinted = false;
+                (function waitVisible() {
+                    const ready = homeScreen.classList.contains('hidden') && !document.getElementById('splash-screen') && bar.offsetParent !== null && !bar.querySelector('.secondary-item.hidden');
+                    if (ready && !hinted) { hinted = true; setTimeout(playHint, 350); return; }
+                    if (!hinted) setTimeout(waitVisible, 400);
+                })();
+                btnToggleSecondary.addEventListener('click', () => { if (!secondaryCollapsed) setTimeout(playHint, 250); });
+            })();
 
             // Eventos de Importación y Transformación / Recorte
             inputImportImage.addEventListener('change', (e) => {
