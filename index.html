@@ -328,13 +328,24 @@
                     <p class="text-xs text-zinc-500">Tus borradores guardados localmente</p>
                 </div>
             </div>
-            <button id="btn-home-new-drawing" type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-medium transition-colors shadow-xs cursor-pointer">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                    <line x1="12" y1="5" x2="12" y2="19"/>
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                <span>Nuevo Dibujo</span>
-            </button>
+            <div class="flex items-center gap-2">
+                <button id="btn-home-import-yoshi" type="button" title="Importar proyecto .yoshi" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 text-xs sm:text-sm font-medium transition-colors shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <span>Importar (.yoshi)</span>
+                </button>
+                <input id="input-import-yoshi" type="file" accept=".yoshi,application/json" hidden>
+                <button id="btn-home-new-drawing" type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-medium transition-colors shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Nuevo Dibujo</span>
+                </button>
+            </div>
         </header>
 
         <div class="flex-1 overflow-y-auto p-4 sm:p-8">
@@ -423,6 +434,18 @@
                     </button>
 
                     <div class="h-px bg-zinc-100 my-1"></div>
+
+                    <button id="btn-export-yoshi" type="button" class="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-zinc-100 text-zinc-800 text-xs font-medium transition-colors cursor-pointer">
+                        <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        <div>
+                            <div class="font-semibold text-zinc-900">Guardar proyecto (.yoshi)</div>
+                            <div class="text-[10px] text-zinc-400">Archivo editable con capas completas</div>
+                        </div>
+                    </button>
 
                     <button id="btn-export-timelapse" type="button" class="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-zinc-100 text-zinc-800 text-xs font-medium transition-colors cursor-pointer">
                         <svg class="w-4 h-4 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1746,6 +1769,7 @@
                 createLayer('Capa 1', false);
 
                 homeScreen.classList.add('hidden');
+                window.dispatchEvent(new Event('yoshi:project-open'));
                 fitCanvasToScreen();
                 captureTimelapseFrame();
                 await persistCurrentDraft();
@@ -1825,6 +1849,7 @@
                 renderLayersUI();
 
                 homeScreen.classList.add('hidden');
+                window.dispatchEvent(new Event('yoshi:project-open'));
                 fitCanvasToScreen();
                 if (state.timelapseFrames.length === 0) {
                     captureTimelapseFrame();
@@ -5402,15 +5427,14 @@
                     g.addEventListener('animationend', () => g.remove(), { once: true });
                 }
                 const openModal = () => { renderGrid(); modal.classList.add('tbx-open'); };
-                // Guía "Arrástrame al lienzo": una sola vez, al pulsar una herramienta de la barra principal
-                let dragHintShown = false;
-                try { dragHintShown = !!localStorage.getItem('dragHintShown'); } catch (_) {}
+                // Guía "Arrástrame al lienzo": una vez por proyecto abierto, al pulsar una herramienta de la barra principal
+                let projectDragHintShown = false;
+                window.addEventListener('yoshi:project-open', () => { projectDragHintShown = false; });
                 document.addEventListener('click', (e) => {
-                    if (dragHintShown) return;
+                    if (projectDragHintShown) return;
                     const btn = e.target.closest && e.target.closest('#secondary-toolbar > button[id]');
                     if (!btn || !byId[btn.id] || btn.parentElement !== bar) return;
-                    dragHintShown = true;
-                    try { localStorage.setItem('dragHintShown', '1'); } catch (_) {}
+                    projectDragHintShown = true;
                     showGuide(btn);
                 }, true);
                 const closeModal = () => { modal.classList.remove('tbx-open'); document.getElementById('tbx-guide')?.remove(); };
@@ -5979,6 +6003,105 @@
                 link.href = exportCanvas.toDataURL('image/png');
                 link.click();
                 showToast('Imagen descargada');
+            });
+
+            // --- PROYECTO .yoshi: exportar / importar (JSON + PNG sin pérdida por capa) ---
+            const YOSHI_FORMAT = 'yoshisketch-project';
+            const YOSHI_VERSION = 1;
+
+            document.getElementById('btn-export-yoshi').addEventListener('click', async () => {
+                closeDownloadDropdown();
+                if (!state.currentDraftId) return;
+                try {
+                    if (state.transform.active) finishImageTransform(true);
+                    await persistCurrentDraft();
+                    const draft = (await getAllDrafts()).find(d => d.id === state.currentDraftId);
+                    if (!draft) throw new Error('draft');
+                    const project = {
+                        format: YOSHI_FORMAT,
+                        version: YOSHI_VERSION,
+                        title: draft.title,
+                        width: draft.width,
+                        height: draft.height,
+                        background: { color: '#ffffff', layerId: draft.layers.length ? draft.layers[0].id : null },
+                        activeLayerId: draft.activeLayerId,
+                        layerCounter: draft.layerCounter,
+                        savedAt: Date.now(),
+                        layers: draft.layers.map((l, i) => ({
+                            order: i,
+                            id: l.id,
+                            name: l.name,
+                            opacity: l.opacity,
+                            visible: l.visible,
+                            dataURL: l.dataURL,
+                            imageData: l.imageData || null
+                        }))
+                    };
+                    const blob = new Blob([JSON.stringify(project)], { type: 'application/octet-stream' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'dibujo_yoshisketch.yoshi';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                    showToast('Proyecto .yoshi guardado');
+                } catch (err) {
+                    showToast('No se pudo guardar el proyecto');
+                }
+            });
+
+            function parseYoshiProject(text) {
+                let p;
+                try { p = JSON.parse(text); } catch (_) { throw new Error('JSON inválido'); }
+                if (!p || typeof p !== 'object' || p.format !== YOSHI_FORMAT) throw new Error('No es un archivo .yoshi');
+                if (!Number.isFinite(p.version) || p.version > YOSHI_VERSION) throw new Error('Versión no compatible');
+                const w = Math.round(Number(p.width)), h = Math.round(Number(p.height));
+                if (!(w >= 1 && w <= 8192 && h >= 1 && h <= 8192)) throw new Error('Dimensiones inválidas');
+                if (!Array.isArray(p.layers) || p.layers.length === 0 || p.layers.length > 200) throw new Error('Capas inválidas');
+                const ordered = p.layers.map((l, i) => ({ l, i })).sort((a, b) => (Number(a.l && a.l.order) || a.i) - (Number(b.l && b.l.order) || b.i)).map(x => x.l);
+                const seen = new Set();
+                const layers = ordered.map((l, i) => {
+                    if (!l || typeof l !== 'object' || typeof l.dataURL !== 'string' || !l.dataURL.startsWith('data:image/')) throw new Error(`Capa ${i + 1} inválida`);
+                    let id = typeof l.id === 'string' && l.id && !seen.has(l.id) ? l.id : `layer-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`;
+                    seen.add(id);
+                    const op = Number(l.opacity);
+                    return {
+                        id,
+                        name: typeof l.name === 'string' && l.name ? l.name.slice(0, 80) : `Capa ${i + 1}`,
+                        visible: l.visible !== false,
+                        opacity: Number.isFinite(op) ? Math.min(1, Math.max(0, op)) : 1,
+                        dataURL: l.dataURL,
+                        imageData: l.imageData && typeof l.imageData === 'object' && l.imageData.imgSrc && l.imageData.crop ? l.imageData : null
+                    };
+                });
+                return {
+                    id: `draft-${Date.now()}`,
+                    title: typeof p.title === 'string' && p.title ? p.title.slice(0, 80) : 'Proyecto importado',
+                    width: w,
+                    height: h,
+                    layers,
+                    activeLayerId: layers.some(l => l.id === p.activeLayerId) ? p.activeLayerId : layers[layers.length - 1].id,
+                    layerCounter: Number.isFinite(p.layerCounter) ? p.layerCounter : layers.length + 1,
+                    timelapseFrames: []
+                };
+            }
+
+            const inputImportYoshi = document.getElementById('input-import-yoshi');
+            document.getElementById('btn-home-import-yoshi').addEventListener('click', () => inputImportYoshi.click());
+            inputImportYoshi.addEventListener('change', async () => {
+                const file = inputImportYoshi.files && inputImportYoshi.files[0];
+                inputImportYoshi.value = '';
+                if (!file) return;
+                try {
+                    const draft = parseYoshiProject(await file.text());
+                    await openDraft(draft);
+                    await persistCurrentDraft();
+                    showToast('Proyecto importado');
+                } catch (err) {
+                    showToast('Archivo .yoshi no válido: ' + (err && err.message ? err.message : 'error'));
+                }
             });
 
             // Opción 2: Abrir imagen en una pestaña diferente
