@@ -2888,7 +2888,9 @@
 
                 if (toolName !== 'pan') {
                     if (wasAlreadyActive && allowOpenSettings) {
-                        setPanelView('settings');
+                        // Interruptor: misma herramienta con su recuadro visible → cerrarlo
+                        if (state.panelOpen && state.panelView === 'settings') setPanelOpen(false);
+                        else setPanelView('settings');
                     } else if (state.panelOpen && state.panelView === 'settings') {
                         syncSettingsUI();
                     }
