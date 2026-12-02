@@ -651,8 +651,8 @@
             // --- PINCEL CLÁSICO ORIGINAL + CATÁLOGO DE 24 PINCELES ---
             const DEFAULT_BRUSH_PRESETS = [
                 { id: 'classic-brush', name: 'Pincel Clásico', engine: 'classic', style: 'solid', size: 10, opacity: 1, stabilizer: 0.75, tip: 'round', taper: 0.75, blur: 65, grain: 75, builtIn: true },
-                { id: 'vector-pen', name: 'Pluma vectorial', engine: 'vector-smooth', style: 'solid', stampType: 'solid-round', size: 14, opacity: 1, stabilizer: 0.75, tip: 'tapered', taper: 0.95, minWidthRatio: 0.05, velocityWeight: 0.65, spacing: 0.08, blur: 0, grain: 0, builtIn: true },
-                { id: 'styled-brush', name: 'Pincel con estilo', engine: 'vector-smooth', style: 'solid', stampType: 'solid-round', size: 22, opacity: 1, stabilizer: 0.7, tip: 'tapered', taper: 0.9, minWidthRatio: 0.04, velocityWeight: 0.5, spacing: 0.08, exitTaperOnly: true, blur: 0, grain: 0, builtIn: true },
+                { id: 'vector-pen', name: 'Pluma vectorial', style: 'solid', stampType: 'solid-round', size: 14, opacity: 1, stabilizer: 0.75, tip: 'tapered', taper: 0.95, minWidthRatio: 0.05, velocityWeight: 0.65, spacing: 0.08, blur: 0, grain: 0, builtIn: true },
+                { id: 'styled-brush', name: 'Pincel con estilo', style: 'solid', stampType: 'solid-round', size: 22, opacity: 1, stabilizer: 0.7, tip: 'tapered', taper: 0.9, minWidthRatio: 0.04, velocityWeight: 0.5, spacing: 0.08, exitTaperOnly: true, blur: 0, grain: 0, builtIn: true },
                 { id: 'pencil-2', name: 'Lápiz (#2)', style: 'grain', stampType: 'noise-round', size: 7, opacity: 0.75, stabilizer: 0.45, tip: 'tapered', taper: 0.5, minWidthRatio: 0.35, spacing: 0.15, grain: 40, blur: 0, builtIn: true },
                 { id: 'pencil-1', name: 'Lápiz (#1)', style: 'grain', stampType: 'soft-noise-round', size: 18, opacity: 0.65, stabilizer: 0.4, tip: 'tapered', taper: 0.55, minWidthRatio: 0.3, spacing: 0.15, grain: 55, blur: 45, randomRotate: true, builtIn: true },
                 { id: 'vector-marker', name: 'Rotulador vectorial', style: 'solid', stampType: 'solid-round', size: 10, opacity: 1, stabilizer: 0.65, tip: 'round', taper: 0, minWidthRatio: 1, spacing: 0.1, blur: 0, grain: 0, builtIn: true },
@@ -1905,8 +1905,6 @@
                     } else {
                         renderRoundPath(ctx, pts, previewSize, colorHex);
                     }
-                } else if (cfg.engine === 'vector-smooth' && (cfg.style || 'solid') === 'solid') {
-                    renderSmoothVectorStroke(ctx, pts, { ...cfg, size: previewSize, opacity: 1 }, colorHex);
                 } else {
                     renderStampStroke(ctx, pts, { ...cfg, size: previewSize, opacity: 1 }, colorHex, null);
                 }
@@ -3386,44 +3384,6 @@
                         const t2 = t * t;
                         const t3 = t2 * t;
                         const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
-            function renderSmoothVectorStroke(ctx, rawPoints, cfg, colorHex) {
-                if (!rawPoints || rawPoints.length === 0) return;
-
-                const baseRadius = Math.max(0.5, cfg.size / 2);
-                const isTapered = cfg.tip === 'tapered';
-                const taperAmt = cfg.taper !== undefined ? cfg.taper : 0.9;
-                const minRatio = cfg.minWidthRatio !== undefined ? cfg.minWidthRatio : 0.05;
-                const velWeight = cfg.velocityWeight || 0;
-
-                ctx.fillStyle = colorHex;
-
-                if (rawPoints.length === 1) {
-                    const initScale = isTapered && !cfg.exitTaperOnly ? Math.max(minRatio, 0.25) : 1;
-                    ctx.beginPath();
-                    ctx.arc(rawPoints[0].x, rawPoints[0].y, Math.max(0.4, baseRadius * initScale), 0, Math.PI * 2);
-                    ctx.fill();
-                    return;
-                }
-
-                const pts = [];
-                for (let i = 0; i < rawPoints.length - 1; i++) {
-                    const p0 = rawPoints[Math.max(0, i - 1)];
-                    const p1 = rawPoints[i];
-                    const p2 = rawPoints[i + 1];
-                    const p3 = rawPoints[Math.min(rawPoints.length - 1, i + 2)];
-                    const segDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-                    const dt = (p2.time && p1.time) ? Math.max(1, p2.time - p1.time) : 16;
-                    const speed = segDist / dt;
-                    const steps = Math.max(2, Math.min(200, Math.ceil(segDist / 1.5)));
-
-                    if (i === 0) {
-                        pts.push({ x: p1.x, y: p1.y, pressure: p1.pressure, speed });
-                    }
-                    for (let s = 1; s <= steps; s++) {
-                        const t = s / steps;
-                        const t2 = t * t;
-                        const t3 = t2 * t;
-                        const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
                         const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
                         const pressure = (p1.pressure !== null && p2.pressure !== null)
                             ? p1.pressure + (p2.pressure - p1.pressure) * t
@@ -3524,90 +3484,6 @@
                 ctx.restore();
             }
 
-            function renderSmoothVectorStroke(ctx, rawPoints, cfg, colorHex) {
-                if (!rawPoints || rawPoints.length === 0) return;
-
-                const baseRadius = Math.max(0.5, cfg.size / 2);
-                const isTapered = cfg.tip === 'tapered';
-                const taperAmt = cfg.taper !== undefined ? cfg.taper : 0.9;
-                const minRatio = cfg.minWidthRatio !== undefined ? cfg.minWidthRatio : 0.05;
-                const velWeight = cfg.velocityWeight || 0;
-
-                ctx.fillStyle = colorHex;
-
-                if (rawPoints.length === 1) {
-                    const initScale = isTapered && !cfg.exitTaperOnly ? Math.max(minRatio, 0.25) : 1;
-                    ctx.beginPath();
-                    ctx.arc(rawPoints[0].x, rawPoints[0].y, Math.max(0.4, baseRadius * initScale), 0, Math.PI * 2);
-                    ctx.fill();
-                    return;
-                }
-
-                const pts = [];
-                for (let i = 0; i < rawPoints.length - 1; i++) {
-                    const p0 = rawPoints[Math.max(0, i - 1)];
-                    const p1 = rawPoints[i];
-                    const p2 = rawPoints[i + 1];
-                    const p3 = rawPoints[Math.min(rawPoints.length - 1, i + 2)];
-                    const segDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-                    const dt = (p2.time && p1.time) ? Math.max(1, p2.time - p1.time) : 16;
-                    const speed = segDist / dt;
-                    const steps = Math.max(2, Math.min(200, Math.ceil(segDist / 1.5)));
-
-                    if (i === 0) {
-                        pts.push({ x: p1.x, y: p1.y, pressure: p1.pressure, speed });
-                    }
-                    for (let s = 1; s <= steps; s++) {
-                        const t = s / steps;
-                        const t2 = t * t;
-                        const t3 = t2 * t;
-                        const x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
-                        const y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
-                        const pressure = (p1.pressure !== null && p2.pressure !== null)
-                            ? p1.pressure + (p2.pressure - p1.pressure) * t
-                            : null;
-                        pts.push({ x, y, pressure, speed });
-                    }
-                }
-
-                const n = pts.length;
-                const dists = new Array(n);
-                dists[0] = 0;
-                for (let i = 1; i < n; i++) {
-                    dists[i] = dists[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-                }
-                const totalLen = dists[n - 1];
-                const taperLen = isTapered ? Math.min(totalLen * 0.48, Math.max(8, cfg.size * (0.8 + taperAmt * 4.2))) : 0;
-
-                const radii = new Array(n);
-                let smoothedSpeed = pts[0].speed || 0;
-                for (let i = 0; i < n; i++) {
-                    const d = dists[i];
-                    const pt = pts[i];
-                    smoothedSpeed = smoothedSpeed + ((pt.speed || 0) - smoothedSpeed) * 0.25;
-
-                    let scale = 1;
-                    if (isTapered && taperLen > 0.5) {
-                        const entryT = cfg.exitTaperOnly ? 1 : Math.min(1, d / taperLen);
-                        const exitT = Math.min(1, (totalLen - d) / taperLen);
-                        const profile = Math.min(taperEase(entryT), taperEase(exitT));
-                        scale *= minRatio + (1 - minRatio) * profile;
-                    }
-                    if (velWeight > 0) {
-                        const speedNorm = Math.min(1, smoothedSpeed / 2.2);
-                        scale *= (1 - velWeight * 0.65 * speedNorm);
-                    }
-                    if (pt.pressure !== null) {
-                        scale *= (0.35 + 0.65 * pt.pressure);
-                    }
-                    radii[i] = Math.max(0.35, baseRadius * scale);
-                }
-
-                ctx.beginPath();
-                addTaperedGeometry(ctx, pts, radii, false);
-                ctx.fill();
-            }
-
             function renderActiveStroke() {
                 if (state.strokePoints.length === 0) {
                     strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
@@ -3631,14 +3507,6 @@
                     return;
                 }
 
-                if (cfg.engine === 'vector-smooth' && (cfg.style || 'solid') === 'solid') {
-                    strokeCanvas.style.opacity = cfg.opacity;
-                    strokeCtx.globalAlpha = 1;
-                    strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
-                    renderSmoothVectorStroke(strokeCtx, state.strokePoints, cfg, drawColor);
-                    return;
-                }
-
                 strokeCanvas.style.opacity = 1;
                 strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
                 renderStampStroke(strokeCtx, state.strokePoints, cfg, drawColor, getActiveLayer());
@@ -3659,7 +3527,7 @@
                 const ctx = layer.ctx;
                 ctx.save();
                 ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
-                if (isEraser || ((cfg.engine === 'classic' || cfg.engine === 'vector-smooth') && (cfg.style || 'solid') === 'solid')) {
+                if (isEraser || (cfg.engine === 'classic' && (cfg.style || 'solid') === 'solid')) {
                     ctx.globalAlpha = cfg.opacity;
                 } else {
                     ctx.globalAlpha = 1;
