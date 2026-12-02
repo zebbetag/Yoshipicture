@@ -187,6 +187,18 @@
         @media (hover: none) { .tbx-return { opacity: .9; transform: scale(1); } }
         .tbx-return:hover { color: #18181b; background: #f4f4f5; }
 
+        .tbx-soft-off { opacity: .3; }
+        .tbx-soft-off:hover { background: transparent !important; }
+        .tbx-unlink {
+            position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; border-radius: 999px; padding: 0;
+            background: #fff; border: 1px solid #e4e4e7; color: #71717a; display: none; align-items: center; justify-content: center;
+            opacity: 0; transform: scale(.7); transition: opacity .15s, transform .15s;
+        }
+        .tbx-float-wrap.tbx-grouped .tbx-unlink { display: flex; }
+        .tbx-float-wrap:hover .tbx-unlink, .tbx-float-wrap:focus-within .tbx-unlink { opacity: 1; transform: scale(1); }
+        @media (hover: none) { .tbx-unlink { opacity: .9; transform: scale(1); } }
+        .tbx-unlink:hover { color: #18181b; background: #f4f4f5; }
+        .tbx-float-wrap.tbx-grouped { border-color: #86d9a8; }
         @keyframes tbxHint { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-3px); } 70% { transform: translateY(1px); } }
         .tbx-hint { animation: tbxHint .6s ease-in-out 2; }
 
@@ -1946,8 +1958,11 @@
 
             // --- HISTORIAL (DESHACER / REHACER) ---
             function updateHistoryButtons() {
-                btnUndo.disabled = state.undoStack.length === 0;
-                btnRedo.disabled = state.redoStack.length === 0;
+                const undoEmpty = state.undoStack.length === 0, redoEmpty = state.redoStack.length === 0;
+                btnUndo.classList.toggle('tbx-soft-off', undoEmpty);
+                btnRedo.classList.toggle('tbx-soft-off', redoEmpty);
+                btnUndo.setAttribute('aria-disabled', String(undoEmpty));
+                btnRedo.setAttribute('aria-disabled', String(redoEmpty));
             }
 
             function captureLayersSnapshot() {
@@ -5238,8 +5253,9 @@
                 }
             });
 
-            btnUndo.addEventListener('click', performUndo);
-            btnRedo.addEventListener('click', performRedo);
+            // La acción se bloquea si no hay historial, pero el botón sigue siendo arrastrable
+            btnUndo.addEventListener('click', () => { if (state.undoStack.length) performUndo(); });
+            btnRedo.addEventListener('click', () => { if (state.redoStack.length) performRedo(); });
             btnSecondaryTransform.addEventListener('click', openActiveLayerTransform);
             btnZoomIn.addEventListener('click', () => changeZoom(0.2));
             btnZoomOut.addEventListener('click', () => changeZoom(-0.2));
@@ -5283,7 +5299,7 @@
                 const modal = document.getElementById('tbx-modal');
                 const grid = document.getElementById('tbx-grid');
                 const bar = secondaryToolbar;
-                const cfg = { active: {}, floats: {} };
+                const cfg = { active: {}, floats: {}, groups: {} };
                 TOOLS.forEach(t => cfg.active[t.id] = true);
 
                 try {
@@ -5294,6 +5310,11 @@
                             const f = saved.floats[t.id];
                             if (f && Number.isFinite(f.x) && Number.isFinite(f.y) && cfg.active[t.id]) cfg.floats[t.id] = { x: f.x, y: f.y };
                         });
+                        if (saved.groups) {
+                            const cnt = {};
+                            Object.keys(saved.groups).forEach(id => { if (cfg.floats[id] && typeof saved.groups[id] === 'string') { cfg.groups[id] = saved.groups[id]; cnt[saved.groups[id]] = (cnt[saved.groups[id]] || 0) + 1; } });
+                            Object.keys(cfg.groups).forEach(id => { if (cnt[cfg.groups[id]] < 2) delete cfg.groups[id]; });
+                        }
                     }
                 } catch (_) {}
                 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (_) {} };
@@ -5337,8 +5358,16 @@
                     ret.setAttribute('aria-label', 'Devolver a la barra');
                     ret.innerHTML = `<svg ${SVG} style="width:9px;height:9px"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
                     ret.addEventListener('click', (e) => { e.stopPropagation(); dock(id); });
+                    const unl = document.createElement('button');
+                    unl.type = 'button';
+                    unl.className = 'tbx-unlink';
+                    unl.title = 'Separar del grupo';
+                    unl.setAttribute('aria-label', 'Separar del grupo');
+                    unl.innerHTML = `<svg ${SVG} style="width:9px;height:9px"><path d="M18.84 12.25l1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M5.17 11.75l-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="2" y1="8" x2="5" y2="8"/><line x1="16" y1="19" x2="16" y2="22"/><line x1="19" y1="16" x2="22" y2="16"/></svg>`;
+                    unl.addEventListener('click', (e) => { e.stopPropagation(); detach(id); save(); });
                     wrap.appendChild(btn);
                     wrap.appendChild(ret);
+                    wrap.appendChild(unl);
                     layer.appendChild(wrap);
                     return wrap;
                 }
@@ -5362,10 +5391,34 @@
                     wrap.style.top = p.y + 'px';
                     cfg.floats[id] = { x: p.x, y: p.y };
                     refreshSeps();
+                    refreshGroups();
                     return wrap;
                 }
 
+                // ---- Grupos magnéticos ----
+                const groupMembers = (gid) => Object.keys(cfg.groups).filter(i => cfg.groups[i] === gid);
+                function refreshGroups() {
+                    layer.querySelectorAll('.tbx-float-wrap').forEach(w => w.classList.toggle('tbx-grouped', !!cfg.groups[w.dataset.tbxFor]));
+                }
+                function detach(id) {
+                    const gid = cfg.groups[id];
+                    if (!gid) return;
+                    delete cfg.groups[id];
+                    const rest = groupMembers(gid);
+                    if (rest.length < 2) rest.forEach(i => delete cfg.groups[i]);
+                    refreshGroups();
+                }
+                function joinGroups(ids) {
+                    const gids = new Set(ids.map(i => cfg.groups[i]).filter(Boolean));
+                    const gid = gids.size ? [...gids][0] : 'g-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+                    const all = new Set(ids);
+                    gids.forEach(g => groupMembers(g).forEach(i => all.add(i)));
+                    all.forEach(i => { cfg.groups[i] = gid; });
+                    refreshGroups();
+                }
+
                 function dock(id, persist = true) {
+                    detach(id);
                     const wrap = wrapOf(id), ph = phOf(id), btn = el(id);
                     if (btn && ph) { ph.replaceWith(btn); }
                     else if (btn && !btn.parentElement?.isSameNode(bar)) { bar.insertBefore(btn, bar.querySelector('#btn-toolbar-customize')); }
@@ -5448,8 +5501,10 @@
                     refreshSeps(); save(); renderGrid();
                 });
 
-                // ---- Drag & drop (umbral > 6 px) ----
+                // ---- Drag & drop (umbral > 6 px) + imán entre flotantes ----
                 const THRESH = 6;
+                const SNAP = 16;   // distancia de imantación (px)
+                const GAP = 3;     // margen entre botones pegados (px)
                 let drag = null;
                 let suppressClickUntil = 0;
                 const overBar = (x, y) => {
@@ -5457,36 +5512,80 @@
                     return x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8;
                 };
 
+                // El arrastre es independiente de la acción: no se exige estado habilitado
                 document.addEventListener('pointerdown', (e) => {
                     if (e.button !== 0 || !e.isPrimary || drag) return;
                     const btn = e.target.closest && e.target.closest('button[id]');
-                    if (!btn || !byId[btn.id] || btn.disabled) return;
+                    if (!btn || !byId[btn.id]) return;
                     const inBar = btn.parentElement === bar, inFloat = btn.parentElement && btn.parentElement.classList.contains('tbx-float-wrap');
                     if (!inBar && !inFloat) return;
-                    drag = { id: btn.id, btn, pid: e.pointerId, sx: e.clientX, sy: e.clientY, started: false, wrap: inFloat ? btn.parentElement : null, ox: 0, oy: 0 };
+                    drag = { id: btn.id, btn, pid: e.pointerId, sx: e.clientX, sy: e.clientY, started: false, wrap: inFloat ? btn.parentElement : null, ox: 0, oy: 0, detach: e.altKey || e.shiftKey, members: [], snapTarget: null };
                 }, true);
+
+                function bestSnap(members, others, dx, dy) {
+                    // Rectángulos propuestos de los miembros tras aplicar (dx, dy)
+                    let bx = null, by = null, attach = null;
+                    const consider = (cur, cand) => (Math.abs(cand) <= SNAP && (cur === null || Math.abs(cand) < Math.abs(cur.v))) ? { v: cand } : cur;
+                    members.forEach(m => {
+                        const a = { l: m.x0 + dx, t: m.y0 + dy, r: m.x0 + dx + m.w, b: m.y0 + dy + m.h };
+                        others.forEach(o => {
+                            const vNear = a.t < o.b + SNAP && a.b > o.t - SNAP;
+                            const hNear = a.l < o.r + SNAP && a.r > o.l - SNAP;
+                            if (vNear) {
+                                [[o.r + GAP - a.l], [o.l - GAP - a.r]].forEach(([c]) => { const n = consider(bx, c); if (n !== bx) { bx = n; bx.att = o.id; } });
+                                [o.t - a.t, o.b - a.b].forEach(c => { if (by === null || (!by.att && Math.abs(c) < Math.abs(by.v))) { const n = consider(by, c); if (n !== by) by = n; } });
+                            }
+                            if (hNear) {
+                                [[o.b + GAP - a.t], [o.t - GAP - a.b]].forEach(([c]) => { const n = consider(by, c); if (n !== by) { by = n; by.att = o.id; } });
+                                [o.l - a.l, o.r - a.r].forEach(c => { if (bx === null || (!bx.att && Math.abs(c) < Math.abs(bx.v))) { const n = consider(bx, c); if (n !== bx) bx = n; } });
+                            }
+                        });
+                    });
+                    return { dx: bx ? bx.v : 0, dy: by ? by.v : 0, target: (bx && bx.att) || (by && by.att) || null };
+                }
 
                 window.addEventListener('pointermove', (e) => {
                     if (!drag || e.pointerId !== drag.pid) return;
-                    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+                    const mx = e.clientX - drag.sx, my = e.clientY - drag.sy;
                     if (!drag.started) {
-                        if (Math.hypot(dx, dy) <= THRESH) return;
+                        if (Math.hypot(mx, my) <= THRESH) return;
                         drag.started = true;
                         const r = (drag.wrap || drag.btn).getBoundingClientRect();
                         if (!drag.wrap) {
                             drag.wrap = floatTo(drag.id, r.left - 4, r.top - 4, drag.btn);
-                            drag.wasDocked = true;
+                        } else if (drag.detach) {
+                            detach(drag.id);
                         }
-                        const wr = drag.wrap.getBoundingClientRect();
-                        drag.ox = e.clientX - wr.left; drag.oy = e.clientY - wr.top;
-                        drag.wrap.classList.add('tbx-dragging');
+                        const gid = cfg.groups[drag.id];
+                        const ids = gid ? groupMembers(gid) : [drag.id];
+                        drag.members = ids.map(i => wrapOf(i)).filter(Boolean).map(w => {
+                            const wr = w.getBoundingClientRect();
+                            return { id: w.dataset.tbxFor, wrap: w, x0: wr.left, y0: wr.top, w: wr.width, h: wr.height };
+                        });
+                        drag.main = drag.members.find(m => m.id === drag.id);
+                        drag.ox = e.clientX - drag.main.x0; drag.oy = e.clientY - drag.main.y0;
+                        drag.sx = e.clientX; drag.sy = e.clientY;
+                        drag.members.forEach(m => m.wrap.classList.add('tbx-dragging'));
                         try { drag.btn.setPointerCapture(e.pointerId); } catch (_) {}
                     }
-                    const wr = drag.wrap.getBoundingClientRect();
-                    const p = clampPos(e.clientX - drag.ox, e.clientY - drag.oy, wr.width, wr.height);
-                    drag.wrap.style.left = p.x + 'px';
-                    drag.wrap.style.top = p.y + 'px';
-                    bar.classList.toggle('tbx-drop-target', overBar(e.clientX, e.clientY));
+                    const ids = new Set(drag.members.map(m => m.id));
+                    const others = [...layer.querySelectorAll('.tbx-float-wrap')].filter(w => !ids.has(w.dataset.tbxFor)).map(w => {
+                        const r = w.getBoundingClientRect(); return { id: w.dataset.tbxFor, l: r.left, t: r.top, r: r.right, b: r.bottom };
+                    });
+                    const minX = Math.min(...drag.members.map(m => m.x0)), minY = Math.min(...drag.members.map(m => m.y0));
+                    const maxR = Math.max(...drag.members.map(m => m.x0 + m.w)), maxB = Math.max(...drag.members.map(m => m.y0 + m.h));
+                    const clampD = (dx, dy) => [Math.min(Math.max(dx, -minX), window.innerWidth - maxR), Math.min(Math.max(dy, -minY), window.innerHeight - maxB)];
+                    let [dx, dy] = clampD(e.clientX - drag.sx, e.clientY - drag.sy);
+                    const overB = overBar(e.clientX, e.clientY);
+                    drag.snapTarget = null;
+                    if (!overB && others.length) {
+                        const sn = bestSnap(drag.members, others, dx, dy);
+                        [dx, dy] = clampD(dx + sn.dx, dy + sn.dy);
+                        drag.snapTarget = sn.target;
+                    }
+                    drag.members.forEach(m => { m.wrap.style.left = (m.x0 + dx) + 'px'; m.wrap.style.top = (m.y0 + dy) + 'px'; });
+                    layer.querySelectorAll('.tbx-float-wrap').forEach(w => w.style.outline = (drag.snapTarget && w.dataset.tbxFor === drag.snapTarget) ? '2px solid #86d9a8' : '');
+                    bar.classList.toggle('tbx-drop-target', overB);
                     e.preventDefault();
                 });
 
@@ -5494,18 +5593,35 @@
                     if (!drag || e.pointerId !== drag.pid) return;
                     const d = drag; drag = null;
                     bar.classList.remove('tbx-drop-target');
+                    layer.querySelectorAll('.tbx-float-wrap').forEach(w => w.style.outline = '');
                     if (!d.started) return;
                     suppressClickUntil = performance.now() + 120;
-                    d.wrap.classList.remove('tbx-dragging');
+                    d.members.forEach(m => m.wrap.classList.remove('tbx-dragging'));
                     try { d.btn.releasePointerCapture(d.pid); } catch (_) {}
-                    if (!cancelled && overBar(e.clientX, e.clientY)) { dock(d.id); return; }
-                    const wr = d.wrap.getBoundingClientRect();
-                    const p = clampPos(wr.left, wr.top, wr.width, wr.height);
-                    cfg.floats[d.id] = { x: p.x, y: p.y };
+                    if (!cancelled && overBar(e.clientX, e.clientY)) {
+                        // Solo el botón agarrado regresa a la barra; el resto del grupo vuelve a su sitio
+                        d.members.forEach(m => { if (m.id !== d.id) { m.wrap.style.left = m.x0 + 'px'; m.wrap.style.top = m.y0 + 'px'; cfg.floats[m.id] = { x: m.x0, y: m.y0 }; } });
+                        dock(d.id);
+                        return;
+                    }
+                    d.members.forEach(m => {
+                        const r = m.wrap.getBoundingClientRect();
+                        cfg.floats[m.id] = { x: r.left, y: r.top };
+                    });
+                    if (!cancelled && d.snapTarget) joinGroups([...d.members.map(m => m.id), d.snapTarget]);
+                    refreshGroups();
                     save();
                 };
                 window.addEventListener('pointerup', (e) => endDrag(e, false));
                 window.addEventListener('pointercancel', (e) => endDrag(e, true));
+
+                // Clic derecho sobre un botón agrupado: lo separa del grupo
+                layer.addEventListener('contextmenu', (e) => {
+                    const w = e.target.closest && e.target.closest('.tbx-float-wrap');
+                    if (!w) return;
+                    e.preventDefault();
+                    if (cfg.groups[w.dataset.tbxFor]) { detach(w.dataset.tbxFor); save(); showToast('Botón separado del grupo'); }
+                });
 
                 // Un arrastre nunca debe disparar clic / doble clic de la herramienta
                 ['click', 'dblclick'].forEach(type => document.addEventListener(type, (e) => {
@@ -5528,6 +5644,7 @@
                 // ---- Estado inicial guardado ----
                 TOOLS.forEach(t => { if (!cfg.active[t.id]) el(t.id).classList.add('tbx-off'); });
                 Object.keys(cfg.floats).forEach(id => floatTo(id, cfg.floats[id].x, cfg.floats[id].y));
+                refreshGroups();
                 refreshSeps();
 
                 // ---- Onboarding: micro-animación de "se pueden mover" ----
