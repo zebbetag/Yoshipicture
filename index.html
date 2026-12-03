@@ -138,6 +138,10 @@
         #brush-cursor {
             z-index: 2147483647 !important;
         }
+        /* Cursor táctil: marca el tamaño real bajo el dedo y se desvanece al soltar */
+        #brush-cursor.bc-touch { border-width: 1.5px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9), 0 0 0 3px rgba(24,24,27,.12) !important; background: rgba(255,255,255,.08); }
+        #brush-cursor.bc-touch::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; border-radius: 50%; background: rgba(24,24,27,.7); box-shadow: 0 0 0 1px rgba(255,255,255,.9); }
+        #brush-cursor.bc-fade { opacity: 0; transition: opacity .45s ease .25s; }
 
         /* Valores de sliders editables: mismo aspecto que el texto original */
         [data-editable-value] {
@@ -187,7 +191,8 @@
         /* ===== Barra personalizable: selector, botones flotantes, onboarding ===== */
         .tbx-off { display: none !important; }
         .tbx-sep-off { display: none !important; }
-        #secondary-toolbar .secondary-item, .tbx-float-wrap > button { touch-action: none; -webkit-user-select: none; user-select: none; }
+        #secondary-toolbar .secondary-item { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+        .tbx-float-wrap > button { touch-action: none; -webkit-user-select: none; user-select: none; }
         #secondary-toolbar.tbx-drop-target { outline: 2px dashed #86d9a8; outline-offset: 3px; }
         #tbx-float-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
         .tbx-float-wrap {
@@ -357,6 +362,70 @@
         .tbx-btn.tbx-dark:hover { background: #27272a; }
         @media (prefers-reduced-motion: reduce) { .tbx-hint, .tbx-circle.tbx-pop { animation: none; } }
 
+        /* Pestaña para sacar una herramienta al lienzo: sale por la derecha de la barra (como la de los colores, pero de lado) */
+        .tbx-pull { position: fixed; z-index: 29; width: 17px; height: 30px; padding: 0 1px 0 0; display: none; align-items: center; justify-content: center; background: #fff; color: #71717a; border: 1px solid #e4e4e7; border-left: 0; border-radius: 0 10px 10px 0; box-shadow: 5px 2px 9px -5px rgba(0,0,0,.28); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s, width .18s cubic-bezier(0.34, 1.56, 0.64, 1), top .12s ease-out; }
+        .tbx-pull.show { display: flex; }
+        .tbx-pull:hover, .tbx-pull.pressed { width: 22px; background: #18181b; color: #fff; border-color: #18181b; }
+        .tbx-pull:active { cursor: grabbing; }
+        .tbx-pull svg { width: 11px; height: 11px; flex: none; }
+        .tbx-pull.nudge svg { animation: tbxPullNudge .9s ease-in-out 2; }
+        @keyframes tbxPullNudge { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(3px); } }
+        @media (prefers-reduced-motion: reduce) { .tbx-pull { transition: none; } .tbx-pull.nudge svg { animation: none; } }
+        [data-theme="dark"] .tbx-pull { background: #1c1c20; border-color: #2e2e34; color: #a1a1aa; box-shadow: 5px 2px 10px -5px rgba(0,0,0,.7); }
+        [data-theme="dark"] .tbx-pull:hover, [data-theme="dark"] .tbx-pull.pressed { background: #f4f4f5; color: #18181b; border-color: #f4f4f5; }
+        /* Vista previa del trazo: se puede tocar para abrir la biblioteca (solo con el pincel) */
+        #settings-preview-group:has(#btn-toggle-brush-library:not(.hidden)) .sp-lib { cursor: pointer; transition: border-color .15s, background-color .15s; }
+        #settings-preview-group:has(#btn-toggle-brush-library:not(.hidden)) .sp-lib:hover { border-color: #a1a1aa; }
+        #settings-preview-group:has(#btn-toggle-brush-library:not(.hidden)) .sp-lib:active { transform: scale(.99); }
+        /* ===== Atajos rápidos (solo computadora) ===== */
+        #btn-shortcuts { display: none; }
+        #btn-shortcuts svg { position: static; }
+        #btn-shortcuts[aria-pressed="true"] { background: #18181b; border-color: #18181b; color: #fff; }
+        [data-theme="dark"] #btn-shortcuts[aria-pressed="true"] { background: #f4f4f5; border-color: #f4f4f5; color: #18181b; }
+        .ks-panel { position: fixed; z-index: 45; width: 360px; max-width: calc(100vw - 24px); max-height: calc(100vh - 90px); display: none; flex-direction: column; background: #fff; border: 1px solid #e4e4e7; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,.3); overflow: hidden; animation: ksIn .2s cubic-bezier(.2,.8,.2,1); }
+        .ks-panel.open { display: flex; }
+        .ks-panel.ks-dragging { animation: none; box-shadow: 0 30px 60px -12px rgba(0,0,0,.38); }
+        @keyframes ksIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+        @media not all and (hover: hover) and (pointer: fine) and (min-width: 769px) { .ks-panel.open { display: none; } }
+        @media (hover: hover) and (pointer: fine) and (min-width: 769px) { #btn-shortcuts { display: inline-flex; } }
+        .ks-grip { flex: none; height: 16px; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
+        .ks-grip span { width: 36px; height: 4px; border-radius: 999px; background: #d4d4d8; transition: background .15s, width .15s; }
+        .ks-grip:hover span, .ks-panel.ks-dragging .ks-grip span { background: #a1a1aa; width: 44px; }
+        .ks-panel.ks-dragging .ks-grip { cursor: grabbing; }
+        .ks-head { display: flex; align-items: center; gap: 8px; padding: 2px 16px 10px; border-bottom: 1px solid #f4f4f5; }
+        .ks-head svg { width: 16px; height: 16px; color: #71717a; flex: none; }
+        .ks-head h3 { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #71717a; margin: 0; }
+        .ks-status { padding: 8px 16px; font-size: 11px; color: #71717a; background: #fafafa; border-bottom: 1px solid #f4f4f5; min-height: 32px; display: flex; align-items: center; line-height: 1.3; }
+        .ks-status.rec { color: #4338ca; background: #eef2ff; }
+        .ks-status.err { color: #b91c1c; background: #fef2f2; }
+        .ks-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; padding: 16px 14px 14px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+        .ks-item { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: 0; padding: 0; font-size: 10px; color: #52525b; text-align: center; line-height: 1.15; cursor: pointer; }
+        .ks-circle { position: relative; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #e4e4e7; background: #fafafa; color: #3f3f46; transition: border-color .2s, background-color .2s, color .2s, transform .15s; }
+        .ks-circle svg { width: 20px; height: 20px; }
+        .ks-item:hover .ks-circle { border-color: #a1a1aa; background: #fff; transform: translateY(-1px); }
+        .ks-key { min-width: 22px; max-width: 78px; height: 20px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid #d4d4d8; border-bottom-width: 2px; background: #fff; color: #18181b; font: 600 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ks-key.none { color: #a1a1aa; font-family: inherit; font-weight: 500; border-style: dashed; border-bottom-width: 1px; }
+        .ks-item.rec .ks-circle { border-color: #6366f1; background: #eef2ff; color: #4338ca; animation: ksPulse 1.2s ease-in-out infinite; }
+        .ks-item.rec .ks-key { border-color: #6366f1; color: #4338ca; }
+        .ks-item.flash .ks-circle { animation: tbxPop .38s cubic-bezier(.34,1.56,.64,1); border-color: #86d9a8; background: #f0fbf4; }
+        @keyframes ksPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,.35); } 50% { box-shadow: 0 0 0 6px rgba(99,102,241,0); } }
+        .ks-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px 12px; border-top: 1px solid #f4f4f5; flex: none; }
+        .ks-foot small { font-size: 10px; color: #a1a1aa; line-height: 1.3; }
+        @media (prefers-reduced-motion: reduce) { .ks-panel, .ks-item.rec .ks-circle, .ks-item.flash .ks-circle { animation: none; } }
+        [data-theme="dark"] .ks-panel { background: #18181b; border-color: #2e2e34; }
+        [data-theme="dark"] .ks-head, [data-theme="dark"] .ks-foot, [data-theme="dark"] .ks-status { border-color: #232328; }
+        [data-theme="dark"] .ks-status { background: #1c1c20; color: #a1a1aa; }
+        [data-theme="dark"] .ks-status.rec { background: rgba(99,102,241,.14); color: #a5b4fc; }
+        [data-theme="dark"] .ks-status.err { background: rgba(239,68,68,.12); color: #fca5a5; }
+        [data-theme="dark"] .ks-grip span { background: #3f3f46; }
+        [data-theme="dark"] .ks-grip:hover span, [data-theme="dark"] .ks-panel.ks-dragging .ks-grip span { background: #71717a; }
+        [data-theme="dark"] .ks-item { color: #a1a1aa; }
+        [data-theme="dark"] .ks-circle { border-color: #2e2e34; background: #1c1c20; color: #d4d4d8; }
+        [data-theme="dark"] .ks-item:hover .ks-circle { border-color: #52525b; background: #232328; }
+        [data-theme="dark"] .ks-key { background: #26262b; border-color: #3f3f46; color: #f4f4f5; }
+        [data-theme="dark"] .ks-key.none { color: #71717a; }
+        [data-theme="dark"] .ks-item.rec .ks-circle { border-color: #818cf8; background: rgba(99,102,241,.16); color: #c7d2fe; }
+        [data-theme="dark"] .ks-item.rec .ks-key { border-color: #818cf8; color: #c7d2fe; }
         #tbx-guide { position: fixed; z-index: 2100; pointer-events: none; display: flex; align-items: flex-start; gap: 2px; animation: tbxGuide 2.5s ease forwards; }
         #tbx-guide span { margin-top: 30px; font-size: 11px; font-weight: 600; color: #111; background: #fff; border: 1px solid #e4e4e7; border-radius: 999px; padding: 3px 9px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
         #tbx-guide svg { width: 54px; height: 46px; flex: none; overflow: visible; }
@@ -383,6 +452,19 @@
         .cs-add-btn svg { width: 14px; height: 14px; }
 
         .cs-carousel { position: relative; }
+        /* Paleta en móvil: carrusel de 3 en 3 (mismo funcionamiento que el selector de dimensiones del lienzo) */
+        .cp-dots { display: none; flex-direction: column; justify-content: center; gap: 3px; padding: 2px 1px; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .cp-dots span { width: 4px; height: 4px; border-radius: 999px; background: #d4d4d8; transition: height .2s, background .2s; }
+        .cp-dots span.on { height: 11px; background: #18181b; }
+        [data-theme="dark"] .cp-dots span { background: #3f3f46; }
+        [data-theme="dark"] .cp-dots span.on { background: #f4f4f5; }
+        @media (max-width: 767px) {
+            #color-palette { width: 106px; padding: 5px !important; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 5px; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+            #color-palette::-webkit-scrollbar { display: none; }
+            #color-palette > button { flex: none; }
+            #color-palette > button:nth-child(3n+1) { scroll-snap-align: start; }
+            .cp-dots { display: flex; }
+        }
         .cs-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-padding-inline: 20px; padding: 6px 20px 12px; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
         .cs-track::-webkit-scrollbar { display: none; }
         .cs-arrow { position: absolute; top: 50%; z-index: 2; width: 34px; height: 34px; margin-top: -20px; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid #e4e4e7; background: rgba(255,255,255,.95); color: #27272a; box-shadow: 0 4px 12px -4px rgba(0,0,0,.2); transition: opacity .2s, background .15s; }
@@ -788,7 +870,7 @@
         #layers-panel { container-type: inline-size; container-name: lpanel; }
         @container lpanel (max-width: 255px) {
             #btn-add-layer span, #btn-back-to-layers span { display: none; }
-            #btn-add-layer, #btn-back-to-layers { padding: 6px; }
+            #btn-back-to-layers { padding: 6px; }
             #panel-view-layers .lp-head, #panel-view-settings .lp-head { padding-left: 10px; padding-right: 8px; }
             #panel-view-layers > div:nth-child(2) > span:first-child { display: none; }
             #settings-tool-title { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -904,35 +986,6 @@
         [data-theme="dark"] .ct-txt span { color: #a1a1aa; }
         [data-theme="dark"] .ct-save:hover, [data-theme="dark"] .ct-close:hover { background: #f4f4f5; color: #18181b; }
         [data-theme="dark"] .ct-close { color: #a1a1aa; }
-        /* ===== Barra de desplazamiento externa (línea punteada + indicador → lupa de cristal) ===== */
-        #settings-scroll { overflow: hidden !important; scrollbar-width: none; overscroll-behavior: contain; }
-        #settings-scroll::-webkit-scrollbar { display: none; }
-        .xs-track { position: fixed; z-index: 31; width: 22px; touch-action: none; display: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-        .xs-track.show { display: block; }
-        .xs-track.xs-under { z-index: 29; }   /* la de la barra de funciones queda bajo el panel abierto */
-        body.xs-dragging #brush-cursor { display: none !important; }
-        .xs-track::before { content: ''; position: absolute; left: 50%; top: 4px; bottom: 4px; transform: translateX(-1px); border-left: 2px dashed rgba(161,161,170,.55); pointer-events: none; }
-        .xs-track::after { content: ''; position: absolute; left: 50%; top: 4px; width: 2px; height: calc(var(--xs-p, 0px) - 4px); transform: translateX(-1px); border-radius: 2px; background: #18181b; opacity: 0; transition: opacity .25s; pointer-events: none; }
-        .xs-track.dragging::after { opacity: .8; }
-        .xs-thumb { position: absolute; left: 50%; top: 16px; width: 11px; height: 32px; border-radius: 4px; transform: translate(-50%, -50%) scaleY(var(--xs-s, 1)); background: #3f3f46; box-shadow: 0 2px 6px -1px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.14); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
-            transition: width .45s cubic-bezier(0.34, 1.56, 0.64, 1), height .45s cubic-bezier(0.34, 1.56, 0.64, 1), transform .35s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s, box-shadow .25s; }
-        .xs-thumb::before { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 12px; transform: translate(-50%, -50%); border-radius: 2px; background: rgba(255,255,255,.7); opacity: 0; transition: opacity .2s; }
-        .xs-thumb:hover { background: #18181b; }
-        .xs-thumb.active { width: 12px; height: 46px; border-radius: 6px; cursor: grabbing; background: #18181b; box-shadow: 0 0 0 5px rgba(24,24,27,.10), 0 6px 16px -4px rgba(0,0,0,.35); transition: width .45s cubic-bezier(0.34, 1.56, 0.64, 1), height .45s cubic-bezier(0.34, 1.56, 0.64, 1), transform .12s ease-out, background .2s, box-shadow .25s; }
-        .xs-thumb.active::before { opacity: 1; }
-        @media (prefers-reduced-motion: reduce) { .xs-thumb { transition-duration: .01s !important; } }
-        [data-theme="dark"] .xs-track::before { border-left-color: rgba(113,113,122,.6); }
-        [data-theme="dark"] .xs-track::after { background: #e4e4e7; }
-        [data-theme="dark"] .xs-thumb { background: #d4d4d8; box-shadow: 0 2px 6px -1px rgba(0,0,0,.6); }
-        [data-theme="dark"] .xs-thumb:hover { background: #fafafa; }
-        [data-theme="dark"] .xs-thumb.active { background: #f4f4f5; box-shadow: 0 0 0 5px rgba(244,244,245,.12), 0 6px 16px -4px rgba(0,0,0,.6); }
-        [data-theme="dark"] .xs-thumb.active::before { background: rgba(24,24,27,.55); }
-        #brush-presets-list, #flt-body, #layers-list, #lp-blend-pop, .lp-help-body, #tx-font-menu { overflow: hidden !important; scrollbar-width: none; }
-        #brush-presets-list::-webkit-scrollbar, #flt-body::-webkit-scrollbar, #layers-list::-webkit-scrollbar,
-        #lp-blend-pop::-webkit-scrollbar, .lp-help-body::-webkit-scrollbar, #tx-font-menu::-webkit-scrollbar { display: none; }
-        /* Listas con la barra dentro de su borde derecho: se reserva el hueco */
-        .xs-inset { padding-right: 26px !important; }
-        .xs-track.xs-top { z-index: 2147483001; }   /* sobre menús flotantes (selector de fuentes) */
         /* ===== Ventana de referencia ===== */
         .ref-win { position: fixed; z-index: 42; display: flex; flex-direction: column; min-width: 90px; min-height: 90px; background: #fff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 22px 50px -18px rgba(0,0,0,.4), 0 2px 6px -2px rgba(0,0,0,.1); }
         .ref-win.hidden { display: none; }
@@ -985,7 +1038,13 @@
         .lp-act[aria-expanded="true"], .lp-act.on { background: #18181b; color: #fff; }
         .lp-chip { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 76px; overflow: hidden; text-overflow: ellipsis; }
         #lp-btn-filters, #lp-btn-flip { margin-left: 0; }
-        #lp-btn-flip { margin-left: auto; }
+        /* Nueva capa: más grande y destacado; el margen negativo evita que la barra crezca */
+        .lp-act.lp-add { margin: -2px 0 -2px auto; width: 34px; min-width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 11px; background: #18181b; color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 3px 8px -3px rgba(0,0,0,.35); }
+        .lp-act.lp-add svg { width: 20px; height: 20px; }
+        .lp-act.lp-add:hover { background: #27272a; color: #fff; }
+        .lp-act.lp-add:active { transform: scale(.96); }
+        [data-theme="dark"] .lp-act.lp-add { background: #f4f4f5; color: #18181b; box-shadow: 0 3px 10px -3px rgba(0,0,0,.7); }
+        [data-theme="dark"] .lp-act.lp-add:hover { background: #fff; color: #18181b; }
         .lp-pop { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid #f4f4f5; background: rgba(250,250,250,.6); }
         .lp-pop.hidden { display: none; }
         .lp-blend-pop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 8px 10px; max-height: 210px; overflow-y: auto; }
@@ -1077,18 +1136,18 @@
         [data-theme="dark"] .lp-resize:hover { color: #fff; }
 
         /* ===== Panel flotante (Capas / Configuración) arrastrable ===== */
-        .lp-grip { position: relative; flex: none; height: 14px; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
+        .lp-grip { position: relative; flex: none; height: 18px; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
         .lp-grip-bar { width: 36px; height: 4px; border-radius: 999px; background: #d4d4d8; transition: background .15s, width .15s; }
         .lp-grip:hover .lp-grip-bar { background: #a1a1aa; width: 44px; }
         .lp-reset { position: absolute; right: 8px; top: 2px; width: 22px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: #a1a1aa; }
         .lp-reset[hidden] { display: none; }
         .lp-reset:hover { background: #f4f4f5; color: #18181b; }
         .lp-reset svg { width: 12px; height: 12px; }
-        .lp-head { cursor: grab; touch-action: none; }
+        .lp-head { cursor: default; }
         .lp-head button, .lp-head input { cursor: pointer; }
         #layers-panel.lp-floating { position: fixed !important; margin: 0 !important; z-index: 36; }
         #layers-panel.lp-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; box-shadow: 0 30px 60px -18px rgba(0,0,0,.38), 0 0 0 1px rgba(24,24,27,.06); }
-        #layers-panel.lp-dragging .lp-grip, #layers-panel.lp-dragging .lp-head { cursor: grabbing; }
+        #layers-panel.lp-dragging .lp-grip, #layers-panel.lp-dragging { cursor: grabbing; }
         #layers-panel.lp-dragging .lp-grip-bar { background: #71717a; width: 44px; }
         [data-theme="dark"] .lp-grip-bar { background: #3f3f46; }
         [data-theme="dark"] .lp-grip:hover .lp-grip-bar, [data-theme="dark"] #layers-panel.lp-dragging .lp-grip-bar { background: #71717a; }
@@ -1103,7 +1162,7 @@
             flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: flex-start;
             max-width: none !important; width: auto;
             flex: 1 1 auto; min-height: 0; max-height: none;
-            overflow: hidden; overscroll-behavior: contain;   /* se recorre solo con la barra externa */
+            overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;   /* desplazamiento normal (rueda, touchpad, dedo) */
             scrollbar-width: none;
             background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; border-radius: 0 !important;
         }
@@ -1557,12 +1616,16 @@
                 <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
 
                 <!-- Mano: Mover, hacer zoom y girar lienzo -->
-                <button id="tool-pan" type="button" title="Mover, acercar o girar lienzo (Mano • Barra espaciadora)" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-all cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button id="tool-pan" type="button" title="Mover, acercar o girar lienzo (Mano • Barra espaciadora) • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-all cursor-pointer">
+                    <svg id="icon-pan-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
                         <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
                         <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
                         <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+                    </svg>
+                    <svg id="icon-pan-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                     </svg>
                 </button>
 
@@ -1733,13 +1796,6 @@
                             <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Capas</h2>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <button id="btn-add-layer" type="button" title="Añadir nueva capa" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 text-xs font-medium transition-colors cursor-pointer">
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                                    <line x1="12" y1="5" x2="12" y2="19"/>
-                                    <line x1="5" y1="12" x2="19" y2="12"/>
-                                </svg>
-                                <span>Nueva</span>
-                            </button>
                             <button type="button" class="lp-help-btn" data-lp-help title="Ver nombres y ayuda de las opciones" aria-label="Ayuda">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                             </button>
@@ -1767,6 +1823,10 @@
                         </button>
                         <button type="button" id="lp-btn-flip" class="lp-act" title="Mantén presionado para ver el lienzo en espejo" aria-label="Ver en espejo (mantener)">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M8 7 3 12l5 5V7z"/><path d="M16 7l5 5-5 5V7z"/></svg>
+                        </button>
+                        <!-- Nueva capa: al extremo derecho de la barra de acciones -->
+                        <button id="btn-add-layer" type="button" class="lp-act lp-add" title="Añadir nueva capa" aria-label="Añadir nueva capa">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                         </button>
                     </div>
                     <div id="lp-opacity-pop" class="lp-pop hidden">
@@ -2100,7 +2160,7 @@
                             <p class="text-[11px] text-zinc-400">Con esta herramienta elegida, arrastra en el lienzo para mover el punto de fuga más cercano (el horizonte se mueve con él).</p>
                         </div>
 
-                        <!-- ===== Manita (escritorio) ===== -->
+                        <!-- ===== Manita ===== -->
                         <div id="settings-pan-group" class="hidden px-group space-y-4">
                             <div>
                                 <span class="block text-xs font-medium text-zinc-700 mb-2">Al arrastrar</span>
@@ -3127,6 +3187,24 @@
                 return luminance > 0.6 ? '#18181b' : '#ffffff';
             }
 
+            // Paleta válida de 9 colores hex (o null)
+            function sanitizePalette(arr) {
+                if (!Array.isArray(arr) || arr.length !== 9) return null;
+                const ok = arr.every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c));
+                return ok ? arr.map(c => c.toLowerCase()) : null;
+            }
+            // Carga la paleta de un borrador (o la indicada) y la muestra
+            function applyDraftPalette(colors, slot) {
+                state.colors = [...colors];
+                state.activeColorSlot = Number.isInteger(slot) && slot >= 0 && slot < 9 ? slot : 0;
+                state.color = state.colors[state.activeColorSlot];
+                lastPaletteKey = '';
+                cpShownSlot = -1;
+                if (typeof txSyncColor === 'function') try { txSyncColor(); } catch (e) {}
+                renderColorPalette();
+                savePalette();
+            }
+
             function savePalette() {
                 try {
                     localStorage.setItem('lienzo_palette_9', JSON.stringify(state.colors));
@@ -3743,7 +3821,9 @@
                     height: state.canvasHeight,
                     activeLayerId: state.activeLayerId,
                     layerCounter: state.layerCounter,
-                    canvasQuality: { ...state.canvasQuality }
+                    canvasQuality: { ...state.canvasQuality },
+                    colors: [...state.colors],
+                    activeColorSlot: state.activeColorSlot
                 };
                 // Time-lapse: solo los fotogramas nuevos (o todos si se compactó / cambió de borrador)
                 let framesJob;
@@ -3909,6 +3989,7 @@
                 createLayer('Fondo', true);
                 createLayer('Capa 1', false);
                 state.layerCounter = 2;   // la siguiente capa nueva será "Capa 2"
+                applyDraftPalette(DEFAULT_COLORS, 0);   // cada borrador nuevo empieza con la paleta original
 
                 homeScreen.classList.add('hidden');
                 window.dispatchEvent(new Event('yoshi:project-open'));
@@ -4036,6 +4117,8 @@
                 }
 
                 state.layerCounter = draft.layerCounter || (state.layers.length + 1);
+                const draftColors = sanitizePalette(draft.colors);
+                if (draftColors) applyDraftPalette(draftColors, draft.activeColorSlot);
                 const existsActive = state.layers.some(l => l.id === draft.activeLayerId);
                 state.activeLayerId = existsActive ? draft.activeLayerId : state.layers[state.layers.length - 1].id;
 
@@ -4636,7 +4719,7 @@
                 }
             }
 
-            // --- PALETA DE 9 COLORES (3 VISIBLES EN MÓVIL, 9 EN ESCRITORIO) ---
+            // --- PALETA DE 9 COLORES (EN MÓVIL: CARRUSEL DE 3 EN 3; 9 A LA VISTA EN ESCRITORIO) ---
             let lastPaletteKey = '';
             function renderColorPalette() {
                 const paletteKey = `${state.colors.join(',')}|${state.activeColorSlot}|${COLOR_TOOLS.includes(state.tool)}`;
@@ -4652,7 +4735,7 @@
 
                 state.colors.forEach((hex, index) => {
                     const isSelected = index === state.activeColorSlot && COLOR_TOOLS.includes(state.tool);
-                    const mobileHiddenClass = index >= 3 ? 'hidden md:flex' : 'flex';
+                    const mobileHiddenClass = 'flex';
                     const slotBtn = document.createElement('button');
                     slotBtn.type = 'button';
                     slotBtn.className = `relative w-7 h-7 rounded-full ${mobileHiddenClass} items-center justify-center text-[11px] font-semibold transition-transform cursor-pointer border ${
@@ -4686,8 +4769,48 @@
                 const currentHex = state.colors[state.activeColorSlot];
                 activeSlotIndicator.style.backgroundColor = state.color || currentHex;
                 customColorInput.value = currentHex;
+                // En móvil, si cambió la ranura activa, se muestra la página donde está
+                if (cpShownSlot !== state.activeColorSlot) { cpShowSlot(state.activeColorSlot, cpShownSlot !== -1); cpShownSlot = state.activeColorSlot; }
                 if (window.__colorTheory) window.__colorTheory.refresh();
             }
+
+            // --- Carrusel de la paleta (móvil): páginas de 3 colores, deslizar o tocar los puntos ---
+            let cpShownSlot = -1;
+            const cpDots = document.createElement('div');
+            cpDots.className = 'cp-dots';
+            cpDots.setAttribute('role', 'tablist');
+            cpDots.setAttribute('aria-label', 'Páginas de colores');
+            cpDots.innerHTML = '<span class="on"></span><span></span><span></span>';
+            colorPalette.after(cpDots);
+            const cpOverflow = () => colorPalette.scrollWidth > colorPalette.clientWidth + 2;
+            const cpPageW = () => {
+                const a = colorPalette.children[0], b = colorPalette.children[3];
+                return a && b ? b.offsetLeft - a.offsetLeft : colorPalette.clientWidth;
+            };
+            const cpPage = () => Math.max(0, Math.min(2, Math.round(colorPalette.scrollLeft / cpPageW())));
+            function cpUpdateDots() { const i = cpPage(); [...cpDots.children].forEach((d, k) => d.classList.toggle('on', k === i)); }
+            function cpGo(page, smooth = true) {
+                if (!cpOverflow()) return;
+                const left = Math.max(0, Math.min(2, page)) * cpPageW();
+                if (Math.abs(colorPalette.scrollLeft - left) > 1) colorPalette.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+            }
+            function cpShowSlot(idx, smooth) { cpGo(Math.floor(idx / 3), smooth); }
+            let cpRaf = 0;
+            colorPalette.addEventListener('scroll', () => { if (!cpRaf) cpRaf = requestAnimationFrame(() => { cpRaf = 0; cpUpdateDots(); }); }, { passive: true });
+            // Tocar los puntos: el de arriba/abajo lleva a esa página; tocar la página actual pasa a la siguiente
+            cpDots.addEventListener('click', (e) => {
+                const kids = [...cpDots.children];
+                const r = cpDots.getBoundingClientRect();
+                const i = Math.max(0, Math.min(2, Math.floor((e.clientY - r.top) / (r.height / 3))));
+                cpGo(i === cpPage() ? (i + 1) % kids.length : i);
+            });
+            // Rueda del ratón (ventanas angostas): pasa de página
+            colorPalette.addEventListener('wheel', (e) => {
+                if (!cpOverflow() || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+                e.preventDefault();
+                cpGo(cpPage() + (e.deltaY > 0 ? 1 : -1));
+            }, { passive: false });
+            window.addEventListener('resize', () => { cpShowSlot(state.activeColorSlot, false); cpUpdateDots(); });
 
             function selectColorSlot(index) {
                 if (index < 0 || index >= state.colors.length) return;
@@ -4709,6 +4832,7 @@
                     selectTool('brush', false);
                 }
                 savePalette();
+                scheduleAutoSave();   // la paleta forma parte del borrador
                 renderColorPalette();
                 syncSettingsUI();
             }
@@ -4803,7 +4927,10 @@
                     const b = colorPalette.children[state.activeColorSlot];
                     if (!b) return null;
                     const r = b.getBoundingClientRect();
-                    return r.width > 0 ? r : null;
+                    if (!(r.width > 0)) return null;
+                    const pr = colorPalette.getBoundingClientRect();
+                    const cx = r.left + r.width / 2;
+                    return cx >= pr.left && cx <= pr.right ? r : null;   // en otra página del carrusel: sin pestaña
                 };
                 const homeVisible = () => homeScreen && !homeScreen.classList.contains('hidden') && homeScreen.offsetParent !== null;
 
@@ -4928,6 +5055,7 @@
                 window.addEventListener('resize', schedule);
                 window.addEventListener('orientationchange', schedule);
                 if (scroller) scroller.addEventListener('scroll', schedule, { passive: true });
+                colorPalette.addEventListener('scroll', schedule, { passive: true });
                 new MutationObserver(schedule).observe(homeScreen, { attributes: true, attributeFilter: ['class', 'style'] });
 
                 return {
@@ -5656,6 +5784,8 @@
 
                 toolPanBtn.classList.remove('bg-zinc-900', 'text-white', 'shadow-xs');
                 toolPanBtn.classList.add('text-zinc-700', 'hover:bg-zinc-100');
+                document.getElementById('icon-pan-tool').classList.remove('hidden');
+                document.getElementById('icon-pan-gear').classList.add('hidden');
 
                 if (toolName === 'pan') {
                     workspace.classList.remove('cursor-none');
@@ -5682,6 +5812,8 @@
                 } else if (toolName === 'pan') {
                     toolPanBtn.classList.add('bg-zinc-900', 'text-white', 'shadow-xs');
                     toolPanBtn.classList.remove('text-zinc-700', 'hover:bg-zinc-100');
+                    document.getElementById('icon-pan-tool').classList.add('hidden');
+                    document.getElementById('icon-pan-gear').classList.remove('hidden');
                 }
 
                 EXTRA_TOOLS.forEach(t => {
@@ -5702,7 +5834,7 @@
                 txBarSync();
                 if (toolName !== 'text') txCursorHide();
 
-                if (toolName !== 'pan' || window.matchMedia('(min-width: 769px)').matches) {
+                {
                     if (wasAlreadyActive && allowOpenSettings) {
                         // Interruptor: misma herramienta con su recuadro visible → cerrarlo
                         if (state.panelOpen && state.panelView === 'settings') setPanelOpen(false);
@@ -8108,9 +8240,9 @@
                         state.gestureStart = null;
                         state.panStartClient = { x: e.clientX, y: e.clientY };
                         state.panStartOffset = { x: state.panX, y: state.panY };
-                        // Manita en modo "Rotar lienzo" (escritorio): el arrastre gira la vista alrededor de su centro
+                        // Manita en modo "Rotar lienzo": el arrastre gira la vista alrededor de su centro
                         state.rotateDrag = null;
-                        if (state.tool === 'pan' && !state.spacePanTemp && e.button !== 1 && state.panMode === 'rotate' && window.matchMedia('(min-width: 769px)').matches) {
+                        if (state.tool === 'pan' && !state.spacePanTemp && e.button !== 1 && state.panMode === 'rotate') {
                             const r = canvasWrapper.getBoundingClientRect();
                             const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
                             state.rotateDrag = { cx, cy, a0: Math.atan2(e.clientY - cy, e.clientX - cx), r0: state.rotation };
@@ -9944,7 +10076,7 @@
             txFontBtn.addEventListener('pointerdown', (e) => e.preventDefault());
             txFontBtn.addEventListener('click', () => (txFontIsOpen() ? txFontClose() : txFontOpen()));
             document.addEventListener('pointerdown', (e) => {
-                if (txFontIsOpen() && !txFontMenu.contains(e.target) && !txFontBtn.contains(e.target) && !e.target.closest('.xs-track')) txFontClose();
+                if (txFontIsOpen() && !txFontMenu.contains(e.target) && !txFontBtn.contains(e.target)) txFontClose();
             }, true);
             window.addEventListener('resize', txFontClose);
             document.addEventListener('scroll', (e) => { if (txFontIsOpen() && !txFontMenu.contains(e.target)) txFontClose(); }, true);
@@ -10178,10 +10310,8 @@
                 const e = cursorEvt;
                 if (!e) return;
 
-                if (e.pointerType === 'touch') {
-                    brushCursor.classList.add('hidden');
-                    return;
-                }
+                if (e.pointerType === 'touch') { flushTouchCursor(e); return; }
+                brushCursor.classList.remove('bc-touch', 'bc-fade');
 
                 let diameter = CURSOR_UI_SIZE;
                 const homeVisible = !homeScreen.classList.contains('hidden');
@@ -10207,9 +10337,114 @@
                 brushCursor.classList.remove('hidden');
             }
 
+            // --- Cursor táctil: con el dedo se ve el tamaño real de la herramienta sobre el lienzo ---
+            const touchIds = new Set();
+            let touchFadeT = 0, previewT = 0, previewOn = false;
+            // Último punto del trazo, en coordenadas relativas al lienzo (sigue al lienzo al hacer zoom o moverlo)
+            let touchStick = null, touchFollowing = false, stickRaf = 0, stickKey = '';
+            function toolDiameterAt(x, y, target, force) {
+                if (!homeScreen.classList.contains('hidden')) return 0;
+                if (state.tool === 'pan' || state.tool === 'select' || state.spacePanTemp || state.isPanning || state.transform.active) return 0;
+                const rect = canvasWrapper.getBoundingClientRect();
+                const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+                // Solo cuenta lo que toca directamente el lienzo (no los botones o paneles que flotan encima)
+                const onCanvas = target instanceof Node && (canvasWrapper.contains(target) || target === workspace);
+                if (!force && !(inside && (state.isDrawing || onCanvas))) return 0;
+                const cfg = getCurrentToolConfig();
+                if (!cfg || !Number.isFinite(cfg.size)) return 0;
+                return Math.max(4, cfg.size * (rect.width / state.canvasWidth));
+            }
+            function showCursorAt(x, y, d) {
+                clearTimeout(touchFadeT);
+                if (d !== cursorSizeApplied) { cursorSizeApplied = d; brushCursor.style.width = `${d}px`; brushCursor.style.height = `${d}px`; }
+                brushCursor.style.left = `${x}px`;
+                brushCursor.style.top = `${y}px`;
+                brushCursor.classList.add('bc-touch');
+                brushCursor.classList.remove('hidden', 'bc-fade');
+            }
+            function stickLoop() {
+                stickRaf = 0;
+                if (!touchStick || !brushCursor.classList.contains('bc-touch')) return;
+                if (!touchFollowing && !previewOn) {
+                    const r = canvasWrapper.getBoundingClientRect();
+                    const d = toolDiameterAt(0, 0, null, true);
+                    const x = r.left + touchStick.fx * r.width, y = r.top + touchStick.fy * r.height;
+                    const key = d ? `${Math.round(x * 2)}|${Math.round(y * 2)}|${d.toFixed(2)}` : 'off';
+                    if (key !== stickKey) {
+                        stickKey = key;
+                        if (!d) brushCursor.classList.add('hidden');   // herramienta sin tamaño (mano, selección…) o Inicio
+                        else showCursorAt(x, y, d);
+                    }
+                }
+                stickRaf = requestAnimationFrame(stickLoop);
+            }
+            // Al soltar: el círculo se queda donde terminó el trazo (o se desvanece si aún no se ha trazado nada)
+            function settleTouchCursor() {
+                touchFollowing = false;
+                if (!touchStick) { fadeTouchCursor(); return; }
+                if (!brushCursor.classList.contains('bc-touch')) return;   // el ratón tomó el control
+                stickKey = '';
+                if (!stickRaf) stickRaf = requestAnimationFrame(stickLoop);
+            }
+            function fadeTouchCursor() {
+                if (!brushCursor.classList.contains('bc-touch')) return;
+                brushCursor.classList.add('bc-fade');
+                clearTimeout(touchFadeT);
+                touchFadeT = setTimeout(() => { if (brushCursor.classList.contains('bc-fade')) brushCursor.classList.add('hidden'); }, 800);
+            }
+            function flushTouchCursor(e) {
+                // Con dos dedos (zoom / desplazamiento) no se muestra
+                if (touchIds.size !== 1) { settleTouchCursor(); return; }   // dos dedos: se queda anclado al lienzo
+                const d = toolDiameterAt(e.clientX, e.clientY, e.target, false);
+                if (!d) { if (!previewOn && touchFollowing) settleTouchCursor(); return; }   // tocando la interfaz: el círculo sigue en su sitio
+                showCursorAt(e.clientX, e.clientY, d);
+                touchFollowing = true;
+                const r = canvasWrapper.getBoundingClientRect();
+                if (r.width && r.height) touchStick = { fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height };
+            }
+            window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') touchIds.add(e.pointerId); }, { passive: true, capture: true });
+            const touchEnd = (e) => {
+                if (e.pointerType !== 'touch') return;
+                touchIds.delete(e.pointerId);
+                if (!touchIds.size && !previewOn) settleTouchCursor();
+            };
+            window.addEventListener('pointerup', touchEnd, { passive: true, capture: true });
+            window.addEventListener('pointercancel', touchEnd, { passive: true, capture: true });
+            // Al mover el tamaño con el dedo, vista previa del círculo en el centro visible del lienzo
+            (() => {
+                const sizeRange = document.getElementById('settings-size');
+                if (!sizeRange) return;
+                let viaTouch = false;
+                sizeRange.addEventListener('pointerdown', (e) => { viaTouch = e.pointerType === 'touch'; }, { passive: true });
+                sizeRange.addEventListener('input', () => {
+                    if (!viaTouch) return;
+                    const r = canvasWrapper.getBoundingClientRect();
+                    const vw = window.innerWidth, vh = window.innerHeight;
+                    // Centro de la parte del lienzo que queda a la vista, evitando el panel abierto
+                    const d = toolDiameterAt(0, 0, null, true);
+                    if (!d) return;
+                    let L = Math.max(r.left, 0), R = Math.min(r.right, vw), T = Math.max(r.top, 0), B = Math.min(r.bottom, vh);
+                    const lp = layersPanel.getBoundingClientRect();
+                    if (!layersPanel.classList.contains('hidden') && lp.width) {
+                        // Hueco libre más ancho a la izquierda o derecha del panel
+                        const right = [Math.max(L, lp.right), R], left = [L, Math.min(R, lp.left)];
+                        const best = (right[1] - right[0]) >= (left[1] - left[0]) ? right : left;
+                        if (best[1] - best[0] >= Math.max(80, d + 24)) { L = best[0]; R = best[1]; }
+                        else { L = 0; R = vw; T = 0; B = vh; }   // el panel tapa el lienzo: al centro de la pantalla
+                    }
+                    if (R <= L || B <= T) return;
+                    showCursorAt((L + R) / 2, (T + B) / 2, d);
+                    // Visible mientras se desliza; se apaga poco después de soltar
+                    previewOn = true;
+                    clearTimeout(previewT);
+                    previewT = setTimeout(() => { previewOn = false; settleTouchCursor(); }, 550);
+                });
+            })();
+
             window.addEventListener('pointermove', updateCursorPosition, { passive: true, capture: true });
             window.addEventListener('pointerdown', updateCursorPosition, { passive: true, capture: true });
-            document.documentElement.addEventListener('pointerleave', () => {
+            document.documentElement.addEventListener('pointerleave', (e) => {
+                if (e.pointerType === 'touch') { if (!previewOn) settleTouchCursor(); return; }   // al levantar el dedo se queda en el lienzo
                 cursorEvt = null;
                 brushCursor.classList.add('hidden');
             });
@@ -10548,8 +10783,8 @@
 
             toolBrushBtn.addEventListener('click', () => selectTool('brush'));
             toolEraserBtn.addEventListener('click', () => selectTool('eraser'));
-            // En escritorio, pulsar de nuevo la manita abre su configuración (mover / rotar)
-            toolPanBtn.addEventListener('click', () => selectTool('pan', window.matchMedia('(min-width: 769px)').matches));
+            // Pulsar de nuevo la manita abre su configuración (mover / rotar), en cualquier dispositivo
+            toolPanBtn.addEventListener('click', () => selectTool('pan'));
             btnResetView.addEventListener('click', resetCanvasView);
             btnBackToLayers.addEventListener('click', () => setPanelView('layers'));
 
@@ -10557,6 +10792,15 @@
                 state.brushLibraryOpen = !state.brushLibraryOpen;
                 brushListState.valid = false;
                 syncSettingsUI();
+            });
+            // Tocar la vista previa del trazo hace lo mismo que el botón "+" (abre/cierra la biblioteca)
+            const strokePreviewBox = settingsStrokePreview.parentElement;
+            strokePreviewBox.classList.add('sp-lib');
+            strokePreviewBox.title = 'Toca para abrir la biblioteca de pinceles';
+            strokePreviewBox.addEventListener('click', (e) => {
+                if (btnToggleBrushLibrary.classList.contains('hidden')) return;   // solo con el pincel
+                if (e.target.closest('button')) return;                         // el "+" ya hace lo suyo
+                btnToggleBrushLibrary.click();
             });
 
             btnSaveCustomBrush.addEventListener('click', () => {
@@ -10845,8 +11089,9 @@
                     g.id = 'tbx-guide';
                     g.setAttribute('aria-hidden', 'true');
                     g.innerHTML = `<svg viewBox="0 0 54 46" fill="none"><path d="M4 4 C 6 30, 24 40, 44 38" stroke="#111" stroke-width="2.2" stroke-linecap="round"/><path d="M37 31 L45 38 L36 44" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Arrástrame al lienzo</span>`;
-                    g.style.left = Math.min(Math.max(8, r.left + r.width * 0.5), window.innerWidth - 200) + 'px';
-                    g.style.top = Math.min(r.bottom + 2, window.innerHeight - 80) + 'px';
+                    const side = anchor.classList && anchor.classList.contains('tbx-pull');
+                    g.style.left = Math.min(Math.max(8, side ? r.right - 2 : r.left + r.width * 0.5), window.innerWidth - 200) + 'px';
+                    g.style.top = Math.min(side ? r.top + r.height * 0.5 : r.bottom + 2, window.innerHeight - 80) + 'px';
                     document.body.appendChild(g);
                     g.addEventListener('animationend', () => g.remove(), { once: true });
                 }
@@ -10858,8 +11103,14 @@
                     if (projectDragHintShown) return;
                     const btn = e.target.closest && e.target.closest('#secondary-toolbar > button[id]');
                     if (!btn || !byId[btn.id] || btn.parentElement !== bar) return;
-                    projectDragHintShown = true;
-                    showGuide(btn);
+                    pullLast = btn;
+                    // Se espera a que el clic haga su efecto (p. ej. abrir el panel) y solo se guía si la pestaña sigue a la vista
+                    setTimeout(() => {
+                        placePull();
+                        if (projectDragHintShown || !pull.classList.contains('show')) return;
+                        projectDragHintShown = true;
+                        showGuide(pull); pull.classList.remove('nudge'); void pull.offsetWidth; pull.classList.add('nudge');
+                    }, 80);
                 }, true);
                 const closeModal = () => { modal.classList.remove('tbx-open'); document.getElementById('tbx-guide')?.remove(); };
                 el('btn-toolbar-customize').addEventListener('click', openModal);
@@ -10886,11 +11137,15 @@
                 // El arrastre es independiente de la acción: no se exige estado habilitado
                 document.addEventListener('pointerdown', (e) => {
                     if (e.button !== 0 || !e.isPrimary || drag) return;
-                    const btn = e.target.closest && e.target.closest('button[id]');
+                    // En la barra, los botones ya no se arrastran: se saca la herramienta tirando de su pestaña
+                    const fromPull = !!(e.target.closest && e.target.closest('.tbx-pull'));
+                    const btn = fromPull ? pullFor : (e.target.closest && e.target.closest('button[id]'));
                     if (!btn || !byId[btn.id]) return;
                     const inBar = btn.parentElement === bar, inFloat = btn.parentElement && btn.parentElement.classList.contains('tbx-float-wrap');
+                    if (inBar && !fromPull) return;
                     if (!inBar && !inFloat) return;
-                    drag = { id: btn.id, btn, pid: e.pointerId, sx: e.clientX, sy: e.clientY, started: false, wrap: inFloat ? btn.parentElement : null, ox: 0, oy: 0, detach: e.altKey || e.shiftKey, members: [], snapTarget: null };
+                    if (fromPull) { e.preventDefault(); pull.classList.add('pressed'); }
+                    drag = { id: btn.id, btn, pid: e.pointerId, sx: e.clientX, sy: e.clientY, started: false, wrap: inFloat ? btn.parentElement : null, ox: 0, oy: 0, detach: e.altKey || e.shiftKey, members: [], snapTarget: null, fromPull };
                 }, true);
 
                 function bestSnap(members, others, dx, dy) {
@@ -10923,7 +11178,8 @@
                         drag.started = true;
                         const r = (drag.wrap || drag.btn).getBoundingClientRect();
                         if (!drag.wrap) {
-                            drag.wrap = floatTo(drag.id, r.left - 4, r.top - 4, drag.btn);
+                            // Desde la pestaña, el botón aparece bajo el puntero
+                            drag.wrap = drag.fromPull ? floatTo(drag.id, e.clientX - r.width / 2 - 4, e.clientY - r.height / 2 - 4, drag.btn) : floatTo(drag.id, r.left - 4, r.top - 4, drag.btn);
                         } else if (drag.detach) {
                             detach(drag.id);
                         }
@@ -10963,6 +11219,8 @@
                 const endDrag = (e, cancelled) => {
                     if (!drag || e.pointerId !== drag.pid) return;
                     const d = drag; drag = null;
+                    pull.classList.remove('pressed');
+                    placePullSoon();
                     bar.classList.remove('tbx-drop-target');
                     layer.querySelectorAll('.tbx-float-wrap').forEach(w => w.style.outline = '');
                     if (!d.started) return;
@@ -10985,6 +11243,61 @@
                 };
                 window.addEventListener('pointerup', (e) => endDrag(e, false));
                 window.addEventListener('pointercancel', (e) => endDrag(e, true));
+
+                // ---- Pestaña lateral: aparece junto a la herramienta señalada (o la activa) y se arrastra al lienzo ----
+                const shell = el('tb-shell');
+                const homeEl = document.getElementById('home-screen');
+                const pull = document.createElement('div');
+                pull.className = 'tbx-pull';
+                pull.setAttribute('role', 'button');
+                pull.setAttribute('aria-label', 'Arrastra al lienzo para sacar la herramienta');
+                pull.innerHTML = `<svg ${SVG} stroke-width="2.8"><polyline points="9 6 15 12 9 18"/></svg>`;
+                document.body.appendChild(pull);
+                let pullFor = null, pullHover = null, pullLast = null, pullRaf = 0;
+                const inBarBtn = (b) => b && b.isConnected && b.parentElement === bar && byId[b.id] && !b.classList.contains('tbx-off') && !b.classList.contains('hidden');
+                const activeBarBtn = () => [...bar.querySelectorAll(':scope > button[id].bg-zinc-900')].find(inBarBtn) || null;
+                function placePull() {
+                    pullRaf = 0;
+                    const t = [pullHover, pullLast, activeBarBtn()].find(inBarBtn) || null;
+                    const ok = t && !(drag && drag.started) && homeEl.classList.contains('hidden') && !bar.classList.contains('w-fit');
+                    let cy = 0;
+                    if (ok) {
+                        const br = bar.getBoundingClientRect(), r = t.getBoundingClientRect();
+                        const cust = el('btn-toolbar-customize');
+                        const limit = cust && cust.offsetParent ? cust.getBoundingClientRect().top - 6 : br.bottom - 6;
+                        cy = r.top + r.height / 2;
+                        if (r.height === 0 || cy < br.top + 6 || cy > limit) { pullFor = null; pull.classList.remove('show'); return; }
+                    } else { pullFor = null; pull.classList.remove('show'); return; }
+                    const sr = shell.getBoundingClientRect();
+                    // Si el panel abierto la taparía, la pestaña no se muestra
+                    const lp = document.getElementById('layers-panel');
+                    if (lp && !lp.classList.contains('hidden')) {
+                        const q = lp.getBoundingClientRect();
+                        if (q.width && q.left < sr.right + 24 && q.right > sr.right && q.top < cy + 15 && q.bottom > cy - 15) { pullFor = null; pull.classList.remove('show'); return; }
+                    }
+                    pullFor = t;
+                    pull.style.left = `${Math.round(sr.right - 1)}px`;
+                    pull.style.top = `${Math.round(cy - 15)}px`;
+                    pull.title = `Arrastra "${byId[t.id].label}" al lienzo`;
+                    pull.classList.add('show');
+                }
+                function placePullSoon() { if (!pullRaf) pullRaf = requestAnimationFrame(placePull); }
+                bar.addEventListener('pointerover', (e) => {
+                    const b = e.target.closest && e.target.closest('button[id]');
+                    if (e.pointerType === 'mouse' && inBarBtn(b)) { pullHover = b; placePullSoon(); }
+                });
+                bar.addEventListener('pointerleave', (e) => { if (e.relatedTarget !== pull && !pull.contains(e.relatedTarget)) { pullHover = null; placePullSoon(); } });
+                pull.addEventListener('pointerleave', (e) => { if (!bar.contains(e.relatedTarget)) { pullHover = null; placePullSoon(); } });
+                bar.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('button[id]'); if (inBarBtn(b)) { pullLast = b; placePullSoon(); } }, true);
+                // Un toque sin arrastrar en la pestaña solo recuerda cómo se usa
+                pull.addEventListener('click', () => { if (performance.now() < suppressClickUntil) return; showGuide(pull); });
+                bar.addEventListener('scroll', placePullSoon, { passive: true });
+                window.addEventListener('resize', placePullSoon);
+                new MutationObserver(placePullSoon).observe(bar, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+                new MutationObserver(placePullSoon).observe(homeEl, { attributes: true, attributeFilter: ['class'] });
+                { const lpEl = document.getElementById('layers-panel'); new MutationObserver(placePullSoon).observe(lpEl, { attributes: true, attributeFilter: ['class', 'style'] }); new ResizeObserver(placePullSoon).observe(lpEl); }
+                new ResizeObserver(placePullSoon).observe(shell);
+                placePullSoon();
 
                 // Clic derecho sobre un botón agrupado: lo separa del grupo
                 layer.addEventListener('contextmenu', (e) => {
@@ -12571,198 +12884,6 @@
             });
 
 
-            // ===================== BARRA DE DESPLAZAMIENTO EXTERNA =====================
-            // Los contenedores no se desplazan con rueda/toque: solo arrastrando el indicador externo.
-            // Al arrastrar, el indicador crece con rebote, se estira según la velocidad (efecto gelatina)
-            // y la línea se rellena como barra de progreso.
-            function attachExternalScroll(scrollEl, card, opts = {}) {
-                if (!scrollEl || !card) return null;
-                const GAP = opts.gap ?? 5, TW = 22, THUMB_H = 32, ACTIVE_H = 46;
-                const track = document.createElement('div');
-                track.className = `xs-track${opts.under ? ' xs-under' : ''}${opts.top ? ' xs-top' : ''}`;
-                if (opts.inside) scrollEl.classList.add('xs-inset');
-                track.setAttribute('role', 'scrollbar');
-                track.setAttribute('aria-orientation', 'vertical');
-                track.setAttribute('aria-label', opts.label || 'Desplazar');
-                const thumb = document.createElement('div');
-                thumb.className = 'xs-thumb';
-                track.appendChild(thumb);
-                document.body.appendChild(track);
-                let geom = null, drag = null, raf = 0;
-
-                const maxScroll = () => Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
-                // getClientRects también funciona con contenedores position:fixed (offsetParent es null en ellos)
-                const shown = (el) => el.isConnected && el.getClientRects().length > 0;
-                function visible() {
-                    if (!shown(scrollEl) || !shown(card)) return false;
-                    if (opts.isActive && !opts.isActive()) return false;
-                    return opts.always || maxScroll() > 2;
-                }
-                function layout() {
-                    raf = 0;
-                    if (!visible()) { track.classList.remove('show'); geom = null; if (drag) endDrag(); return; }
-                    const r = card.getBoundingClientRect();
-                    let top = r.top, bottom = r.bottom;
-                    if (opts.clipTo) {   // lista anidada: solo la parte visible dentro del panel
-                        const c = opts.clipTo.getBoundingClientRect();
-                        top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom);
-                        if (bottom - top < THUMB_H + 8) { track.classList.remove('show'); geom = null; return; }
-                    }
-                    const vw = document.documentElement.clientWidth;
-                    let left = r.right + GAP - TW / 2 + 2;
-                    if (opts.inside) left = r.right - TW - 3;   // dentro del borde derecho de la lista
-                    else if (left + TW > vw - 2) left = r.left - GAP - TW / 2 - 2;
-                    track.style.left = `${Math.round(left)}px`;
-                    track.style.top = `${Math.round(top)}px`;
-                    track.style.height = `${Math.round(bottom - top)}px`;
-                    track.classList.add('show');
-                    geom = { top, h: bottom - top };
-                    if (!drag) placeThumb();
-                }
-                function placeThumb() {
-                    if (!geom) return;
-                    const m = maxScroll();
-                    const ratio = m ? scrollEl.scrollTop / m : 0;
-                    const cy = THUMB_H / 2 + 2 + ratio * (geom.h - THUMB_H - 4);
-                    thumb.style.top = `${cy}px`;
-                    track.style.setProperty('--xs-p', `${cy}px`);
-                }
-                const schedule = () => { if (!raf) raf = requestAnimationFrame(layout); };
-
-                function setFromCenter(cy) {
-                    const minC = ACTIVE_H / 2 + 2, maxC = geom.h - ACTIVE_H / 2 - 2;
-                    const c = maxC > minC ? Math.max(minC, Math.min(maxC, cy)) : geom.h / 2;
-                    const ratio = maxC > minC ? (c - minC) / (maxC - minC) : 0;
-                    scrollEl.scrollTop = ratio * maxScroll();
-                    thumb.style.top = `${c}px`;
-                    track.style.setProperty('--xs-p', `${c}px`);
-                }
-                // Estiramiento según velocidad (vuelve con rebote al detenerse)
-                let relaxT = 0;
-                function stretch(dy, dt) {
-                    const v = Math.abs(dy) / Math.max(8, dt);
-                    const sc = 1 + Math.min(0.32, v * 0.12);
-                    thumb.style.setProperty('--xs-s', sc.toFixed(3));
-                    clearTimeout(relaxT);
-                    relaxT = setTimeout(() => thumb.style.setProperty('--xs-s', '1'), 70);
-                }
-                function startDrag(e, fromTrack) {
-                    if (!geom || (e.pointerType === 'mouse' && e.button !== 0)) return;
-                    e.preventDefault(); e.stopPropagation();
-                    const cur = parseFloat(thumb.style.top) || 0;
-                    const y = e.clientY - geom.top;
-                    drag = { id: e.pointerId, off: fromTrack ? 0 : y - cur, y: e.clientY, t: performance.now() };
-                    try { track.setPointerCapture(e.pointerId); } catch (err) {}
-                    thumb.classList.add('active');
-                    track.classList.add('dragging');
-                    document.body.classList.add('xs-dragging');
-                    setFromCenter(y - drag.off);
-                }
-                function moveDrag(e) {
-                    if (!drag || e.pointerId !== drag.id || !geom) return;
-                    e.preventDefault();
-                    const now = performance.now();
-                    stretch(e.clientY - drag.y, now - drag.t);
-                    drag.y = e.clientY; drag.t = now;
-                    setFromCenter(e.clientY - geom.top - drag.off);
-                }
-                function endDrag() {
-                    if (!drag) return;
-                    try { track.releasePointerCapture(drag.id); } catch (err) {}
-                    drag = null;
-                    clearTimeout(relaxT);
-                    thumb.style.setProperty('--xs-s', '1');
-                    thumb.classList.remove('active');
-                    track.classList.remove('dragging');
-                    document.body.classList.remove('xs-dragging');
-                    placeThumb();
-                }
-                thumb.addEventListener('pointerdown', (e) => startDrag(e, false));
-                track.addEventListener('pointerdown', (e) => { if (e.target === track) startDrag(e, true); });
-                track.addEventListener('pointermove', moveDrag);
-                track.addEventListener('pointerup', endDrag);
-                track.addEventListener('pointercancel', endDrag);
-                track.addEventListener('lostpointercapture', endDrag);
-                scrollEl.addEventListener('wheel', (e) => { if (!e.ctrlKey) e.preventDefault(); }, { passive: false });
-                document.addEventListener('scroll', () => { if (!drag) schedule(); }, { passive: true, capture: true });
-                const ro = new ResizeObserver(schedule);
-                ro.observe(scrollEl); ro.observe(card);
-                if (opts.clipTo) ro.observe(opts.clipTo);
-                new MutationObserver(schedule).observe(card, { attributes: true, attributeFilter: ['style', 'class'] });
-                new MutationObserver(schedule).observe(scrollEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
-                window.addEventListener('resize', schedule);
-                new MutationObserver(schedule).observe(homeScreen, { attributes: true, attributeFilter: ['class'] });
-                if (opts.watch) opts.watch.forEach(el => el && new MutationObserver(schedule).observe(el, { attributes: true, attributeFilter: ['class', 'style'] }));
-                schedule();
-                return { refresh: schedule };
-            }
-            const panelOpen = () => !layersPanel.classList.contains('hidden') && homeScreen.classList.contains('hidden');
-            // Barra de funciones
-            attachExternalScroll(document.getElementById('secondary-toolbar'), document.getElementById('tb-shell'), {
-                label: 'Desplazar barra de funciones',
-                under: true,
-                isActive: () => !document.getElementById('secondary-toolbar').classList.contains('w-fit') && homeScreen.classList.contains('hidden')
-            });
-            // Panel de configuración de herramientas
-            const settingsScrollEl = document.getElementById('settings-scroll');
-            attachExternalScroll(settingsScrollEl, layersPanel, {
-                label: 'Desplazar configuración',
-                always: true,
-                isActive: panelOpen,
-                watch: [document.getElementById('panel-view-settings')]
-            });
-            // Biblioteca de pinceles (lista dentro de la configuración)
-            const bpl = document.getElementById('brush-presets-list');
-            attachExternalScroll(bpl, bpl, {
-                label: 'Desplazar biblioteca de pinceles',
-                gap: 3,
-                clipTo: settingsScrollEl,
-                isActive: panelOpen,
-                watch: [document.getElementById('panel-view-settings'), bpl.parentElement]
-            });
-            // Lista de capas
-            const xsLayersList = document.getElementById('layers-list');
-            attachExternalScroll(xsLayersList, layersPanel, {
-                label: 'Desplazar capas',
-                always: true,
-                isActive: panelOpen,
-                watch: [xsLayersList.closest('[id^="panel-view"]'), xsLayersList.parentElement]
-            });
-            // Filtros de capa
-            const xsFltBody = document.getElementById('flt-body');
-            attachExternalScroll(xsFltBody, layersPanel, {
-                label: 'Desplazar filtros',
-                always: true,
-                isActive: panelOpen,
-                watch: [xsFltBody.closest('[id^="panel-view"]'), xsFltBody.parentElement, xsFltBody.parentElement.parentElement]
-            });
-            // Modos de fusión de la capa (menú dentro del panel de capas)
-            const xsBlendPop = document.getElementById('lp-blend-pop');
-            attachExternalScroll(xsBlendPop, xsBlendPop, {
-                label: 'Desplazar modos de fusión',
-                inside: true,
-                clipTo: layersPanel,
-                isActive: panelOpen,
-                watch: [xsBlendPop.closest('[id^="panel-view"]')]
-            });
-            // Recuadro de ayuda del panel (capas y configuración)
-            const xsHelpPop = document.getElementById('lp-help-pop');
-            const xsHelpBody = xsHelpPop.querySelector('.lp-help-body');
-            attachExternalScroll(xsHelpBody, xsHelpBody, {
-                label: 'Desplazar ayuda',
-                inside: true,
-                isActive: panelOpen,
-                watch: [xsHelpPop]
-            });
-            // Selector de fuentes de la herramienta Texto (menú flotante)
-            const xsFontMenu = document.getElementById('tx-font-menu');
-            if (xsFontMenu) attachExternalScroll(xsFontMenu, xsFontMenu, {
-                label: 'Desplazar fuentes',
-                inside: true,
-                top: true,
-                isActive: () => homeScreen.classList.contains('hidden')
-            });
-
             // Eventos de Importación y Transformación / Recorte
             inputImportImage.addEventListener('change', (e) => {
                 const file = e.target.files && e.target.files[0];
@@ -13494,6 +13615,8 @@
                         activeLayerId: draft.activeLayerId,
                         layerCounter: draft.layerCounter,
                         canvasQuality: sanitizeCanvasQuality(draft.canvasQuality),
+                        colors: sanitizePalette(draft.colors) || [...state.colors],
+                        activeColorSlot: Number.isInteger(draft.activeColorSlot) ? draft.activeColorSlot : state.activeColorSlot,
                         savedAt: Date.now(),
                         layers: draft.layers.map((l, i) => ({
                             order: i,
@@ -13559,6 +13682,8 @@
                     activeLayerId: layers.some(l => l.id === p.activeLayerId) ? p.activeLayerId : layers[layers.length - 1].id,
                     layerCounter: Number.isFinite(p.layerCounter) ? p.layerCounter : layers.length + 1,
                     canvasQuality: sanitizeCanvasQuality(p.canvasQuality),
+                    colors: sanitizePalette(p.colors),
+                    activeColorSlot: Number.isInteger(p.activeColorSlot) ? p.activeColorSlot : 0,
                     timelapseFrames: []
                 };
             }
@@ -13840,49 +13965,305 @@
                     if (state.selection && e.key === 'Escape' && canvasSizeModal.classList.contains('hidden')) { e.preventDefault(); selClear(); return; }
                 }
 
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-                    e.preventDefault();
-                    if (e.shiftKey) performRedo();
-                    else performUndo();
-                    return;
-                }
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-                    e.preventDefault();
-                    performRedo();
-                    return;
-                }
-
                 if (e.key === 'Escape' && !canvasSizeModal.classList.contains('hidden')) {
                     if (csFormIsOpen()) csCloseForm(); else closeSizeModal();
                     return;
                 }
 
-                if (e.key >= '1' && e.key <= '9') {
+                if (e.key >= '1' && e.key <= '9' && !e.ctrlKey && !e.metaKey && !e.altKey) {
                     const slotIndex = parseInt(e.key, 10) - 1;
                     selectColorSlot(slotIndex);
                     return;
                 }
 
-                if (e.key.toLowerCase() === 'b') selectTool('brush', false);
-                if (e.key.toLowerCase() === 'e') selectTool('eraser', false);
-                if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-                    const k = e.key.toLowerCase();
-                    const map = { s: 'smudge', m: 'mixer', i: 'eyedropper', g: 'bucket', d: 'gradient', u: 'shapes', t: 'text', l: 'select' };
-                    if (map[k] && !document.getElementById(`tool-${map[k]}`).classList.contains('tbx-off')) selectTool(map[k], false);
-                }
-                if (e.key === '[') {
-                    const cfg = getCurrentToolConfig();
-                    cfg.size = Math.max(1, cfg.size - 5);
-                    syncActiveBrushPreset();
-                    if (state.panelOpen && state.panelView === 'settings') syncSettingsUI();
-                }
-                if (e.key === ']') {
-                    const cfg = getCurrentToolConfig();
-                    cfg.size = Math.min(250, cfg.size + 5);
-                    syncActiveBrushPreset();
-                    if (state.panelOpen && state.panelView === 'settings') syncSettingsUI();
-                }
+                // Herramientas, deshacer/rehacer, zoom, tamaño…: atajos personalizables
+                ksHandle(e);
             });
+
+            // ===================== ATAJOS RÁPIDOS PERSONALIZABLES =====================
+            // Un atajo por herramienta/acción. Se guardan en este navegador y se editan desde el panel (solo computadora).
+            const KS_KEY = 'yoshisketch.shortcuts.v1';
+            const KS_SIZE_DOWN = '<circle cx="12" cy="12" r="8" stroke-dasharray="2.5 3"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/>';
+            const KS_SIZE_UP = '<circle cx="12" cy="12" r="3" stroke-dasharray="1.5 2"/><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".22"/><circle cx="12" cy="12" r="8.5"/>';
+            const KS_ACTIONS = [
+                { id: 'layers', label: 'Capas', btn: 'btn-toggle-layers-popover', def: 'c' },
+                { id: 'select', label: 'Selección', tool: 'select', btn: 'tool-select', def: 'l' },
+                { id: 'transform', label: 'Transformar', btn: 'btn-secondary-transform', def: 'v' },
+                { id: 'undo', label: 'Deshacer', btn: 'btn-undo', def: 'ctrl+z' },
+                { id: 'redo', label: 'Rehacer', btn: 'btn-redo', def: 'ctrl+y' },
+                { id: 'brush', label: 'Pincel', tool: 'brush', btn: 'tool-brush', def: 'b' },
+                { id: 'eraser', label: 'Borrador', tool: 'eraser', btn: 'tool-eraser', def: 'e' },
+                { id: 'eyedropper', label: 'Cuentagotas', tool: 'eyedropper', btn: 'tool-eyedropper', def: 'i' },
+                { id: 'bucket', label: 'Cubo', tool: 'bucket', btn: 'tool-bucket', def: 'g' },
+                { id: 'pan', label: 'Mano', tool: 'pan', btn: 'tool-pan', def: 'h' },
+                { id: 'zoomin', label: 'Acercar', btn: 'btn-zoom-in', def: '+' },
+                { id: 'zoomout', label: 'Alejar', btn: 'btn-zoom-out', def: '-' },
+                { id: 'smudge', label: 'Difuminar', tool: 'smudge', btn: 'tool-smudge', def: 's' },
+                { id: 'mixer', label: 'Mezclar', tool: 'mixer', btn: 'tool-mixer', def: 'm' },
+                { id: 'gradient', label: 'Degradado', tool: 'gradient', btn: 'tool-gradient', def: 'd' },
+                { id: 'shapes', label: 'Formas', tool: 'shapes', btn: 'tool-shapes', def: 'u' },
+                { id: 'text', label: 'Texto', tool: 'text', btn: 'tool-text', def: 't' },
+                { id: 'symmetry', label: 'Simetría', tool: 'symmetry', btn: 'tool-symmetry', def: 'y' },
+                { id: 'perspective', label: 'Perspectiva', tool: 'perspective', btn: 'tool-perspective', def: 'p' },
+                { id: 'reference', label: 'Referencia', btn: 'btn-reference', def: 'r' },
+                { id: 'resetview', label: 'Restablecer vista', btn: 'btn-reset-view', def: '0' },
+                { id: 'sizedown', label: 'Reducir tamaño', icon: KS_SIZE_DOWN, def: '[' },
+                { id: 'sizeup', label: 'Aumentar tamaño', icon: KS_SIZE_UP, def: ']' }
+            ];
+            // Reservados: ya tienen una función fija en la app (o el navegador no deja usarlos)
+            const KS_RESERVED = {
+                'escape': 'cancelar', 'enter': 'confirmar', ' ': 'mover con la barra espaciadora', 'tab': 'navegar', 'delete': 'borrar la selección', 'backspace': 'borrar la selección',
+                'ctrl+a': 'seleccionar todo', 'ctrl+d': 'deseleccionar', 'ctrl+shift+i': 'invertir la selección',
+                'ctrl+w': 'el navegador', 'ctrl+t': 'el navegador', 'ctrl+n': 'el navegador', 'ctrl+q': 'el navegador', 'ctrl+r': 'el navegador', 'f5': 'el navegador', 'f11': 'el navegador', 'f12': 'el navegador'
+            };
+            for (let d = 1; d <= 9; d++) KS_RESERVED[String(d)] = `el color ${d} de la paleta`;
+            const ksMap = {};
+            KS_ACTIONS.forEach(a => { ksMap[a.id] = a.def; });
+            try {
+                const saved = JSON.parse(localStorage.getItem(KS_KEY) || 'null');
+                if (saved && typeof saved === 'object') KS_ACTIONS.forEach(a => {
+                    if (saved[a.id] === null) ksMap[a.id] = null;
+                    else if (typeof saved[a.id] === 'string' && saved[a.id] && !KS_RESERVED[saved[a.id]]) ksMap[a.id] = saved[a.id];
+                });
+            } catch (e) {}
+            // Evita atajos repetidos (si un dato guardado viejo chocara)
+            (() => { const seen = new Set(); KS_ACTIONS.forEach(a => { const c = ksMap[a.id]; if (!c) return; if (seen.has(c)) ksMap[a.id] = null; else seen.add(c); }); })();
+            const ksSave = () => { try { localStorage.setItem(KS_KEY, JSON.stringify(ksMap)); } catch (e) {} };
+
+            const KS_MODS = new Set(['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'CapsLock', 'Dead', 'Unidentified', 'Process']);
+            function ksComboFromEvent(e) {
+                if (KS_MODS.has(e.key)) return null;
+                let k = e.key;
+                if (k === 'Spacebar') k = ' ';
+                if (k.length === 1) k = k.toLowerCase(); else k = k.toLowerCase();
+                const parts = [];
+                if (e.ctrlKey || e.metaKey) parts.push('ctrl');
+                if (e.altKey) parts.push('alt');
+                // Mayús solo cuenta con letras, números y teclas con nombre (en símbolos ya cambia el carácter)
+                if (e.shiftKey && (k.length > 1 || /[a-z0-9ñ]/.test(k))) parts.push('shift');
+                parts.push(k);
+                return parts.join('+');
+            }
+            const KS_NAMES = { 'arrowup': '↑', 'arrowdown': '↓', 'arrowleft': '←', 'arrowright': '→', 'pageup': 'RePág', 'pagedown': 'AvPág', 'home': 'Inicio', 'end': 'Fin', 'insert': 'Insert' };
+            const ksIsMac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+            // "ctrl++" = Ctrl y la tecla "+": la última parte siempre es la tecla
+            function ksParse(combo) {
+                if (combo === '+') return { mods: [], key: '+' };
+                if (combo.endsWith('++')) return { mods: combo.slice(0, -2).split('+'), key: '+' };
+                const parts = combo.split('+');
+                return { mods: parts.slice(0, -1), key: parts[parts.length - 1] };
+            }
+            function ksLabel(combo) {
+                if (!combo) return '';
+                const { mods, key } = ksParse(combo);
+                const m = mods.map(p => p === 'ctrl' ? (ksIsMac ? '⌘' : 'Ctrl') : p === 'alt' ? (ksIsMac ? '⌥' : 'Alt') : (ksIsMac ? '⇧' : 'Mayús'));
+                let k = KS_NAMES[key] || (/^f\d{1,2}$/.test(key) ? key.toUpperCase() : key.length === 1 ? key.toUpperCase() : key.charAt(0).toUpperCase() + key.slice(1));
+                return [...m, k].join(ksIsMac ? '' : ' + ');
+            }
+            function ksRun(a) {
+                if (a.tool) { selectTool(a.tool, false); return; }
+                switch (a.id) {
+                    case 'layers':
+                        if (state.panelOpen && state.panelView === 'layers') setPanelOpen(false);
+                        else { setPanelView('layers'); setPanelOpen(true); }
+                        return;
+                    case 'transform': openActiveLayerTransform(); return;
+                    case 'undo': if (state.undoStack.length) performUndo(); return;
+                    case 'redo': if (state.redoStack.length) performRedo(); return;
+                    case 'zoomin': changeZoom(0.2); return;
+                    case 'zoomout': changeZoom(-0.2); return;
+                    case 'resetview': resetCanvasView(); return;
+                    case 'sizedown': case 'sizeup': {
+                        const cfg = getCurrentToolConfig();
+                        if (!cfg || !Number.isFinite(cfg.size)) return;
+                        cfg.size = a.id === 'sizeup' ? Math.min(250, cfg.size + 5) : Math.max(1, cfg.size - 5);
+                        syncActiveBrushPreset();
+                        if (state.panelOpen && state.panelView === 'settings') syncSettingsUI();
+                        return;
+                    }
+                    default: { const b = document.getElementById(a.btn); if (b) b.click(); }
+                }
+            }
+            // Lo llama el manejador general de teclado; devuelve true si el atajo se usó
+            function ksHandle(e) {
+                if (!homeScreen.classList.contains('hidden') || e.repeat && !['zoomin', 'zoomout', 'sizedown', 'sizeup', 'undo', 'redo'].some(id => ksMap[id] === ksComboFromEvent(e))) return false;
+                const combo = ksComboFromEvent(e);
+                if (!combo) return false;
+                const a = KS_ACTIONS.find(x => ksMap[x.id] === combo);
+                if (a) { e.preventDefault(); ksRun(a); return true; }
+                // Ctrl+Mayús+Z también rehace, mientras no se haya asignado a otra cosa
+                if (combo === 'ctrl+shift+z') { e.preventDefault(); if (state.redoStack.length) performRedo(); return true; }
+                return false;
+            }
+            // Los títulos de los botones muestran su atajo actual
+            function ksSyncTitles() {
+                KS_ACTIONS.forEach(a => {
+                    const b = a.btn && document.getElementById(a.btn);
+                    if (!b) return;
+                    if (!b.dataset.ksTitle) b.dataset.ksTitle = (b.getAttribute('title') || a.label).replace(/\s*\((?:[A-Z]|Ctrl\+[A-Z])\)/, '');
+                    const c = ksMap[a.id];
+                    b.title = c ? `${b.dataset.ksTitle} · Atajo: ${ksLabel(c)}` : b.dataset.ksTitle;
+                });
+            }
+            ksSyncTitles();
+
+            // ---- Botón y panel ----
+            const KS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></svg>';
+            const ksBtn = document.createElement('button');
+            ksBtn.type = 'button';
+            ksBtn.id = 'btn-shortcuts';
+            ksBtn.className = 'theme-toggle tt-sm';
+            ksBtn.title = 'Atajos rápidos';
+            ksBtn.setAttribute('aria-label', 'Atajos rápidos de teclado');
+            ksBtn.setAttribute('aria-pressed', 'false');
+            ksBtn.innerHTML = KS_ICON;
+            const ksThemeBtn = document.querySelector('[data-theme-toggle].tt-sm');   // el del editor (el del Inicio no lleva tt-sm)
+            if (ksThemeBtn) ksThemeBtn.before(ksBtn);
+
+            const ksPanel = document.createElement('div');
+            ksPanel.className = 'ks-panel';
+            ksPanel.setAttribute('role', 'dialog');
+            ksPanel.setAttribute('aria-label', 'Atajos rápidos');
+            ksPanel.innerHTML = `
+                <div class="ks-grip" title="Arrastra para mover · doble clic para volver a su sitio"><span></span></div>
+                <div class="ks-head">${KS_ICON}<h3>Atajos rápidos</h3></div>
+                <div class="ks-status"></div>
+                <div class="ks-grid"></div>
+                <div class="ks-foot"><small>1–9: colores · Espacio: mover lienzo</small><button type="button" class="tbx-btn ks-reset">Restaurar atajos</button></div>`;
+            document.body.appendChild(ksPanel);
+            const ksGrid = ksPanel.querySelector('.ks-grid');
+            const ksStatus = ksPanel.querySelector('.ks-status');
+            const KS_HINT = 'Toca una herramienta y presiona la tecla que quieras usar.';
+            let ksRec = null, ksStatusT = 0;
+            function ksSetStatus(text, kind = '', ms = 0) {
+                clearTimeout(ksStatusT);
+                ksStatus.textContent = text;
+                ksStatus.className = `ks-status${kind ? ' ' + kind : ''}`;
+                if (ms) ksStatusT = setTimeout(() => ksSetStatus(ksRec ? ksRecText() : KS_HINT, ksRec ? 'rec' : ''), ms);
+            }
+            const ksRecText = () => `Presiona la tecla para «${KS_ACTIONS.find(a => a.id === ksRec).label}» · Esc cancela · Supr quita el atajo`;
+            function ksIcon(a) {
+                if (a.icon) return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${a.icon}</svg>`;
+                const src = document.getElementById(a.btn);
+                const svg = src && src.querySelector('svg');
+                if (!svg) return '';
+                const c = svg.cloneNode(true);
+                c.removeAttribute('id'); c.removeAttribute('class'); c.removeAttribute('style');
+                return c.outerHTML;
+            }
+            function ksRender() {
+                ksGrid.innerHTML = '';
+                KS_ACTIONS.forEach(a => {
+                    const it = document.createElement('button');
+                    it.type = 'button';
+                    it.className = `ks-item${ksRec === a.id ? ' rec' : ''}`;
+                    it.dataset.ks = a.id;
+                    const c = ksMap[a.id];
+                    it.title = c ? `${a.label}: ${ksLabel(c)} · Toca para cambiarlo` : `${a.label}: sin atajo · Toca para asignar uno`;
+                    it.innerHTML = `<span class="ks-circle">${ksIcon(a)}</span><span></span><kbd class="ks-key${c ? '' : ' none'}"></kbd>`;
+                    it.children[1].textContent = a.label;
+                    it.children[2].textContent = ksRec === a.id ? '…' : (c ? ksLabel(c) : 'Sin atajo');
+                    it.addEventListener('click', () => {
+                        ksRec = ksRec === a.id ? null : a.id;
+                        ksSetStatus(ksRec ? ksRecText() : KS_HINT, ksRec ? 'rec' : '');
+                        ksRender();
+                    });
+                    ksGrid.appendChild(it);
+                });
+            }
+            function ksFlash(id) {
+                const el = ksGrid.querySelector(`[data-ks="${id}"]`);
+                if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 600); }
+            }
+            // Mientras se graba, el teclado solo sirve para elegir el atajo
+            window.addEventListener('keydown', (e) => {
+                if (!ksRec) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                const a = KS_ACTIONS.find(x => x.id === ksRec);
+                if (e.key === 'Escape') { ksRec = null; ksSetStatus(KS_HINT); ksRender(); return; }
+                if ((e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    ksMap[a.id] = null; ksRec = null; ksSave(); ksSyncTitles(); ksRender();
+                    ksSetStatus(`«${a.label}» ya no tiene atajo.`, '', 2600); return;
+                }
+                const combo = ksComboFromEvent(e);
+                if (!combo) return;   // solo una tecla modificadora: se espera la tecla principal
+                if (KS_RESERVED[combo]) { ksSetStatus(`${ksLabel(combo)} está reservado para ${KS_RESERVED[combo]}. Prueba otra tecla.`, 'err', 2800); return; }
+                const other = KS_ACTIONS.find(x => x.id !== a.id && ksMap[x.id] === combo);
+                if (other) ksMap[other.id] = null;
+                ksMap[a.id] = combo;
+                ksRec = null; ksSave(); ksSyncTitles(); ksRender(); ksFlash(a.id);
+                ksSetStatus(other ? `${ksLabel(combo)} ahora es «${a.label}» (se quitó de «${other.label}»).` : `Listo: ${ksLabel(combo)} → «${a.label}».`, '', 3200);
+            }, true);
+            ksPanel.querySelector('.ks-reset').addEventListener('click', () => {
+                KS_ACTIONS.forEach(a => { ksMap[a.id] = a.def; });
+                ksRec = null; ksSave(); ksSyncTitles(); ksRender();
+                ksSetStatus('Se restauraron los atajos originales.', '', 2600);
+            });
+            // Al tocar fuera del panel se cancela la grabación (el panel sigue abierto)
+            document.addEventListener('pointerdown', (e) => {
+                if (ksRec && !ksPanel.contains(e.target)) { ksRec = null; ksSetStatus(KS_HINT); ksRender(); }
+            }, true);
+
+            // ---- Posición (movible por el asa) ----
+            const KS_POS = 'yoshisketch.shortcutsPos.v1';
+            let ksPos = null;
+            try { const p = JSON.parse(localStorage.getItem(KS_POS) || 'null'); if (p && Number.isFinite(p.left) && Number.isFinite(p.top)) ksPos = p; } catch (e) {}
+            const KS_MIN_H = 260;   // siempre caben el encabezado, algunas herramientas y el pie
+            function ksClamp(left, top) {
+                const w = ksPanel.offsetWidth || 360;
+                return { left: Math.min(Math.max(8, left), Math.max(8, window.innerWidth - w - 8)), top: Math.min(Math.max(8, top), Math.max(8, window.innerHeight - KS_MIN_H - 8)) };
+            }
+            // La altura se ajusta al espacio que queda debajo: el pie nunca sale de la pantalla (la lista se desplaza)
+            const ksFit = (top) => { ksPanel.style.maxHeight = `${Math.max(KS_MIN_H, window.innerHeight - top - 12)}px`; };
+            function ksPlace() {
+                if (!ksPanel.classList.contains('open')) return;
+                let p = ksPos;
+                if (!p) {   // por defecto: bajo el botón, alineado a su derecha
+                    const r = ksBtn.getBoundingClientRect();
+                    p = { left: r.right - ksPanel.offsetWidth, top: r.bottom + 10 };
+                }
+                const c = ksClamp(p.left, p.top);
+                ksPanel.style.left = `${c.left}px`;
+                ksPanel.style.top = `${c.top}px`;
+                ksFit(c.top);
+            }
+            const ksGrip = ksPanel.querySelector('.ks-grip');
+            ksGrip.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                const r0 = ksPanel.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, pid = e.pointerId;
+                ksGrip.setPointerCapture(pid);
+                ksPanel.classList.add('ks-dragging');
+                const mv = (m) => {
+                    if (m.pointerId !== pid) return;
+                    const c = ksClamp(r0.left + m.clientX - x0, r0.top + m.clientY - y0);
+                    ksPanel.style.left = `${c.left}px`; ksPanel.style.top = `${c.top}px`;
+                    ksFit(c.top);
+                };
+                const up = (u) => {
+                    if (u.pointerId !== pid) return;
+                    ksGrip.removeEventListener('pointermove', mv); ksGrip.removeEventListener('pointerup', up); ksGrip.removeEventListener('pointercancel', up);
+                    ksPanel.classList.remove('ks-dragging');
+                    ksPos = { left: parseFloat(ksPanel.style.left), top: parseFloat(ksPanel.style.top) };
+                    try { localStorage.setItem(KS_POS, JSON.stringify(ksPos)); } catch (err) {}
+                };
+                ksGrip.addEventListener('pointermove', mv); ksGrip.addEventListener('pointerup', up); ksGrip.addEventListener('pointercancel', up);
+            });
+            ksGrip.addEventListener('dblclick', () => { ksPos = null; try { localStorage.removeItem(KS_POS); } catch (e) {} ksPlace(); });
+            window.addEventListener('resize', ksPlace);
+
+            // Solo se abre y se cierra con su botón
+            function ksSetOpen(v) {
+                ksPanel.classList.toggle('open', v);
+                ksBtn.setAttribute('aria-pressed', String(v));
+                ksRec = null;
+                if (v) { ksSetStatus(KS_HINT); ksRender(); ksPlace(); }
+            }
+            ksBtn.addEventListener('click', () => ksSetOpen(!ksPanel.classList.contains('open')));
+            // Al volver al Inicio se oculta junto con el editor
+            new MutationObserver(() => { if (!homeScreen.classList.contains('hidden') && ksPanel.classList.contains('open')) ksSetOpen(false); }).observe(homeScreen, { attributes: true, attributeFilter: ['class'] });
+
 
             window.addEventListener('keyup', (e) => {
                 if (e.code === 'Space' && state.spacePanTemp) {
@@ -13955,7 +14336,7 @@
                     btns.forEach(x => x.classList.add('on'));
                 }));
                 pop.querySelector('.lp-help-x').addEventListener('click', close);
-                document.addEventListener('pointerdown', (e) => { if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('[data-lp-help]') && !e.target.closest('.xs-track')) close(); }, true);
+                document.addEventListener('pointerdown', (e) => { if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('[data-lp-help]')) close(); }, true);
                 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.classList.contains('hidden')) close(); });
                 // Se cierra al cambiar de vista, de herramienta o al cerrar el panel
                 new MutationObserver(close).observe(document.getElementById('panel-view-settings'), { attributes: true, attributeFilter: ['class'] });
@@ -14020,9 +14401,8 @@
                 function isGrabZone(e) {
                     const t = e.target;
                     if (!(t instanceof Element) || t.closest(NO_DRAG)) return false;
-                    if (t.closest('.lp-grip, .lp-head')) return true;
-                    // Zonas vacías del cuerpo: solo con ratón o lápiz (en táctil se usan para desplazar el contenido)
-                    return e.pointerType !== 'touch';
+                    // Solo el asa superior mueve el panel (el resto del panel queda libre para usar sus controles)
+                    return !!t.closest('.lp-grip');
                 }
 
                 panel.addEventListener('pointerdown', (e) => {
@@ -14064,7 +14444,7 @@
                 // Doble clic en el encabezado / asa → posición original
                 panel.addEventListener('dblclick', (e) => {
                     const t = e.target;
-                    if (t instanceof Element && !t.closest(NO_DRAG) && t.closest('.lp-grip, .lp-head')) resetPanelPosition();
+                    if (t instanceof Element && !t.closest(NO_DRAG) && t.closest('.lp-grip')) resetPanelPosition();
                 });
                 resetBtn.addEventListener('click', (e) => { e.stopPropagation(); resetPanelPosition(); });
 
