@@ -844,10 +844,21 @@
             #panel-view-settings .flex.items-center.justify-between.mb-1\.5 > label { flex: 1 1 auto; }
             #panel-view-settings .flex.items-center.justify-between.mb-1\.5 > span { flex: none; }
             #settings-wiggly-group label[for] { min-width: 0; flex: 1 1 auto; }
+            /* Biblioteca de pinceles compacta: sin texto, solo la vista previa del trazo */
+            #brush-library-drawer .bc-txt, #brush-library-drawer .bc-info { display: none !important; }
+            #brush-library-drawer .bc-card { padding: 4px; }
+            #brush-library-drawer > div:first-child { gap: 6px; }
+            #brush-library-drawer > div:first-child > button { flex: none; padding: 0 5px; }
+            #brush-library-drawer .bc-title { letter-spacing: 0; font-size: 9px; }
+            #brush-library-drawer { padding: 6px; }
+            #brush-library-drawer .bc-prev { flex: 1 1 auto; width: 100%; min-width: 0; height: 34px; object-fit: contain; }
+            #brush-library-drawer .bc-line { display: block; flex: 1; height: 1px; background: #e4e4e7; }
             #panel-view-settings > div.overflow-y-auto { padding: 10px; }
             #panel-view-settings > div.overflow-y-auto > * + * { margin-top: 12px !important; }
         }
 
+        .bc-line { display: none; }
+        [data-theme="dark"] #brush-library-drawer .bc-line { background: #34343a; }
         /* Deja espacio para el asa en las barras inferiores del panel */
         #panel-view-layers > div:last-child { padding-right: 34px; }
         [data-theme="dark"] .lp-resize { background: #26262b; border-color: #3a3a41; color: #c4c4cc; }
@@ -1557,9 +1568,9 @@
                             <!-- Biblioteca desplegable de pinceles personalizables (4 por sección + estrella de personalizados) -->
                             <div id="brush-library-drawer" class="hidden bg-zinc-50/90 border border-zinc-200/90 rounded-xl p-2.5 space-y-2">
                                 <div class="flex items-center justify-between px-0.5">
-                                    <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Biblioteca de pinceles</span>
-                                    <button id="btn-save-custom-brush" type="button" class="text-[11px] font-medium text-zinc-700 hover:text-zinc-900 bg-white hover:bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer">
-                                        + Guardar actual
+                                    <span class="bc-title min-w-0 truncate text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Biblioteca de pinceles</span>
+                                    <button id="btn-save-custom-brush" type="button" class="text-[11px] font-medium text-zinc-700 hover:text-zinc-900 bg-white hover:bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer" title="Guardar el pincel actual">
+                                        +<span class="bc-txt"> Guardar actual</span>
                                     </button>
                                 </div>
                                 <div id="brush-presets-list" class="space-y-2 max-h-60 overflow-y-auto overscroll-contain pr-0.5"></div>
@@ -4077,14 +4088,15 @@
                     const isSelected = preset.id === state.activeBrushId;
                     const card = document.createElement('div');
                     card.dataset.brushId = preset.id;
-                    card.className = `group flex items-center justify-between gap-2 p-2 rounded-lg border transition-all cursor-pointer ${
+                    card.title = preset.name;
+                    card.className = `bc-card group flex items-center justify-between gap-2 p-2 rounded-lg border transition-all cursor-pointer ${
                         isSelected
                             ? 'bg-zinc-900 text-white border-zinc-900 shadow-2xs'
                             : 'bg-white hover:bg-zinc-100/80 text-zinc-800 border-zinc-200/80'
                     }`;
 
                     const infoCol = document.createElement('div');
-                    infoCol.className = 'min-w-0 flex-1';
+                    infoCol.className = 'bc-info min-w-0 flex-1';
 
                     const nameEl = document.createElement('div');
                     nameEl.className = 'text-[11px] font-semibold truncate';
@@ -4126,7 +4138,7 @@
                     const miniCanvas = document.createElement('canvas');
                     miniCanvas.width = 110;
                     miniCanvas.height = 34;
-                    miniCanvas.className = `w-[96px] h-[30px] rounded border shrink-0 ${isSelected ? 'bg-white border-white/20' : 'bg-zinc-50 border-zinc-200/70'}`;
+                    miniCanvas.className = `bc-prev w-[96px] h-[30px] rounded border shrink-0 ${isSelected ? 'bg-white border-white/20' : 'bg-zinc-50 border-zinc-200/70'}`;
                     drawBrushPreviewOnCanvas(miniCanvas, preset, state.color);
 
                     card.append(infoCol, miniCanvas);
@@ -4191,8 +4203,10 @@
                         head.className = 'sticky top-0 z-10 bg-zinc-50 flex items-center gap-1.5 px-0.5 py-1';
                         head.innerHTML = `
                             ${iconSvg ? `<svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" ${SVG_ATTR}>${iconSvg}</svg>` : ''}
-                            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">${label}</span>
-                            <span class="text-[10px] text-zinc-300 tabular-nums">${items.length}</span>`;
+                            <span class="bc-txt text-[10px] font-semibold uppercase tracking-wider text-zinc-400">${label}</span>
+                            <span class="bc-txt text-[10px] text-zinc-300 tabular-nums">${items.length}</span>
+                            <span class="bc-line"></span>`;
+                        head.title = label;
                         sec.appendChild(head);
                         items.forEach(preset => sec.appendChild(buildBrushCard(preset)));
                         return sec;
