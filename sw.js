@@ -2,7 +2,7 @@
    - Precarga la app (HTML, manifest, íconos) y las librerías externas para funcionar sin conexión.
    - Navegación: copia instalada primero (offline total) y actualización en segundo plano.
    - Recursos: caché primero y actualización en segundo plano (stale-while-revalidate). */
-const VERSION = 'yoshisketch-v12';
+const VERSION = 'yoshisketch-v21';
 const APP_MARKER = '<meta name="application-name" content="YoshiSketch">';
 const CORE = [
   './',
