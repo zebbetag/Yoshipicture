@@ -860,23 +860,23 @@
         .bc-line { display: none; }
         [data-theme="dark"] #brush-library-drawer .bc-line { background: #34343a; }
         /* ===== Teoría del color: pestaña bajo el color activo + panel de recomendaciones ===== */
-        .ct-tab { position: fixed; z-index: 44; width: 28px; height: 14px; padding: 0; display: none; align-items: center; justify-content: center; background: #fff; color: #52525b; border: 1px solid #e4e4e7; border-top: 0; border-radius: 0 0 9px 9px; box-shadow: 0 4px 8px -4px rgba(0,0,0,.25); cursor: pointer; transition: background .15s, color .15s, height .15s; }
+        .ct-tab { position: fixed; z-index: 44; width: 28px; height: 22px; padding: 0 0 4px; display: none; align-items: flex-end; justify-content: center; --ct-r: 19px; -webkit-mask: radial-gradient(circle at 50% 0, transparent var(--ct-r), #000 calc(var(--ct-r) + .6px)); mask: radial-gradient(circle at 50% 0, transparent var(--ct-r), #000 calc(var(--ct-r) + .6px)); background: #fff; color: #52525b; border: 1px solid #e4e4e7; border-top: 0; border-radius: 0 0 9px 9px; box-shadow: 0 4px 8px -4px rgba(0,0,0,.25); cursor: pointer; transition: background .15s, color .15s, height .15s; }
         .ct-tab.show { display: flex; }
-        .ct-tab:hover { background: #18181b; color: #fff; border-color: #18181b; height: 16px; }
+        .ct-tab:hover { background: #18181b; color: #fff; border-color: #18181b; }
         .ct-tab svg { width: 11px; height: 11px; }
-        .ct-panel { position: fixed; z-index: 46; display: flex; flex-direction: column; background: rgba(255,255,255,.98); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid #e4e4e7; border-radius: 16px; box-shadow: 0 22px 48px -18px rgba(0,0,0,.35), 0 2px 6px -2px rgba(0,0,0,.08); overflow: hidden; transform-origin: top center; animation: ctIn .18s cubic-bezier(.2,.8,.2,1); }
+        .ct-panel { position: fixed; z-index: 46; display: flex; flex-direction: column; background: rgba(255,255,255,.8); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border: 1px solid #e4e4e7; border-radius: 16px; box-shadow: 0 22px 48px -18px rgba(0,0,0,.35), 0 2px 6px -2px rgba(0,0,0,.08); overflow: hidden; transform-origin: top center; animation: ctIn .18s cubic-bezier(.2,.8,.2,1); }
         .ct-panel.hidden { display: none; }
         .ct-panel.closing { animation: ctOut .14s ease-in forwards; }
         @keyframes ctIn { from { opacity: 0; transform: translateY(-6px) scaleY(.96); } }
         @keyframes ctOut { to { opacity: 0; transform: translateY(-6px) scaleY(.96); } }
-        .ct-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 8px; border-bottom: 1px solid #f4f4f5; flex: none; }
+        .ct-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 8px; border-bottom: 1px solid rgba(0,0,0,.06); flex: none; }
         .ct-head b { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #71717a; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .ct-base { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: #a1a1aa; font-variant-numeric: tabular-nums; flex: none; }
         .ct-base i { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(0,0,0,.15); display: inline-block; }
         .ct-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
         .ct-row { display: flex; align-items: center; gap: 11px; padding: 7px 8px; border-radius: 11px; transition: background .12s; cursor: pointer; }
-        .ct-row:hover { background: #f4f4f5; }
-        .ct-row.on { background: #f4f4f5; }
+        .ct-row.on { background: rgba(24,24,27,.07); }
+        @media (hover: hover) { .ct-row:hover { background: rgba(24,24,27,.06); } }
         .ct-swatch { flex: none; }
         .ct-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; }
         .ct-txt b { font-size: 12.5px; font-weight: 600; color: #18181b; line-height: 1.25; }
@@ -886,20 +886,56 @@
         @media (hover: none) { .ct-save { opacity: 1; } }
         .ct-save:hover { background: #18181b; color: #fff; }
         .ct-save svg { width: 14px; height: 14px; }
-        .ct-foot { flex: none; display: flex; justify-content: center; padding: 3px 0 5px; border-top: 1px solid #f4f4f5; }
+        .ct-foot { flex: none; display: flex; justify-content: center; padding: 3px 0 5px; border-top: 1px solid rgba(0,0,0,.06); }
         .ct-close { width: 44px; height: 18px; border: 0; border-radius: 999px; background: transparent; color: #71717a; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
         .ct-close:hover { background: #18181b; color: #fff; }
         .ct-close svg { width: 13px; height: 13px; }
         [data-theme="dark"] .ct-tab { background: #1c1c20; border-color: #2e2e34; color: #a1a1aa; }
         [data-theme="dark"] .ct-tab:hover { background: #f4f4f5; color: #18181b; border-color: #f4f4f5; }
-        [data-theme="dark"] .ct-panel { background: rgba(28,28,32,.98); border-color: #2e2e34; }
+        [data-theme="dark"] .ct-panel { background: rgba(28,28,32,.8); border-color: #2e2e34; }
         [data-theme="dark"] .ct-head, [data-theme="dark"] .ct-foot { border-color: #26262b; }
         [data-theme="dark"] .ct-head b { color: #a1a1aa; }
-        [data-theme="dark"] .ct-row:hover, [data-theme="dark"] .ct-row.on { background: #26262b; }
+        [data-theme="dark"] .ct-row.on { background: rgba(255,255,255,.08); }
+        @media (hover: hover) { [data-theme="dark"] .ct-row:hover { background: rgba(255,255,255,.07); } }
         [data-theme="dark"] .ct-txt b { color: #f4f4f5; }
         [data-theme="dark"] .ct-txt span { color: #a1a1aa; }
         [data-theme="dark"] .ct-save:hover, [data-theme="dark"] .ct-close:hover { background: #f4f4f5; color: #18181b; }
         [data-theme="dark"] .ct-close { color: #a1a1aa; }
+        /* ===== Recorrido guiado para usuarios nuevos ===== */
+        .tour-root { position: fixed; inset: 0; z-index: 70; pointer-events: auto; }
+        .tour-root.hidden { display: none; }
+        .tour-spot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(9,9,11,.58); outline: 2px solid rgba(255,255,255,.9); outline-offset: 2px; transition: left .28s cubic-bezier(.2,.8,.2,1), top .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1), height .28s cubic-bezier(.2,.8,.2,1), border-radius .28s; pointer-events: none; }
+        .tour-spot.center { left: 50% !important; top: 45% !important; width: 0 !important; height: 0 !important; outline: 0; }
+        .tour-card { position: fixed; width: min(300px, calc(100vw - 24px)); background: #fff; color: #18181b; border-radius: 16px; box-shadow: 0 24px 60px -16px rgba(0,0,0,.45); padding: 14px 14px 12px; transition: left .28s cubic-bezier(.2,.8,.2,1), top .28s cubic-bezier(.2,.8,.2,1); }
+        .tour-card.pop { animation: tourPop .22s ease-out; }
+        @keyframes tourPop { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+        .tour-step { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6366f1; }
+        .tour-title { font-size: 15px; font-weight: 700; margin-top: 3px; line-height: 1.25; }
+        .tour-text { font-size: 12.5px; color: #52525b; line-height: 1.45; margin-top: 5px; }
+        .tour-dots { display: flex; gap: 4px; margin-top: 12px; flex-wrap: wrap; }
+        .tour-dots i { width: 6px; height: 6px; border-radius: 99px; background: #e4e4e7; transition: background .2s, width .2s; }
+        .tour-dots i.on { width: 16px; background: #18181b; }
+        .tour-btns { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+        .tour-btns .sp { flex: 1; }
+        .tour-btn { border: 0; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+        .tour-skip { background: transparent; color: #a1a1aa; padding-left: 4px; padding-right: 4px; }
+        .tour-skip:hover { color: #18181b; }
+        .tour-prev { background: #f4f4f5; color: #3f3f46; }
+        .tour-prev:hover { background: #e4e4e7; }
+        .tour-next { background: #18181b; color: #fff; }
+        .tour-next:hover { background: #3f3f46; }
+        .tour-prev[hidden] { display: none; }
+        [data-theme="dark"] .tour-card { background: #1c1c20; color: #f4f4f5; border: 1px solid #2e2e34; }
+        [data-theme="dark"] .tour-text { color: #a1a1aa; }
+        [data-theme="dark"] .tour-step { color: #a5b4fc; }
+        [data-theme="dark"] .tour-dots i { background: #34343a; }
+        [data-theme="dark"] .tour-dots i.on { background: #f4f4f5; }
+        [data-theme="dark"] .tour-prev { background: #26262b; color: #e4e4e7; }
+        [data-theme="dark"] .tour-prev:hover { background: #34343a; }
+        [data-theme="dark"] .tour-next { background: #f4f4f5; color: #18181b; }
+        [data-theme="dark"] .tour-next:hover { background: #fff; }
+        [data-theme="dark"] .tour-skip:hover { color: #fff; }
+        @media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; } .tour-card.pop { animation: none; } }
         /* Deja espacio para el asa en las barras inferiores del panel */
         #panel-view-layers > div:last-child { padding-right: 34px; }
         [data-theme="dark"] .lp-resize { background: #26262b; border-color: #3a3a41; color: #c4c4cc; }
@@ -1093,6 +1129,9 @@
                 <button id="btn-install-app" type="button" class="install-btn" title="Instalar YoshiSketch como aplicación" hidden>
                     <span class="install-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
                     <span>Instalar App</span>
+                </button>
+                <button id="btn-home-tour" type="button" class="theme-toggle" title="Ver recorrido de la app" aria-label="Ver recorrido de la app">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
                 </button>
                 <button type="button" data-theme-toggle class="theme-toggle" title="Modo oscuro" aria-label="Cambiar modo oscuro" aria-pressed="false">
                     <svg class="tt-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -3936,6 +3975,7 @@
                 const homeScreen = document.getElementById('home-screen');
                 const scroller = colorPalette.parentElement;
                 let open = false, builtFor = '', closeT = 0;
+                let picked = null; // { base, slot, idx, hex }: recomendación elegida (por posición, no por color)
 
                 const activeBtn = () => {
                     if (!COLOR_TOOLS.includes(state.tool)) return null;
@@ -3954,8 +3994,9 @@
                     baseDot.style.backgroundColor = base;
                     baseTxt.textContent = `${state.activeColorSlot + 1} · ${base.toUpperCase()}`;
                     list.innerHTML = '';
-                    ctCompute(base).forEach(rec => {
-                        const on = rec.hex.toLowerCase() === String(state.color).toLowerCase() && rec.hex.toLowerCase() !== base.toLowerCase();
+                    const pk = picked && picked.base === base && picked.slot === state.activeColorSlot && String(state.color).toLowerCase() === picked.hex ? picked.idx : -1;
+                    ctCompute(base).forEach((rec, recIdx) => {
+                        const on = recIdx === pk;
                         const row = document.createElement('div');
                         row.className = `ct-row${on ? ' on' : ''}`;
                         row.title = `${rec.title} · ${rec.hex.toUpperCase()}`;
@@ -3981,14 +4022,15 @@
                             updateActiveSlotColor(rec.hex);
                             showToast(`${rec.title} guardado en el color ${slot}`);
                         });
-                        row.addEventListener('click', () => useColor(rec));
+                        row.addEventListener('click', () => useColor(rec, recIdx));
                         row.append(sw, txt, save);
                         list.appendChild(row);
                     });
                 }
 
                 // Usa el color recomendado para dibujar sin sobrescribir la ranura
-                function useColor(rec) {
+                function useColor(rec, recIdx) {
+                    picked = { base: state.colors[state.activeColorSlot], slot: state.activeColorSlot, idx: recIdx, hex: rec.hex.toLowerCase() };
                     state.color = rec.hex;
                     txSyncColor();
                     if (state.tool === 'eraser' || state.tool === 'pan' || state.tool === 'smudge') selectTool('brush', false);
@@ -3997,6 +4039,7 @@
                     builtFor = '';
                     build();
                     showToast(`${rec.title} · ${rec.hex.toUpperCase()}`);
+                    setOpen(false);   // al elegir un color, el panel se cierra solo
                 }
 
                 function place() {
@@ -4009,8 +4052,14 @@
                     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
                     const cx = r.left + r.width / 2;
                     const top = Math.round(r.bottom + 4);
+                    // La pestaña nace en el centro del círculo y su parte superior queda recortada
+                    // con la forma del anillo: así se ve pegada al color, sin un inicio visible.
+                    const cy = r.top + r.height / 2;
+                    const ringR = r.width / 2 + 4.5;   // círculo + separación + anillo activo
                     tab.style.left = `${Math.round(cx - 14)}px`;
-                    tab.style.top = `${top}px`;
+                    tab.style.top = `${cy}px`;
+                    tab.style.height = `${Math.round(r.bottom + 26 - cy)}px`;
+                    tab.style.setProperty('--ct-r', `${ringR}px`);
                     tab.classList.toggle('show', !open);
                     if (open) {
                         const w = Math.min(320, vw - 16);
@@ -9796,6 +9845,147 @@
                     if (!hinted) setTimeout(waitVisible, 400);
                 })();
                 btnToggleSecondary.addEventListener('click', () => { if (!secondaryCollapsed) setTimeout(playHint, 250); });
+            })();
+
+
+            // ===================== RECORRIDO GUIADO (usuarios nuevos) =====================
+            (() => {
+                const KEY = 'yoshisketch.tour.v1';
+                const PENDING = 'yoshisketch.tour.pending';
+                const vis = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return (r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth) ? r : null; };
+                const q = (sel) => () => [...document.querySelectorAll(sel)].find(e => vis(e)) || null;
+                const STEPS = [
+                    { title: '¡Bienvenido a YoshiSketch!', text: 'Un recorrido rápido por lo esencial. Puedes saltarlo cuando quieras y repetirlo desde el botón “?” del Inicio.' },
+                    { el: q('#color-palette'), title: 'Tus colores', text: 'Toca un círculo para dibujar con ese color (o usa las teclas 1–9). Doble clic para cambiarlo.' },
+                    { el: q('.ct-tab.show'), pad: 6, title: 'Teoría del color', text: 'Esta pestañita bajo el color activo te sugiere sombras, luces y colores que combinan. Tócala cuando no sepas qué color usar.' },
+                    { el: q('label[for="custom-color"]'), title: 'Editar color', text: 'Abre el selector para ajustar con precisión el color seleccionado.' },
+                    { el: q('#secondary-toolbar'), side: 'right', title: 'Barra de herramientas', text: 'Aquí están todas las herramientas. Con “+” agregas o quitas herramientas y puedes arrastrar botones fuera de la barra.' },
+                    { el: q('#tool-brush'), side: 'right', title: 'Pincel', text: 'Tócalo otra vez para abrir su configuración: biblioteca de pinceles, tamaño, dureza, opacidad y trazos con movimiento.' },
+                    { el: q('#tool-eraser'), side: 'right', title: 'Borrador', text: 'Borra en la capa actual. También tiene tamaño, dureza y opacidad propios.' },
+                    { el: q('#tool-eyedropper'), side: 'right', title: 'Cuentagotas y relleno', text: 'Toma un color del dibujo o rellena áreas cerradas con el cubo de pintura.' },
+                    { el: q('#btn-toggle-layers-popover'), side: 'right', title: 'Capas', text: 'Organiza tu dibujo en capas: créalas, ocúltalas, cambia su opacidad y arrástralas para reordenarlas.' },
+                    { el: q('#btn-undo'), side: 'right', title: 'Deshacer, zoom y mover', text: 'Deshaz y rehaz cambios, acerca el lienzo o muévelo con la mano (también con la barra espaciadora o dos dedos).' },
+                    { el: q('#btn-download'), title: 'Descargar', text: 'Exporta tu dibujo como imagen o proyecto. Si usas trazos con movimiento, también como GIF o video.' },
+                    { el: q('header [data-theme-toggle]'), title: 'Modo oscuro', text: 'Cambia entre tema claro y oscuro. El lienzo siempre se mantiene blanco.' },
+                    { el: q('#btn-go-home'), title: 'Guardado automático', text: 'Tu dibujo se guarda solo. Vuelve al Inicio para ver y abrir tus borradores.' },
+                    { title: '¡Listo para dibujar!', text: 'Eso es todo. Explora a tu ritmo: cada herramienta se configura tocándola dos veces.' }
+                ];
+
+                const root = document.createElement('div');
+                root.className = 'tour-root hidden';
+                root.setAttribute('role', 'dialog');
+                root.setAttribute('aria-modal', 'true');
+                root.innerHTML = `<div class="tour-spot center"></div>
+                    <div class="tour-card">
+                        <div class="tour-step"></div><div class="tour-title"></div><div class="tour-text"></div>
+                        <div class="tour-dots"></div>
+                        <div class="tour-btns"><button type="button" class="tour-btn tour-skip">Saltar</button><span class="sp"></span><button type="button" class="tour-btn tour-prev">Atrás</button><button type="button" class="tour-btn tour-next">Siguiente</button></div>
+                    </div>`;
+                document.body.appendChild(root);
+                const spot = root.querySelector('.tour-spot'), card = root.querySelector('.tour-card');
+                const $ = (c) => root.querySelector(c);
+                let steps = [], idx = 0, running = false;
+
+                function layout() {
+                    if (!running) return;
+                    const st = steps[idx];
+                    const el = st.el ? st.el() : null;
+                    const r = vis(el);
+                    const vw = document.documentElement.clientWidth, vh = innerHeight;
+                    const cw = card.offsetWidth, ch = card.offsetHeight;
+                    if (!r) {
+                        spot.classList.add('center');
+                        card.style.left = `${Math.round((vw - cw) / 2)}px`;
+                        card.style.top = `${Math.round(Math.max(12, (vh - ch) / 2))}px`;
+                        return;
+                    }
+                    const pad = st.pad || 5;
+                    spot.classList.remove('center');
+                    spot.style.left = `${r.left - pad}px`; spot.style.top = `${r.top - pad}px`;
+                    spot.style.width = `${r.width + pad * 2}px`; spot.style.height = `${r.height + pad * 2}px`;
+                    const gap = 14;
+                    let top, left;
+                    // Herramientas de la barra lateral: la tarjeta va al lado, si cabe
+                    const sideRight = st.side === 'right' && r.left < vw / 2;
+                    const sideLeft = st.side === 'right' && r.left >= vw / 2;
+                    if (sideRight && r.right + pad + gap + cw <= vw - 8) { left = r.right + pad + gap; top = r.top + r.height / 2 - ch / 2; }
+                    else if (sideLeft && r.left - pad - gap - cw >= 8) { left = r.left - pad - gap - cw; top = r.top + r.height / 2 - ch / 2; }
+                    else if (r.bottom + gap + ch <= vh - 8) top = r.bottom + pad + gap;                 // debajo
+                    else if (r.top - gap - ch >= 8) top = r.top - pad - gap - ch;                   // arriba
+                    else if (r.right + gap + cw <= vw - 8) { left = r.right + pad + gap; top = r.top + r.height / 2 - ch / 2; }   // a la derecha
+                    else if (r.left - gap - cw >= 8) { left = r.left - pad - gap - cw; top = r.top + r.height / 2 - ch / 2; }      // a la izquierda
+                    else top = vh - ch - 12;
+                    if (left === undefined) left = r.left + r.width / 2 - cw / 2;
+                    card.style.left = `${Math.round(Math.max(12, Math.min(vw - cw - 12, left)))}px`;
+                    card.style.top = `${Math.round(Math.max(12, Math.min(vh - ch - 12, top)))}px`;
+                }
+
+                function show(i) {
+                    idx = Math.max(0, Math.min(steps.length - 1, i));
+                    const st = steps[idx];
+                    const el = st.el ? st.el() : null;
+                    if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
+                    $('.tour-step').textContent = `Paso ${idx + 1} de ${steps.length}`;
+                    $('.tour-title').textContent = st.title;
+                    $('.tour-text').textContent = st.text;
+                    $('.tour-dots').innerHTML = steps.map((_, k) => `<i class="${k === idx ? 'on' : ''}"></i>`).join('');
+                    $('.tour-prev').hidden = idx === 0;
+                    $('.tour-next').textContent = idx === steps.length - 1 ? '¡Empezar!' : (idx === 0 ? 'Comenzar' : 'Siguiente');
+                    $('.tour-skip').style.visibility = idx === steps.length - 1 ? 'hidden' : '';
+                    card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+                    requestAnimationFrame(layout);
+                    $('.tour-next').focus({ preventScroll: true });
+                }
+
+                function start() {
+                    if (running) return;
+                    // Solo los pasos cuyo elemento existe y se ve (la barra puede estar personalizada)
+                    steps = STEPS.filter(st => !st.el || st.el());
+                    running = true;
+                    root.classList.remove('hidden');
+                    show(0);
+                }
+                function finish() {
+                    running = false;
+                    root.classList.add('hidden');
+                    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+                }
+
+                $('.tour-next').addEventListener('click', () => { if (idx >= steps.length - 1) finish(); else show(idx + 1); });
+                $('.tour-prev').addEventListener('click', () => show(idx - 1));
+                $('.tour-skip').addEventListener('click', finish);
+                root.addEventListener('pointerdown', (e) => { if (!card.contains(e.target)) e.preventDefault(); });
+                window.addEventListener('keydown', (e) => {
+                    if (!running) return;
+                    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); }
+                    else if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); $('.tour-next').click(); }
+                    else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); if (idx > 0) show(idx - 1); }
+                    else e.stopPropagation();
+                }, true);
+                window.addEventListener('resize', () => requestAnimationFrame(layout));
+
+                // Arranca solo la primera vez que se abre el editor (o al pedirlo desde el Inicio)
+                const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return true; } };
+                function maybeStart() {
+                    let pending = false;
+                    try { pending = sessionStorage.getItem(PENDING) === '1'; sessionStorage.removeItem(PENDING); } catch (e) {}
+                    if (!pending && seen()) return;
+                    let tries = 0;
+                    (function wait() {
+                        const blocked = !homeScreen.classList.contains('hidden') || document.getElementById('splash-screen') ||
+                            [...document.querySelectorAll('#canvas-size-modal, #timelapse-modal')].some(m => !m.classList.contains('hidden'));
+                        if (!blocked) { setTimeout(start, 700); return; }
+                        if (++tries < 40) setTimeout(wait, 300);
+                    })();
+                }
+                window.addEventListener('yoshi:project-open', maybeStart);
+                const homeTourBtn = document.getElementById('btn-home-tour');
+                if (homeTourBtn) homeTourBtn.addEventListener('click', () => {
+                    try { sessionStorage.setItem(PENDING, '1'); } catch (e) {}
+                    showToast('Crea o abre un dibujo para empezar el recorrido');
+                    try { openSizeModal(); } catch (e) {}
+                });
+                window.yoshiStartTour = start;
             })();
 
             // Eventos de Importación y Transformación / Recorte
