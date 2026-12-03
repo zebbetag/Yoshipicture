@@ -764,6 +764,183 @@
         [data-theme="dark"] .ios-dim-row { color: #71717a; border-color: #2e2e34; }
         [data-theme="dark"] .ios-hl-row { background: rgba(37,99,235,.18); color: #93c5fd; }
         [data-theme="dark"] .ios-hl { color: #60a5fa; }
+        /* Opciones de descarga no disponibles: más oscuras y no seleccionables */
+        #download-dropdown .dl-disabled { opacity: .38; filter: grayscale(1); pointer-events: none; cursor: not-allowed; }
+        [data-theme="dark"] #download-dropdown .dl-disabled { opacity: .3; }
+
+        /* ===== Reordenar capas (fluido) ===== */
+        #layers-list.layers-dragging [data-layer-index] { transition: transform .17s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+        #layers-list.layers-dragging .layer-drag-src { opacity: 0; transition: none; }
+        .layer-drag-ghost { box-shadow: 0 18px 36px -12px rgba(0,0,0,.35), 0 0 0 2px #4f46e5 !important; transform-origin: center; will-change: transform; transition: none !important; }
+        /* Sliders: el gesto horizontal es solo del slider (no desplaza el panel ni "salta" al mover el dedo) */
+        input[type="range"] { touch-action: none; }
+
+        /* ===== Panel: redimensionable ===== */
+        .lp-resize { position: absolute; right: 3px; bottom: 3px; z-index: 4; width: 24px; height: 24px; cursor: nwse-resize; touch-action: none; display: flex; align-items: center; justify-content: center; border-radius: 8px 8px 13px 8px; background: #f4f4f5; border: 1px solid #d4d4d8; color: #52525b; box-shadow: 0 2px 6px -2px rgba(0,0,0,.2); transition: background .15s, color .15s, border-color .15s, transform .15s; }
+        .lp-resize svg { width: 12px; height: 12px; }
+        .lp-resize:hover { background: #4f46e5; border-color: #4338ca; color: #fff; transform: scale(1.08); }
+        #layers-panel.lp-resizing .lp-resize { background: #4f46e5; border-color: #4338ca; color: #fff; }
+        @media (pointer: coarse) { .lp-resize { width: 30px; height: 30px; } .lp-resize svg { width: 14px; height: 14px; } }
+        /* Panel angosto: los encabezados se compactan (solo íconos) en vez de recortarse */
+        #layers-panel { container-type: inline-size; container-name: lpanel; }
+        @container lpanel (max-width: 255px) {
+            #btn-add-layer span, #btn-back-to-layers span { display: none; }
+            #btn-add-layer, #btn-back-to-layers { padding: 6px; }
+            #panel-view-layers .lp-head, #panel-view-settings .lp-head { padding-left: 10px; padding-right: 8px; }
+            #panel-view-layers > div:nth-child(2) > span:first-child { display: none; }
+            #settings-tool-title { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        }
+        @container lpanel (max-width: 215px) {
+            #panel-view-layers .lp-head h2 { display: none; }
+        }
+        /* Capas: icono de tipo, botones del pie con icono */
+        .layer-kind { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; background: #eef2ff; color: #4f46e5; flex: none; }
+        .layer-kind svg { width: 12px; height: 12px; }
+        .layer-kind.on { background: rgba(255,255,255,.16); color: #fff; }
+        [data-theme="dark"] .layer-kind { background: rgba(99,102,241,.2); color: #a5b4fc; }
+        [data-theme="dark"] .layer-kind.on { background: rgba(24,24,27,.1); color: #3730a3; }
+        .lp-ic { width: 14px; height: 14px; flex: none; }
+        /* Botón de ayuda (solo en modo compacto) y su recuadro */
+        .lp-help-btn { display: none; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 8px; border: 0; background: #eef2ff; color: #4f46e5; flex: none; }
+        .lp-help-btn svg { width: 15px; height: 15px; }
+        .lp-help-btn:hover, .lp-help-btn.on { background: #4f46e5; color: #fff; }
+        .lp-help-pop { position: absolute; left: 8px; right: 8px; top: 54px; z-index: 6; max-height: calc(100% - 64px); display: flex; flex-direction: column; background: #fff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 16px 36px -12px rgba(0,0,0,.35); overflow: hidden; animation: lpHelpIn .14s ease-out; }
+        .lp-help-pop.hidden { display: none; }
+        @keyframes lpHelpIn { from { opacity: 0; transform: translateY(-4px); } }
+        .lp-help-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #f4f4f5; font-size: 11px; font-weight: 700; color: #18181b; }
+        .lp-help-x { border: 0; background: transparent; color: #a1a1aa; font-size: 12px; width: 22px; height: 22px; border-radius: 6px; }
+        .lp-help-x:hover { background: #f4f4f5; color: #18181b; }
+        .lp-help-body { overflow-y: auto; padding: 6px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+        .lp-help-item b { display: block; font-size: 11px; color: #18181b; font-weight: 600; }
+        .lp-help-item span { display: block; font-size: 10.5px; color: #71717a; line-height: 1.35; margin-top: 1px; }
+        .lp-help-item i { font-style: normal; display: block; font-size: 10px; color: #4f46e5; margin-top: 2px; }
+        [data-theme="dark"] .lp-help-btn { background: rgba(99,102,241,.2); color: #a5b4fc; }
+        [data-theme="dark"] .lp-help-btn:hover, [data-theme="dark"] .lp-help-btn.on { background: #6366f1; color: #fff; }
+        [data-theme="dark"] .lp-help-pop { background: #1c1c20; border-color: #2e2e34; }
+        [data-theme="dark"] .lp-help-head { color: #f4f4f5; border-color: #26262b; }
+        [data-theme="dark"] .lp-help-x:hover { background: #26262b; color: #fff; }
+        [data-theme="dark"] .lp-help-item b { color: #f4f4f5; }
+        [data-theme="dark"] .lp-help-item span { color: #a1a1aa; }
+        [data-theme="dark"] .lp-help-item i { color: #a5b4fc; }
+        /* Con tamaño personalizado, el área de ajustes usa todo el alto */
+        #layers-panel.lp-sized #panel-view-settings > div.overflow-y-auto { max-height: none; min-height: 0; }
+
+        /* ===== MODO COMPACTO: solo íconos (el texto queda en el botón de ayuda) ===== */
+        @container lpanel (max-width: 255px) {
+            .lp-help-btn { display: inline-flex; }
+            #panel-view-layers .lp-txt { display: none; }
+            #panel-view-layers .lp-confirm .lp-txt { display: inline; }
+            /* Los títulos de cada opción se quedan; solo se ocultan las descripciones largas */
+            #panel-view-settings p.text-\[11px\],
+            #panel-view-settings .cs-adv-label em,
+            #panel-view-settings .txp-hint,
+            #settings-wiggly-group label[for] > span + span { display: none !important; }
+            #panel-view-settings button:has(> svg) > span:not([class*="tabular"]) { display: none; }
+            #panel-view-settings label.text-xs,
+            #panel-view-settings span.block.text-xs,
+            #panel-view-settings .txp-title,
+            #settings-wiggly-group label[for] > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #panel-view-settings .flex.items-center.justify-between.mb-1\.5 { gap: 6px; }
+            #panel-view-settings .flex.items-center.justify-between.mb-1\.5 > label { flex: 1 1 auto; }
+            #panel-view-settings .flex.items-center.justify-between.mb-1\.5 > span { flex: none; }
+            #settings-wiggly-group label[for] { min-width: 0; flex: 1 1 auto; }
+            #panel-view-settings > div.overflow-y-auto { padding: 10px; }
+            #panel-view-settings > div.overflow-y-auto > * + * { margin-top: 12px !important; }
+        }
+
+        /* Deja espacio para el asa en las barras inferiores del panel */
+        #panel-view-layers > div:last-child { padding-right: 34px; }
+        [data-theme="dark"] .lp-resize { background: #26262b; border-color: #3a3a41; color: #c4c4cc; }
+        [data-theme="dark"] .lp-resize:hover, [data-theme="dark"] #layers-panel.lp-resizing .lp-resize { background: #6366f1; border-color: #6366f1; color: #fff; }
+        #layers-panel { position: relative; }
+        #layers-panel.lp-sized { max-height: none !important; }
+        #layers-panel.lp-sized #layers-list { max-height: none; min-height: 0; }
+        #layers-panel.lp-sized #panel-view-layers, #layers-panel.lp-sized #panel-view-settings { min-height: 0; }
+        #layers-panel.lp-resizing { user-select: none; -webkit-user-select: none; }
+        [data-theme="dark"] .lp-resize:hover { color: #fff; }
+
+        /* ===== Panel flotante (Capas / Configuración) arrastrable ===== */
+        .lp-grip { position: relative; flex: none; height: 14px; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
+        .lp-grip-bar { width: 36px; height: 4px; border-radius: 999px; background: #d4d4d8; transition: background .15s, width .15s; }
+        .lp-grip:hover .lp-grip-bar { background: #a1a1aa; width: 44px; }
+        .lp-reset { position: absolute; right: 8px; top: 2px; width: 22px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: #a1a1aa; }
+        .lp-reset[hidden] { display: none; }
+        .lp-reset:hover { background: #f4f4f5; color: #18181b; }
+        .lp-reset svg { width: 12px; height: 12px; }
+        .lp-head { cursor: grab; touch-action: none; }
+        .lp-head button, .lp-head input { cursor: pointer; }
+        #layers-panel.lp-floating { position: fixed !important; margin: 0 !important; z-index: 36; }
+        #layers-panel.lp-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; box-shadow: 0 30px 60px -18px rgba(0,0,0,.38), 0 0 0 1px rgba(24,24,27,.06); }
+        #layers-panel.lp-dragging .lp-grip, #layers-panel.lp-dragging .lp-head { cursor: grabbing; }
+        #layers-panel.lp-dragging .lp-grip-bar { background: #71717a; width: 44px; }
+        [data-theme="dark"] .lp-grip-bar { background: #3f3f46; }
+        [data-theme="dark"] .lp-grip:hover .lp-grip-bar, [data-theme="dark"] #layers-panel.lp-dragging .lp-grip-bar { background: #71717a; }
+        [data-theme="dark"] .lp-reset:hover { background: #26262b; color: #fff; }
+
+        /* ===== Barra de funciones: columna vertical en la esquina superior izquierda ===== */
+        #secondary-bar-wrapper { top: 12px; left: 12px; bottom: 12px; flex-direction: row; align-items: flex-start; gap: 8px; }
+        /* Tarjeta de la barra: botones Subir/Bajar fijos + lista desplazable en medio */
+        #tb-shell { display: flex; flex-direction: column; align-items: stretch; max-height: min(calc(100vh - 24px), 100%); min-height: 0; background: rgba(255,255,255,.95); border: 1px solid rgba(228,228,231,.9); border-radius: 18px; box-shadow: 0 4px 6px -1px rgba(0,0,0,.08), 0 2px 4px -2px rgba(0,0,0,.06); backdrop-filter: blur(4px); overflow: hidden; }
+        [data-theme="dark"] #tb-shell { background: rgba(24,24,27,.95); border-color: #2e2e34; box-shadow: 0 6px 16px -6px rgba(0,0,0,.6); }
+        #secondary-toolbar {
+            flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: flex-start;
+            max-width: none !important; width: auto;
+            flex: 1 1 auto; min-height: 0; max-height: none;
+            overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+            scrollbar-width: none;
+            background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; border-radius: 0 !important;
+        }
+        /* Botones llamativos Subir / Bajar */
+        .tb-nav { flex: none; display: flex; align-items: center; justify-content: center; height: 26px; margin: 5px 5px 0; border-radius: 11px; border: 1px solid #4338ca; background: linear-gradient(180deg, #6366f1, #4f46e5); color: #fff; box-shadow: 0 3px 8px -2px rgba(79,70,229,.55), inset 0 1px 0 rgba(255,255,255,.25); transition: opacity .2s, transform .15s, filter .15s; -webkit-tap-highlight-color: transparent; }
+        .tb-nav-down { margin: 0 5px 5px; }
+        .tb-nav svg { width: 16px; height: 16px; }
+        .tb-nav:hover { filter: brightness(1.08); }
+        .tb-nav:active { transform: scale(.94); }
+        .tb-nav.tb-more.tb-nav-up svg { animation: tbBounceUp 1.4s ease-in-out infinite; }
+        .tb-nav.tb-more.tb-nav-down svg { animation: tbBounceDown 1.4s ease-in-out infinite; }
+        @keyframes tbBounceUp { 0%, 55%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } }
+        @keyframes tbBounceDown { 0%, 55%, 100% { transform: translateY(0); } 30% { transform: translateY(3px); } }
+        .tb-nav[disabled] { opacity: .28; filter: grayscale(.6); box-shadow: none; pointer-events: none; }
+        .tb-nav.tb-hide { display: none; }
+        @media (prefers-reduced-motion: reduce) { .tb-nav svg { animation: none !important; } }
+        #secondary-toolbar::-webkit-scrollbar { display: none; }
+        #secondary-toolbar > * { flex: none; }
+        /* Separadores: líneas horizontales finas */
+        #secondary-toolbar .secondary-sep { width: 100%; height: 1px; margin: 2px 0; }
+        /* "+" y plegar siempre visibles al final, aunque la columna se desplace */
+        #secondary-toolbar #btn-toggle-secondary { position: sticky; bottom: 0; z-index: 2; background: #fff; }
+        #secondary-toolbar #btn-toolbar-customize { position: sticky; bottom: var(--tb-collapse-h, 34px); z-index: 2; background: #fff; }
+        /* Cubren el hueco entre ambos y los costados para que no se asomen íconos al desplazar */
+        #secondary-toolbar #btn-toggle-secondary, #secondary-toolbar #btn-toolbar-customize { --tb-bg: #fff; box-shadow: 0 0 0 6px var(--tb-bg); }
+        #secondary-toolbar.w-fit { overflow: hidden; }
+        #secondary-toolbar #btn-toggle-secondary::after { content: ''; position: absolute; left: -8px; right: -8px; top: 100%; height: 6px; background: var(--tb-bg); pointer-events: none; }
+        #secondary-toolbar #btn-toolbar-customize::after { content: ''; position: absolute; left: -6px; right: -6px; top: 100%; height: 14px; background: var(--tb-bg); pointer-events: none; }
+        #secondary-toolbar #btn-toolbar-customize::before { content: ''; position: absolute; left: -6px; right: -6px; bottom: calc(100% + 6px); height: 10px; background: linear-gradient(to top, var(--tb-bg), transparent); pointer-events: none; }
+        [data-theme="dark"] #secondary-toolbar #btn-toggle-secondary, [data-theme="dark"] #secondary-toolbar #btn-toolbar-customize { background: #18181b; --tb-bg: #18181b; }
+        [data-theme="dark"] #secondary-toolbar #btn-toolbar-customize.bg-zinc-900 { background: #f4f4f5; }
+        /* El panel se abre a la derecha de la columna */
+        #layers-panel { margin-top: 0 !important; }
+        #layers-panel:not(.lp-floating) { max-width: calc(100vw - 96px); max-height: min(72vh, 100%); }
+
+        @media (min-width: 769px) {
+            #secondary-toolbar { gap: 6px; }
+            #tb-shell { border-radius: 20px; }
+            .tb-nav { height: 30px; margin: 6px 6px 0; border-radius: 13px; }
+            .tb-nav-down { margin: 0 6px 6px; }
+            .tb-nav svg { width: 18px; height: 18px; }
+            #secondary-toolbar:not(.w-fit) { padding: 8px 7px; }
+            #secondary-toolbar.w-fit { padding: 6px; }
+            #secondary-toolbar .secondary-item { padding: 10px; border-radius: 14px; }
+            #secondary-toolbar .secondary-item svg { width: 20px; height: 20px; }
+            #secondary-toolbar .secondary-sep { width: 100%; height: 1px; margin: 2px 0; }
+            #btn-toggle-secondary { padding: 9px; border-radius: 14px; }
+            #icon-secondary-chevron { width: 18px; height: 18px; }
+            #secondary-toolbar { --tb-collapse-h: 44px; }
+        }
+        @media (max-width: 768px) {
+            #secondary-toolbar:not(.w-fit) { padding: 6px 5px; }
+            #secondary-toolbar { --tb-collapse-h: 31px; }
+        }
     </style>
 </head>
 <body class="bg-zinc-100 text-zinc-800 h-screen w-screen overflow-hidden flex flex-col">
@@ -1003,6 +1180,36 @@
                             <div class="text-[10px] text-zinc-400">Video de trazos con ajuste de velocidad</div>
                         </div>
                     </button>
+
+                    <div class="h-px bg-zinc-100 my-1"></div>
+                    <div class="px-3.5 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 5 4 8 0s5 4 8 0"/></svg>
+                        Trazos con movimiento
+                    </div>
+                    <button id="btn-export-gif" type="button" class="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-zinc-100 text-zinc-800 text-xs font-medium transition-colors cursor-pointer">
+                        <svg class="w-4 h-4 text-pink-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="M10 10H8.5a1.5 1.5 0 0 0 0 3H10v-1.5"/>
+                            <path d="M13 10v4"/>
+                            <path d="M16.5 14v-4H19"/>
+                            <path d="M16.5 12H18"/>
+                        </svg>
+                        <div>
+                            <div class="font-semibold text-zinc-900">Descargar GIF animado</div>
+                            <div class="text-[10px] text-zinc-400">Animación en bucle de los trazos que vibran</div>
+                        </div>
+                    </button>
+                    <button id="btn-export-anim-video" type="button" class="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-zinc-100 text-zinc-800 text-xs font-medium transition-colors cursor-pointer">
+                        <svg class="w-4 h-4 text-pink-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="6" width="14" height="12" rx="2"/>
+                            <path d="m22 8-6 4 6 4V8Z"/>
+                        </svg>
+                        <div>
+                            <div class="font-semibold text-zinc-900">Descargar video animado</div>
+                            <div class="text-[10px] text-zinc-400">Clip de 4 s con la animación en bucle</div>
+                        </div>
+                    </button>
+                    <p id="dl-anim-hint" class="hidden px-3.5 pb-1.5 text-[10px] text-zinc-400 leading-snug">Disponible al dibujar con «Trazos con movimiento» (ajustes del Pincel).</p>
                 </div>
             </div>
         </div>
@@ -1030,7 +1237,11 @@
     <main class="flex-1 flex relative overflow-hidden">
 
         <!-- BARRA FLOTANTE SECUNDARIA -->
-        <div id="secondary-bar-wrapper" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center pointer-events-none max-w-[94vw]">
+        <div id="secondary-bar-wrapper" class="absolute top-3 left-3 z-30 flex flex-col items-start pointer-events-none max-w-[calc(100vw-24px)]">
+            <div id="tb-shell" class="pointer-events-auto">
+            <button id="tb-nav-up" type="button" class="tb-nav tb-nav-up" title="Ver herramientas de arriba" aria-label="Desplazar herramientas hacia arriba">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg>
+            </button>
             <div id="secondary-toolbar" class="pointer-events-auto flex flex-wrap items-center justify-center gap-1 max-w-[400px] sm:max-w-[480px] bg-white/95 backdrop-blur-xs border border-zinc-200/90 shadow-md rounded-2xl px-2 py-1.5 transition-all duration-200">
                 <!-- Capas -->
                 <button id="btn-toggle-layers-popover" type="button" title="Abrir/Cerrar Capas" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
@@ -1056,6 +1267,35 @@
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 7v6h-6"/>
                         <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
+                    </svg>
+                </button>
+
+                <!-- Lupa Acercar -->
+                <button id="btn-zoom-in" type="button" title="Acercar lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        <line x1="11" y1="8" x2="11" y2="14"/>
+                        <line x1="8" y1="11" x2="14" y2="11"/>
+                    </svg>
+                </button>
+
+                <!-- Lupa Alejar -->
+                <button id="btn-zoom-out" type="button" title="Alejar lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        <line x1="8" y1="11" x2="14" y2="11"/>
+                    </svg>
+                </button>
+
+                <!-- Mano: Mover, hacer zoom y girar lienzo -->
+                <button id="tool-pan" type="button" title="Mover, acercar o girar lienzo (Mano • Barra espaciadora)" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-all cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
+                        <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
+                        <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
+                        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
                     </svg>
                 </button>
 
@@ -1085,28 +1325,6 @@
                     </svg>
                 </button>
 
-                <!-- smudge -->
-                <button id="tool-smudge" type="button" title="Difuminar (S) • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
-                    <svg id="icon-smudge-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 14c3-3 6 3 9 0s6 3 9 0"/><path d="M3 20c3-3 6 3 9 0"/>
-                    </svg>
-                    <svg id="icon-smudge-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                    </svg>
-                </button>
-
-                <!-- mixer -->
-                <button id="tool-mixer" type="button" title="Mezclar (M) • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
-                    <svg id="icon-mixer-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>
-                    </svg>
-                    <svg id="icon-mixer-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                    </svg>
-                </button>
-
                 <!-- eyedropper -->
                 <button id="tool-eyedropper" type="button" title="Cuentagotas (I) • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
                     <svg id="icon-eyedropper-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1124,6 +1342,30 @@
                         <path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/>
                     </svg>
                     <svg id="icon-bucket-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+
+                <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
+
+                <!-- smudge -->
+                <button id="tool-smudge" type="button" title="Difuminar (S) • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
+                    <svg id="icon-smudge-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 14c3-3 6 3 9 0s6 3 9 0"/><path d="M3 20c3-3 6 3 9 0"/>
+                    </svg>
+                    <svg id="icon-smudge-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+
+                <!-- mixer -->
+                <button id="tool-mixer" type="button" title="Mezclar (M) • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
+                    <svg id="icon-mixer-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>
+                    </svg>
+                    <svg id="icon-mixer-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="3"/>
                         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                     </svg>
@@ -1162,15 +1404,7 @@
                     </svg>
                 </button>
 
-                <!-- Mano: Mover, hacer zoom y girar lienzo -->
-                <button id="tool-pan" type="button" title="Mover, acercar o girar lienzo (Mano • Barra espaciadora)" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-all cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
-                        <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
-                        <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
-                        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
-                    </svg>
-                </button>
+                <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
 
                 <!-- Restablecer vista (Zoom 100% y Rotación 0°) -->
                 <button id="btn-reset-view" type="button" title="Restablecer zoom y rotación del lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
@@ -1179,8 +1413,6 @@
                         <path d="M3 3v5h5"/>
                     </svg>
                 </button>
-
-                <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
 
                 <!-- Transformar -->
                 <button id="btn-secondary-transform" type="button" title="Transformar, recortar, opacidad e invertir" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
@@ -1191,25 +1423,6 @@
                 </button>
 
                 <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
-
-                <!-- Lupa Acercar -->
-                <button id="btn-zoom-in" type="button" title="Acercar lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                        <line x1="11" y1="8" x2="11" y2="14"/>
-                        <line x1="8" y1="11" x2="14" y2="11"/>
-                    </svg>
-                </button>
-
-                <!-- Lupa Alejar -->
-                <button id="btn-zoom-out" type="button" title="Alejar lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                        <line x1="8" y1="11" x2="14" y2="11"/>
-                    </svg>
-                </button>
 
                 <!-- Personalizar barra (fijo) -->
                 <button id="btn-toolbar-customize" type="button" title="Personalizar herramientas de la barra" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer" data-tbx-fixed="1">
@@ -1229,12 +1442,33 @@
                 </button>
             </div>
 
+            <button id="tb-nav-down" type="button" class="tb-nav tb-nav-down" title="Ver más herramientas" aria-label="Desplazar herramientas hacia abajo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            </div>
+
             <!-- PANEL FLOTANTE DESPLEGABLE (CAPAS Y CONFIGURACIÓN DE HERRAMIENTAS) -->
             <aside id="layers-panel" class="pointer-events-auto hidden mt-2 w-72 sm:w-80 max-w-[92vw] max-h-[72vh] bg-white/95 backdrop-blur-xs border border-zinc-200/90 rounded-2xl shadow-xl flex-col overflow-hidden">
+                <!-- Recuadro de ayuda (modo compacto) -->
+                <div id="lp-help-pop" class="lp-help-pop hidden" role="dialog" aria-label="Ayuda de opciones">
+                    <div class="lp-help-head"><span>Guía rápida</span><button type="button" class="lp-help-x" title="Cerrar">✕</button></div>
+                    <div class="lp-help-body"></div>
+                </div>
+                <!-- Asa para redimensionar el panel (doble clic: tamaño original) -->
+                <div class="lp-resize" title="Arrastra para cambiar el tamaño · doble clic para el tamaño original">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 21 21 21 21 15"/><polyline points="9 3 3 3 3 9"/><line x1="21" y1="21" x2="14" y2="14"/><line x1="3" y1="3" x2="10" y2="10"/></svg>
+                </div>
+                <!-- Asa para mover el panel (doble clic: volver a su sitio) -->
+                <div class="lp-grip" title="Arrastra para mover · doble clic para volver a su sitio">
+                    <span class="lp-grip-bar"></span>
+                    <button type="button" class="lp-reset" title="Devolver el panel a su posición original" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    </button>
+                </div>
                 
                 <!-- VISTA 1: PANEL DE CAPAS -->
                 <div id="panel-view-layers" class="flex-1 flex flex-col overflow-hidden">
-                    <div class="px-3.5 py-2.5 border-b border-zinc-100 flex items-center justify-between gap-2">
+                    <div class="lp-head px-3.5 pb-2.5 pt-1 border-b border-zinc-100 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polygon points="12 2 2 7 12 12 22 7 12 2"/>
@@ -1250,6 +1484,9 @@
                                     <line x1="5" y1="12" x2="19" y2="12"/>
                                 </svg>
                                 <span>Nueva</span>
+                            </button>
+                            <button type="button" class="lp-help-btn" data-lp-help title="Ver nombres y ayuda de las opciones" aria-label="Ayuda">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                             </button>
                             <button id="btn-collapse-panel-layers" type="button" title="Cerrar" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1269,18 +1506,20 @@
                     <div id="layers-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 max-h-60"></div>
 
                     <div class="p-2.5 border-t border-zinc-100 bg-zinc-50/50 flex items-center justify-between gap-2">
-                        <button id="btn-clear-layer" type="button" title="Borrar contenido de la capa actual" class="flex-1 py-1.5 px-2.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-600 hover:text-zinc-900 text-xs font-medium transition-colors cursor-pointer">
-                            Limpiar capa
+                        <button id="btn-clear-layer" type="button" title="Borrar contenido de la capa actual" class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-600 hover:text-zinc-900 text-xs font-medium transition-colors cursor-pointer">
+                            <svg class="lp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/></svg>
+                            <span class="lp-txt">Limpiar capa</span>
                         </button>
-                        <button id="btn-clear-all" type="button" title="Limpiar todo el lienzo" class="py-1.5 px-2.5 rounded-lg border border-zinc-200 bg-white hover:bg-red-50 text-zinc-500 hover:text-red-600 hover:border-red-200 text-xs font-medium transition-colors cursor-pointer">
-                            Reiniciar
+                        <button id="btn-clear-all" type="button" title="Limpiar todo el lienzo" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg border border-zinc-200 bg-white hover:bg-red-50 text-zinc-500 hover:text-red-600 hover:border-red-200 text-xs font-medium transition-colors cursor-pointer">
+                            <svg class="lp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            <span class="lp-txt">Reiniciar</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- VISTA 2: CONFIGURACIÓN DE HERRAMIENTA -->
                 <div id="panel-view-settings" class="hidden flex-1 flex-col overflow-hidden">
-                    <div class="px-3.5 py-2.5 border-b border-zinc-100 flex items-center justify-between gap-2">
+                    <div class="lp-head px-3.5 pb-2.5 pt-1 border-b border-zinc-100 flex items-center justify-between gap-2">
                         <button id="btn-back-to-layers" type="button" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 text-xs font-medium transition-colors cursor-pointer">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="15 18 9 12 15 6"/>
@@ -1289,6 +1528,9 @@
                         </button>
                         <div class="flex items-center gap-1.5">
                             <span id="settings-tool-title" class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Pincel</span>
+                            <button type="button" class="lp-help-btn" data-lp-help title="Ver nombres y ayuda de las opciones" aria-label="Ayuda">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            </button>
                             <button id="btn-collapse-panel-settings" type="button" title="Cerrar" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="18" y1="6" x2="6" y2="18"/>
@@ -2093,7 +2335,8 @@
                         tip: firstBrush.tip,
                         taper: firstBrush.taper,
                         blur: firstBrush.blur !== undefined ? firstBrush.blur : 65,
-                        grain: firstBrush.grain !== undefined ? firstBrush.grain : 75
+                        grain: firstBrush.grain !== undefined ? firstBrush.grain : 75,
+                        hardness: 1
                     },
                     eraser: {
                         style: 'solid',
@@ -2103,7 +2346,8 @@
                         tip: 'round',
                         taper: 0.75,
                         blur: 0,
-                        grain: 0
+                        grain: 0,
+                        hardness: 1
                     }
                 },
                 panelView: 'layers',
@@ -2393,13 +2637,13 @@
 
             // --- UTILIDADES ---
             let toastTimeout;
-            function showToast(message) {
+            function showToast(message, ms = 2200) {
                 toastMsg.textContent = message;
                 toastEl.classList.remove('opacity-0');
                 clearTimeout(toastTimeout);
                 toastTimeout = setTimeout(() => {
                     toastEl.classList.add('opacity-0');
-                }, 2200);
+                }, ms);
             }
 
             function getContrastTextColor(hex) {
@@ -2479,7 +2723,7 @@
             }
 
             function changeZoom(delta) {
-                const next = Math.max(0.4, Math.min(4.0, +(state.zoom + delta).toFixed(2)));
+                const next = Math.max(0.4, Math.min(6.0, +(state.zoom + delta).toFixed(2)));
                 if (next === state.zoom) return;
                 state.zoom = next;
                 applyCanvasZoom();
@@ -2870,6 +3114,7 @@
 
                 createLayer('Fondo', true);
                 createLayer('Capa 1', false);
+                state.layerCounter = 2;   // la siguiente capa nueva será "Capa 2"
 
                 homeScreen.classList.add('hidden');
                 window.dispatchEvent(new Event('yoshi:project-open'));
@@ -3087,6 +3332,7 @@
 
             function renderTransformPreview() {
                 setStrokeCanvasOpacity(1);
+                setStrokeCanvasSoftness(0);
                 strokeCtx.globalAlpha = 1;
                 strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
                 if (!state.transform.active) return;
@@ -3222,6 +3468,15 @@
                     return;
                 }
 
+                if (entry.type === 'reorder') {
+                    applyLayerOrder(entry.before);
+                    state.redoStack.push(entry);
+                    if (state.redoStack.length > MAX_HISTORY_STEPS) state.redoStack.shift();
+                    showToast('Orden de capas deshecho');
+                    updateHistoryButtons();
+                    scheduleHistorySideEffects();
+                    return;
+                }
                 if (entry.type === 'wiggly') {
                     const wl = state.layers.find(l => l.id === entry.layerId);
                     if (wl) { wl.wigglyStrokes = entry.before.slice(); wgSync(); queueLayerThumb(wl.id); }
@@ -3264,6 +3519,15 @@
                     return;
                 }
 
+                if (entry.type === 'reorder') {
+                    applyLayerOrder(entry.after);
+                    state.undoStack.push(entry);
+                    if (state.undoStack.length > MAX_HISTORY_STEPS) state.undoStack.shift();
+                    showToast('Orden de capas rehecho');
+                    updateHistoryButtons();
+                    scheduleHistorySideEffects();
+                    return;
+                }
                 if (entry.type === 'wiggly') {
                     const wl = state.layers.find(l => l.id === entry.layerId);
                     if (wl) { wl.wigglyStrokes = entry.after.slice(); wgSync(); queueLayerThumb(wl.id); }
@@ -3418,6 +3682,7 @@
 
                         if (!layer) {
                             layer = createLayer(`Imagen ${state.layerCounter++}`, false);
+                            layer.isImage = true;
                         }
 
                         // 3) Solo ahora se sustituye el contenido de la capa
@@ -3592,6 +3857,7 @@
                 cfg.fadeEnds = preset.fadeEnds;
                 cfg.jitter = preset.jitter;
                 cfg.scaleJitter = preset.scaleJitter;
+                cfg.hardness = Number.isFinite(preset.hardness) ? preset.hardness : 1;
 
                 if (preset.builtIn) {
                     const builtinList = state.brushPresets.filter(b => b.builtIn);
@@ -3655,11 +3921,14 @@
                 const h = canvasEl.height;
                 ctx.clearRect(0, 0, w, h);
 
-                const previewSize = Math.max(1.5, Math.min(h * 0.42, cfg.size * 0.48 + 2));
+                const hpv = hardnessParams(cfg, 'brush');
+                const previewSize0 = Math.max(1.5, Math.min(h * 0.42, cfg.size * 0.48 + 2));
+                const previewSize = hpv ? previewSize0 * hpv.sizeMul : previewSize0;
                 const pts = getPreviewPoints(w, h);
 
                 ctx.save();
                 ctx.globalAlpha = Math.max(0.2, cfg.opacity);
+                if (hpv && CTX_FILTER_OK) ctx.filter = `blur(${Math.max(0.4, previewSize0 * (1 - cfg.hardness) * 0.25)}px)`;
 
                 if (cfg.engine === 'classic' && (cfg.style || 'solid') === 'solid') {
                     if (cfg.tip === 'tapered') {
@@ -3824,6 +4093,7 @@
 
                     nameEl.addEventListener('dblclick', (e) => {
                         e.stopPropagation();
+                        clearTimeout(window.__brushLibCloseT);
                         const input = document.createElement('input');
                         input.type = 'text';
                         input.value = preset.name;
@@ -3884,6 +4154,16 @@
 
                     card.addEventListener('click', () => {
                         applyBrushPreset(preset.id);
+                        // Al elegir un pincel la biblioteca se cierra y vuelve a verse la configuración
+                        // (pequeña espera para permitir el doble clic de renombrar)
+                        clearTimeout(window.__brushLibCloseT);
+                        window.__brushLibCloseT = setTimeout(() => {
+                            if (document.querySelector('#brush-presets-list input')) return;
+                            state.brushLibraryOpen = false;
+                            brushListState.valid = false;
+                            syncSettingsUI();
+                            showToast(preset.name);
+                        }, 280);
                     });
 
                     return card;
@@ -4117,6 +4397,14 @@
                 settingsSizeInput.value = cfg.size;
                 settingsSizeLabel.textContent = `${cfg.size}px`;
 
+                // Dureza del borde (pincel y borrador)
+                if (isBrush || isEraser) {
+                    const hardPct = Math.round((Number.isFinite(cfg.hardness) ? cfg.hardness : 1) * 100);
+                    pxGroups.hardness.classList.remove('hidden');
+                    pxInputs.hardness.value = String(hardPct);
+                    pxLabels.hardness.textContent = `${hardPct}%`;
+                }
+
                 const opacityPct = Math.round(cfg.opacity * 100);
                 settingsOpacityInput.value = opacityPct;
                 settingsOpacityLabel.textContent = `${opacityPct}%`;
@@ -4320,7 +4608,136 @@
 
             let draggedLayerIndex = null;
 
-            function renderLayersUI() {
+            // Reordenar capas: lista fluida (las tarjetas se apartan con animación), medidas en caché,
+            // un solo cálculo por frame y deshacer ligero (solo el orden, sin copiar píxeles)
+            function startLayerDrag(e, item, fromIndex, layer) {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                if (e.target.closest('button') || e.target.tagName === 'INPUT') return;
+                const pid = e.pointerId, sx = e.clientX, sy = e.clientY;
+                let dragging = false, ghost = null, cards = [], fromPos = 0, targetPos = 0, step = 0, firstTop = 0, grabDY = 0, lastY = sy, raf = 0;
+
+                const begin = () => {
+                    dragging = true;
+                    cards = [...layersList.querySelectorAll('[data-layer-index]')];
+                    fromPos = targetPos = cards.indexOf(item);
+                    const r = item.getBoundingClientRect();
+                    const lr = layersList.getBoundingClientRect();
+                    const r0 = cards[0].getBoundingClientRect();
+                    const r1 = cards[1] ? cards[1].getBoundingClientRect() : null;
+                    step = r1 ? r1.top - r0.top : r.height + 6;
+                    firstTop = r0.top - lr.top + layersList.scrollTop;   // en coordenadas del contenido de la lista
+                    grabDY = sy - r.top;
+                    ghost = item.cloneNode(true);
+                    ghost.classList.add('layer-drag-ghost');
+                    Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', zIndex: '60', pointerEvents: 'none' });
+                    const srcThumb = item.querySelector('canvas'), ghThumb = ghost.querySelector('canvas');
+                    if (srcThumb && ghThumb) ghThumb.getContext('2d').drawImage(srcThumb, 0, 0);
+                    document.body.appendChild(ghost);
+                    item.classList.add('layer-drag-src');
+                    layersList.classList.add('layers-dragging');
+                    document.body.style.cursor = 'grabbing';
+                };
+                const frame = () => {
+                    raf = 0;
+                    if (!dragging) return;
+                    ghost.style.transform = `translate3d(0, ${lastY - sy}px, 0) scale(1.02)`;
+                    const lr = layersList.getBoundingClientRect();
+                    // Auto-desplazamiento cerca de los bordes de la lista
+                    const EDGE = 30;
+                    let autoscroll = 0;
+                    if (lastY < lr.top + EDGE) autoscroll = -Math.ceil((lr.top + EDGE - lastY) / 4);
+                    else if (lastY > lr.bottom - EDGE) autoscroll = Math.ceil((lastY - (lr.bottom - EDGE)) / 4);
+                    if (autoscroll) layersList.scrollTop += autoscroll;
+                    const yInList = lastY - grabDY - lr.top + layersList.scrollTop - firstTop;
+                    const pos = Math.max(0, Math.min(cards.length - 1, Math.round(yInList / step)));
+                    if (pos !== targetPos) {
+                        targetPos = pos;
+                        cards.forEach((c, k) => {
+                            if (c === item) return;
+                            let shift = 0;
+                            if (fromPos < targetPos && k > fromPos && k <= targetPos) shift = -step;
+                            else if (fromPos > targetPos && k >= targetPos && k < fromPos) shift = step;
+                            c.style.transform = shift ? `translate3d(0, ${shift}px, 0)` : '';
+                        });
+                    }
+                    if (autoscroll) raf = requestAnimationFrame(frame);
+                };
+                const move = (m) => {
+                    if (m.pointerId !== pid) return;
+                    lastY = m.clientY;
+                    if (!dragging) {
+                        if (Math.hypot(m.clientX - sx, m.clientY - sy) <= 5) return;
+                        begin();
+                    }
+                    m.preventDefault();
+                    if (!raf) raf = requestAnimationFrame(frame);
+                };
+                const finish = (u) => {
+                    if (u.pointerId !== pid) return;
+                    window.removeEventListener('pointermove', move, true);
+                    window.removeEventListener('pointerup', finish, true);
+                    window.removeEventListener('pointercancel', finish, true);
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = 0;
+                    if (!dragging) {
+                        // Clic simple: seleccionar capa
+                        if (u.type === 'pointerup') {
+                            state.activeLayerId = layer.id;
+                            syncLayerOpacityUI();
+                            renderLayersUI({ reuseThumbs: true });
+                        }
+                        return;
+                    }
+                    dragging = false;
+                    ghost.remove();
+                    layersList.classList.remove('layers-dragging');
+                    document.body.style.cursor = '';
+                    const n = state.layers.length;
+                    const toIndex = n - 1 - targetPos;   // la lista muestra la capa superior arriba
+                    if (u.type === 'pointerup' && toIndex !== fromIndex) {
+                        const before = state.layers.map(l => l.id);
+                        const [moved] = state.layers.splice(fromIndex, 1);
+                        state.layers.splice(toIndex, 0, moved);
+                        syncCanvasDOMOrder();
+                        renderLayersUI({ reuseThumbs: true });
+                        pushLayerOrderHistory(before, state.layers.map(l => l.id));
+                    } else {
+                        renderLayersUI({ reuseThumbs: true });
+                    }
+                };
+                window.addEventListener('pointermove', move, { capture: true, passive: false });
+                window.addEventListener('pointerup', finish, true);
+                window.addEventListener('pointercancel', finish, true);
+            }
+
+            function applyLayerOrder(ids) {
+                const map = new Map(state.layers.map(l => [l.id, l]));
+                const ordered = ids.map(id => map.get(id)).filter(Boolean);
+                state.layers.forEach(l => { if (!ordered.includes(l)) ordered.push(l); });
+                state.layers = ordered;
+                syncCanvasDOMOrder();
+                renderLayersUI({ reuseThumbs: true });
+            }
+            function pushLayerOrderHistory(before, after) {
+                state.undoStack.push({ type: 'reorder', before, after });
+                if (state.undoStack.length > MAX_HISTORY_STEPS) state.undoStack.shift();
+                state.redoStack = [];
+                updateHistoryButtons();
+                scheduleAutoSave();
+            }
+
+            // Tipo de capa especial: texto editable o imagen importada
+            function layerKind(layer) {
+                if (!layer) return null;
+                if (layer.textData) return 'text';
+                if (layer.isImage || layer.imageData || /^Imagen \d+$/.test(layer.name || '')) return 'image';
+                return null;
+            }
+
+            function renderLayersUI(opts = {}) {
+                // Reutiliza las miniaturas existentes (copiar 72×72 px) en vez de redibujar cada capa completa
+                const oldThumbs = new Map();
+                if (opts.reuseThumbs) layersList.querySelectorAll('canvas[data-thumb-layer-id]').forEach(c => { if (c._layer) oldThumbs.set(c._layer, c); });
                 layersList.innerHTML = '';
 
                 for (let i = state.layers.length - 1; i >= 0; i--) {
@@ -4336,152 +4753,7 @@
                     }`;
 
                     item.style.touchAction = 'none';
-                    item.addEventListener('pointerdown', (e) => {
-                        if (e.button !== 0 && e.pointerType === 'mouse') return;
-                        if (e.target.closest('button') || e.target.tagName === 'INPUT') return;
-
-                        const pointerId = e.pointerId;
-                        const startX = e.clientX;
-                        const startY = e.clientY;
-                        let isDragging = false;
-                        let dropTargetIndex = null;
-                        let dropPosition = null;
-                        let dragGhost = null;
-                        let grabOffsetX = 0;
-                        let grabOffsetY = 0;
-
-                        const createDragGhost = (clientX, clientY) => {
-                            const rect = item.getBoundingClientRect();
-                            grabOffsetX = clientX - rect.left;
-                            grabOffsetY = clientY - rect.top;
-
-                            dragGhost = document.createElement('div');
-                            dragGhost.className = 'fixed pointer-events-none z-[60] flex items-center gap-2 px-2.5 py-2 rounded-xl border-2 border-zinc-900 bg-white/95 backdrop-blur-xs text-zinc-900 text-xs font-medium shadow-2xl';
-                            dragGhost.style.width = `${rect.width}px`;
-                            dragGhost.style.left = `${rect.left}px`;
-                            dragGhost.style.top = `${rect.top}px`;
-
-                            const ghostThumbWrap = document.createElement('div');
-                            ghostThumbWrap.className = 'w-9 h-9 rounded-lg checkerboard overflow-hidden shrink-0 border border-zinc-200 flex items-center justify-center';
-                            const ghostCanvas = document.createElement('canvas');
-                            ghostCanvas.width = 72;
-                            ghostCanvas.height = 72;
-                            ghostCanvas.className = 'w-full h-full object-contain';
-                            updateLayerThumbnail(layer, ghostCanvas);
-                            ghostThumbWrap.appendChild(ghostCanvas);
-
-                            const ghostName = document.createElement('span');
-                            ghostName.className = 'flex-1 truncate font-semibold';
-                            ghostName.textContent = layer.name;
-
-                            dragGhost.append(ghostThumbWrap, ghostName);
-                            document.body.appendChild(dragGhost);
-                        };
-
-                        const clearDropIndicators = () => {
-                            layersList.querySelectorAll('[data-layer-index]').forEach(c => {
-                                c.style.boxShadow = '';
-                                c.classList.remove('border-blue-500');
-                            });
-                        };
-
-                        const onPointerMove = (moveEv) => {
-                            if (moveEv.pointerId !== pointerId) return;
-
-                            if (!isDragging && Math.hypot(moveEv.clientX - startX, moveEv.clientY - startY) > 5) {
-                                isDragging = true;
-                                draggedLayerIndex = i;
-                                item.classList.add('opacity-35', 'border-dashed');
-                                document.body.style.cursor = 'grabbing';
-                                createDragGhost(moveEv.clientX, moveEv.clientY);
-                            }
-
-                            if (!isDragging) return;
-
-                            if (dragGhost) {
-                                dragGhost.style.left = `${moveEv.clientX - grabOffsetX}px`;
-                                dragGhost.style.top = `${moveEv.clientY - grabOffsetY}px`;
-                            }
-
-                            clearDropIndicators();
-                            dropTargetIndex = null;
-                            dropPosition = null;
-
-                            const cards = Array.from(layersList.querySelectorAll('[data-layer-index]'));
-                            if (cards.length === 0) return;
-
-                            let closestCard = null;
-                            let minDistance = Infinity;
-                            for (const card of cards) {
-                                const rect = card.getBoundingClientRect();
-                                const midY = rect.top + rect.height / 2;
-                                const dist = Math.abs(moveEv.clientY - midY);
-                                if (dist < minDistance) {
-                                    minDistance = dist;
-                                    closestCard = card;
-                                }
-                            }
-
-                            if (closestCard) {
-                                const cardIdx = parseInt(closestCard.dataset.layerIndex, 10);
-                                const rect = closestCard.getBoundingClientRect();
-                                const isTopHalf = moveEv.clientY < (rect.top + rect.height / 2);
-                                dropTargetIndex = cardIdx;
-                                dropPosition = isTopHalf ? 'above' : 'below';
-
-                                if (cardIdx !== draggedLayerIndex) {
-                                    closestCard.style.boxShadow = isTopHalf
-                                        ? '0 -3px 0 0 #2563eb'
-                                        : '0 3px 0 0 #2563eb';
-                                }
-                            }
-                        };
-
-                        const cleanupListeners = () => {
-                            window.removeEventListener('pointermove', onPointerMove, true);
-                            window.removeEventListener('pointerup', onPointerUp, true);
-                            window.removeEventListener('pointercancel', onPointerUp, true);
-                            document.body.style.cursor = '';
-                            if (dragGhost) {
-                                dragGhost.remove();
-                                dragGhost = null;
-                            }
-                        };
-
-                        const onPointerUp = (upEv) => {
-                            if (upEv.pointerId !== pointerId) return;
-                            cleanupListeners();
-                            clearDropIndicators();
-
-                            if (isDragging) {
-                                item.classList.remove('opacity-35', 'border-dashed');
-
-                                if (dropTargetIndex !== null && dropTargetIndex !== draggedLayerIndex) {
-                                    const beforeSnap = captureLayersSnapshot();
-                                    const targetLayer = state.layers[dropTargetIndex];
-                                    const [movedLayer] = state.layers.splice(draggedLayerIndex, 1);
-
-                                    let insertIdx = state.layers.indexOf(targetLayer);
-                                    if (dropPosition === 'above') insertIdx += 1;
-                                    insertIdx = Math.max(0, Math.min(state.layers.length, insertIdx));
-                                    state.layers.splice(insertIdx, 0, movedLayer);
-
-                                    syncCanvasDOMOrder();
-                                    renderLayersUI();
-                                    pushLayersHistorySnapshot(beforeSnap);
-                                }
-                                draggedLayerIndex = null;
-                            } else {
-                                state.activeLayerId = layer.id;
-                                syncLayerOpacityUI();
-                                renderLayersUI();
-                            }
-                        };
-
-                        window.addEventListener('pointermove', onPointerMove, true);
-                        window.addEventListener('pointerup', onPointerUp, true);
-                        window.addEventListener('pointercancel', onPointerUp, true);
-                    });
+                    item.addEventListener('pointerdown', (e) => startLayerDrag(e, item, i, layer));
 
                     const dragGrip = document.createElement('div');
                     dragGrip.title = 'Arrastrar para subir o bajar capa';
@@ -4502,12 +4774,12 @@
                         e.stopPropagation();
                         layer.visible = !layer.visible;
                         syncCanvasDOMOrder();
-                        renderLayersUI();
+                        renderLayersUI({ reuseThumbs: true });
                         scheduleAutoSave();
                     });
 
                     const thumbWrapper = document.createElement('div');
-                    thumbWrapper.className = `w-9 h-9 rounded-lg checkerboard overflow-hidden shrink-0 border flex items-center justify-center ${
+                    thumbWrapper.className = `w-11 h-11 rounded-lg checkerboard overflow-hidden shrink-0 border flex items-center justify-center ${
                         isActive ? 'border-white/30' : 'border-zinc-200'
                     }`;
                     const thumbCanvas = document.createElement('canvas');
@@ -4515,7 +4787,10 @@
                     thumbCanvas.height = 72;
                     thumbCanvas.dataset.thumbLayerId = layer.id;
                     thumbCanvas.className = 'w-full h-full object-contain pointer-events-none';
-                    updateLayerThumbnail(layer, thumbCanvas);
+                    thumbCanvas._layer = layer;
+                    const oldThumb = oldThumbs.get(layer);
+                    if (oldThumb) thumbCanvas.getContext('2d').drawImage(oldThumb, 0, 0);
+                    else updateLayerThumbnail(layer, thumbCanvas);
                     thumbWrapper.appendChild(thumbCanvas);
 
                     const nameSpan = document.createElement('span');
@@ -4575,7 +4850,22 @@
                     });
 
                     controls.append(delBtn);
-                    item.append(dragGrip, visBtn, thumbWrapper, nameSpan, controls);
+                    // Sin nombre visible: la miniatura lo muestra al pasar el ratón
+                    item.title = layer.name;
+                    thumbWrapper.title = layer.name;
+                    const spacer = document.createElement('div');
+                    spacer.className = 'flex-1 min-w-0 flex items-center gap-1';
+                    const kind = layerKind(layer);
+                    if (kind) {
+                        const badge = document.createElement('span');
+                        badge.className = `layer-kind ${isActive ? 'on' : ''}`;
+                        badge.title = kind === 'text' ? 'Capa de texto' : 'Capa de imagen';
+                        badge.innerHTML = kind === 'text'
+                            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>'
+                            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>';
+                        spacer.appendChild(badge);
+                    }
+                    item.append(dragGrip, visBtn, thumbWrapper, spacer, controls);
                     layersList.appendChild(item);
                 }
                 syncLayerOpacityUI();
@@ -5954,6 +6244,50 @@
                 strokeBox = boxUnion(strokeBox, boxUnion(gb, newBake));
             }
 
+            // ===== Dureza (pincel y borrador): 100% = borde nítido; menos = borde difuminado =====
+            // El trazo se dibuja un poco más delgado y se suaviza con desenfoque gaussiano,
+            // así el diámetro visible se mantiene parecido al tamaño elegido.
+            const CTX_FILTER_OK = (() => { try { const c = document.createElement('canvas').getContext('2d'); c.filter = 'blur(2px)'; return c.filter === 'blur(2px)'; } catch (e) { return false; } })();
+            function hardnessParams(cfg, toolName) {
+                if (toolName !== 'brush' && toolName !== 'eraser') return null;
+                const h = cfg && Number.isFinite(cfg.hardness) ? Math.max(0, Math.min(1, cfg.hardness)) : 1;
+                if (h >= 0.995) return null;
+                const soft = 1 - h;
+                const size = Math.max(1, cfg.size || 1);
+                return { sizeMul: 1 - soft * 0.3, blur: Math.max(0.4, size * soft * 0.25) };
+            }
+            function hardnessSizedCfg(cfg, hp) {
+                return hp ? { ...cfg, size: Math.max(0.5, cfg.size * hp.sizeMul) } : cfg;
+            }
+            // Dibuja `src` (recorte r) sobre ctx aplicando el desenfoque de la dureza.
+            // Sin soporte de ctx.filter (Safari antiguo) usa una sombra desplazada como desenfoque.
+            function drawSoftened(ctx, src, r, blur, colorHex, dx = r.x, dy = r.y) {
+                if (CTX_FILTER_OK) {
+                    ctx.filter = `blur(${blur}px)`;
+                    ctx.drawImage(src, r.x, r.y, r.w, r.h, dx, dy, r.w, r.h);
+                    ctx.filter = 'none';
+                    return;
+                }
+                const OFF = 100000;
+                ctx.shadowColor = colorHex || '#000000';
+                ctx.shadowBlur = blur * 2;
+                ctx.shadowOffsetX = OFF;
+                ctx.drawImage(src, r.x, r.y, r.w, r.h, dx - OFF, dy, r.w, r.h);
+                ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0;
+            }
+            // Vista previa en vivo: desenfoque CSS sobre el lienzo del trazo (en px CSS)
+            let strokeFilterApplied = '';
+            function setStrokeCanvasSoftness(blurCanvasPx) {
+                let v = '';
+                if (blurCanvasPx > 0) {
+                    const scale = (strokeCanvas.clientWidth || strokeCanvas.width) / strokeCanvas.width;
+                    v = `blur(${(blurCanvasPx * scale).toFixed(2)}px)`;
+                }
+                if (v === strokeFilterApplied) return;
+                strokeFilterApplied = v;
+                strokeCanvas.style.filter = v;
+            }
+
             let strokeOpacityApplied = null;
             function setStrokeCanvasOpacity(v) {
                 if (strokeOpacityApplied === v) return;
@@ -5967,7 +6301,10 @@
                     return;
                 }
 
-                const cfg = getCurrentToolConfig();
+                const baseCfg = getCurrentToolConfig();
+                const hp = hardnessParams(baseCfg, state.tool);
+                const cfg = hardnessSizedCfg(baseCfg, hp);
+                setStrokeCanvasSoftness(hp ? hp.blur : 0);
                 const isEraser = state.tool === 'eraser';
                 const drawColor = isEraser ? '#ffffff' : state.color;
 
@@ -5993,7 +6330,9 @@
             function commitStrokeToActiveLayer() {
                 const layer = getActiveLayer();
                 const cfg = getCurrentToolConfig();
-                const rect = clampBox(strokeBox, strokeCanvas.width, strokeCanvas.height);
+                const hp = hardnessParams(cfg, state.tool);
+                const bpad = hp ? Math.ceil(hp.blur * 3) + 2 : 0;
+                const rect = clampBox(strokeBox && bpad ? { x0: strokeBox.x0 - bpad, y0: strokeBox.y0 - bpad, x1: strokeBox.x1 + bpad, y1: strokeBox.y1 + bpad } : strokeBox, strokeCanvas.width, strokeCanvas.height);
                 let result = null;
 
                 if (layer && layer.visible && state.strokePoints.length > 0) {
@@ -6008,7 +6347,8 @@
                     } else {
                         ctx.globalAlpha = 1;
                     }
-                    ctx.drawImage(strokeCanvas, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
+                    if (hp) drawSoftened(ctx, strokeCanvas, r, hp.blur, isEraser ? '#000000' : state.color);
+                    else ctx.drawImage(strokeCanvas, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
                     ctx.restore();
                     layer.imageData = null; // el trazo modifica los píxeles: la imagen guardada quedaría obsoleta
                     layer.textData = null;
@@ -6019,6 +6359,7 @@
                 else strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
                 clearBake();
                 setStrokeCanvasOpacity(1);
+                setStrokeCanvasSoftness(0);
                 state.strokePoints = [];
                 roundRenderIndex = 0;
                 liveBox = null;
@@ -6085,24 +6426,42 @@
             }
 
             // Mismo motor de pincel que el trazo normal, con los parámetros congelados del trazo
+            let wgSoftTmp = null;
             function wgDrawStroke(ctx, st, f) {
                 const pts = wgFramePoints(st, f);
                 if (!pts.length) return;
-                const cfg = st.cfg;
+                const isErase = st.kind === 'erase';
+                const hp = hardnessParams(st.cfg, isErase ? 'eraser' : 'brush');
+                const cfg = hardnessSizedCfg(st.cfg, hp);
+                const isClassic = isErase || (cfg.engine === 'classic' && (cfg.style || 'solid') === 'solid');
+                const paint = (c) => {
+                    const col = isErase ? '#000000' : st.color;
+                    if (isClassic) {
+                        if (cfg.tip === 'tapered') renderTaperedPath(c, pts, cfg.size, cfg.taper, col);
+                        else renderRoundPath(c, pts, cfg.size, col);
+                    } else {
+                        renderStampStroke(c, pts, cfg, col, null);
+                    }
+                };
                 ctx.save();
-                if (st.kind === 'erase') {
-                    ctx.globalCompositeOperation = 'destination-out';
-                    ctx.globalAlpha = cfg.opacity !== undefined ? cfg.opacity : 1;
-                    if (cfg.tip === 'tapered') renderTaperedPath(ctx, pts, cfg.size, cfg.taper, '#000000');
-                    else renderRoundPath(ctx, pts, cfg.size, '#000000');
-                } else if (cfg.engine === 'classic' && (cfg.style || 'solid') === 'solid') {
-                    ctx.globalAlpha = cfg.opacity;
-                    if (cfg.tip === 'tapered') renderTaperedPath(ctx, pts, cfg.size, cfg.taper, st.color);
-                    else renderRoundPath(ctx, pts, cfg.size, st.color);
-                } else {
-                    ctx.globalAlpha = 1;
-                    renderStampStroke(ctx, pts, cfg, st.color, null);
-                }
+                if (isErase) ctx.globalCompositeOperation = 'destination-out';
+                ctx.globalAlpha = isErase ? (cfg.opacity !== undefined ? cfg.opacity : 1) : (isClassic ? cfg.opacity : 1);
+                if (!hp) { paint(ctx); ctx.restore(); return; }
+                // Dureza: el trazo se pinta nítido en un lienzo temporal (solo su recuadro) y se pega desenfocado
+                const pad = Math.ceil(st.cfg.size * 1.5 + hp.blur * 3 + 4);
+                let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+                for (const p of pts) { if (p.x < x0) x0 = p.x; if (p.y < y0) y0 = p.y; if (p.x > x1) x1 = p.x; if (p.y > y1) y1 = p.y; }
+                const r = clampBox({ x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad }, ctx.canvas.width, ctx.canvas.height);
+                if (!r) { ctx.restore(); return; }
+                wgSoftTmp = ensureTaperCanvas(wgSoftTmp, Math.max(r.w, wgSoftTmp ? wgSoftTmp.canvas.width : 0), Math.max(r.h, wgSoftTmp ? wgSoftTmp.canvas.height : 0));
+                const t = wgSoftTmp.ctx;
+                t.setTransform(1, 0, 0, 1, 0, 0);
+                t.clearRect(0, 0, r.w, r.h);
+                t.globalAlpha = 1;
+                t.translate(-r.x, -r.y);
+                paint(t);
+                t.setTransform(1, 0, 0, 1, 0, 0);
+                drawSoftened(ctx, wgSoftTmp.canvas, { x: 0, y: 0, w: r.w, h: r.h }, hp.blur, isErase ? '#000000' : st.color, r.x, r.y);
                 ctx.restore();
             }
 
@@ -6225,6 +6584,7 @@
                 strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
                 clearBake();
                 setStrokeCanvasOpacity(1);
+                setStrokeCanvasSoftness(0);
                 state.strokePoints = [];
                 roundRenderIndex = 0;
                 liveBox = null;
@@ -6274,8 +6634,25 @@
                 pos.pressure = f.val;
             }
 
+            // Aviso (una vez por capa) al empezar a dibujar sobre una capa de imagen o de texto
+            let warnedLayerId = null;
+            function warnSpecialLayerDraw() {
+                const DRAW_TOOLS = ['brush', 'eraser', 'smudge', 'mixer', 'bucket', 'gradient', 'shapes'];
+                if (!DRAW_TOOLS.includes(state.tool)) return;
+                if (state.tool === 'brush' && state.wigglyMode) return;   // los trazos con movimiento no alteran la capa
+                const layer = getActiveLayer();
+                const kind = layerKind(layer);
+                if (!kind) { warnedLayerId = null; return; }
+                if (warnedLayerId === layer.id) return;
+                warnedLayerId = layer.id;
+                showToast(kind === 'text'
+                    ? 'Estás dibujando en una capa de TEXTO: el texto dejará de ser editable. Crea una capa nueva para conservarlo.'
+                    : 'Estás dibujando sobre una capa de IMAGEN. Crea una capa nueva si no quieres modificarla.', 4200);
+            }
+
             function startDrawing(e) {
                 if (state.transform.active) return;
+                if (e.pointerType === 'mouse' && e.button === 2) return;   // el clic derecho no dibuja
 
                 if (state.tool === 'pan' || state.spacePanTemp || e.button === 1) {
                     state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -6310,6 +6687,7 @@
 
                 if (e.button !== 0 && e.pointerType === 'mouse') return;
 
+                warnSpecialLayerDraw();
                 if (isPixelTool(state.tool)) { pixelToolDown(e); return; }
 
                 const layer = getActiveLayer();
@@ -6363,7 +6741,7 @@
                         const curMid = getTouchMidpoint(pts[0], pts[1]);
 
                         const scaleFactor = curDist / state.gestureStart.dist;
-                        state.zoom = Math.max(0.35, Math.min(4.5, state.gestureStart.zoom * scaleFactor));
+                        state.zoom = Math.max(0.35, Math.min(6.0, state.gestureStart.zoom * scaleFactor));
                         state.rotation = state.gestureStart.rotation + (curAngle - state.gestureStart.angle);
                         state.panX = state.gestureStart.panX + (curMid.x - state.gestureStart.mid.x);
                         state.panY = state.gestureStart.panY + (curMid.y - state.gestureStart.mid.y);
@@ -8699,6 +9077,7 @@
                     fadeEnds: cfg.fadeEnds,
                     jitter: cfg.jitter,
                     scaleJitter: cfg.scaleJitter,
+                    hardness: Number.isFinite(cfg.hardness) ? cfg.hardness : 1,
                     builtIn: false
                 };
                 state.brushPresets.push(newPreset);
@@ -8741,6 +9120,7 @@
                     secondaryToolbar.classList.add('max-w-[400px]', 'sm:max-w-[480px]', 'px-2', 'py-1.5');
                     secondaryToolbar.classList.remove('w-fit', 'px-1.5', 'py-1');
                 }
+                secondaryToolbar.scrollTop = 0;   // al plegar/desplegar, el botón queda siempre en su sitio
                 iconSecondaryChevron.classList.toggle('rotate-180', secondaryCollapsed);
                 btnToggleSecondary.title = secondaryCollapsed ? 'Mostrar barra de funciones' : 'Ocultar barra de funciones';
             });
@@ -8753,20 +9133,20 @@
                     { id: 'btn-toggle-layers-popover', label: 'Capas', icon: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>' },
                     { id: 'btn-undo', label: 'Deshacer', icon: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>' },
                     { id: 'btn-redo', label: 'Rehacer', icon: '<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>' },
+                    { id: 'btn-zoom-in', label: 'Acercar', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>' },
+                    { id: 'btn-zoom-out', label: 'Alejar', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>' },
+                    { id: 'tool-pan', label: 'Mano', icon: '<path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>' },
                     { id: 'tool-brush', label: 'Pincel', icon: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>' },
                     { id: 'tool-eraser', label: 'Borrador', icon: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>' },
-                    { id: 'tool-smudge', label: 'Difuminar', icon: '<path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 14c3-3 6 3 9 0s6 3 9 0"/><path d="M3 20c3-3 6 3 9 0"/>' },
-                    { id: 'tool-mixer', label: 'Mezclar', icon: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>' },
                     { id: 'tool-eyedropper', label: 'Cuentagotas', icon: '<path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>' },
                     { id: 'tool-bucket', label: 'Cubo', icon: '<path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/>' },
+                    { id: 'tool-smudge', label: 'Difuminar', icon: '<path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 14c3-3 6 3 9 0s6 3 9 0"/><path d="M3 20c3-3 6 3 9 0"/>' },
+                    { id: 'tool-mixer', label: 'Mezclar', icon: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>' },
                     { id: 'tool-gradient', label: 'Degradado', icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l6-6"/><path d="M3 15 15 3"/><path d="M3 21 21 3"/><path d="m9 21 12-12"/><path d="m15 21 6-6"/>' },
                     { id: 'tool-shapes', label: 'Formas', icon: '<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/>' },
                     { id: 'tool-text', label: 'Texto', icon: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>' },
-                    { id: 'tool-pan', label: 'Mano', icon: '<path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>' },
                     { id: 'btn-reset-view', label: 'Restablecer vista', icon: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>' },
-                    { id: 'btn-secondary-transform', label: 'Transformar', icon: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>' },
-                    { id: 'btn-zoom-in', label: 'Acercar', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>' },
-                    { id: 'btn-zoom-out', label: 'Alejar', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>' }
+                    { id: 'btn-secondary-transform', label: 'Transformar', icon: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>' }
                 ];
                 const byId = Object.fromEntries(TOOLS.map(t => [t.id, t]));
                 const layer = document.getElementById('tbx-float-layer');
@@ -8774,12 +9154,15 @@
                 const grid = document.getElementById('tbx-grid');
                 const bar = secondaryToolbar;
                 const cfg = { active: {}, floats: {}, groups: {} };
-                TOOLS.forEach(t => cfg.active[t.id] = true);
+                // Desactivadas por defecto (sin preferencia guardada); se activan desde el modal "+"
+                const DEFAULT_OFF = new Set(['tool-mixer', 'tool-gradient', 'tool-shapes', 'tool-text']);
+                TOOLS.forEach(t => cfg.active[t.id] = !DEFAULT_OFF.has(t.id));
 
                 try {
                     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
                     if (saved && typeof saved === 'object') {
-                        TOOLS.forEach(t => { if (saved.active && saved.active[t.id] === false) cfg.active[t.id] = false; });
+                        // Hay preferencia guardada: se respeta lo que el usuario eligió (activo o no)
+                        TOOLS.forEach(t => { if (saved.active && typeof saved.active[t.id] === 'boolean') cfg.active[t.id] = saved.active[t.id]; });
                         if (saved.floats) TOOLS.forEach(t => {
                             const f = saved.floats[t.id];
                             if (f && Number.isFinite(f.x) && Number.isFinite(f.y) && cfg.active[t.id]) cfg.floats[t.id] = { x: f.x, y: f.y };
@@ -8971,7 +9354,7 @@
                 modal.addEventListener('pointerdown', (e) => { if (e.target === modal) closeModal(); });
                 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('tbx-open')) { closeModal(); e.stopPropagation(); } }, true);
                 el('tbx-reset').addEventListener('click', () => {
-                    TOOLS.forEach(t => { dock(t.id, false); cfg.active[t.id] = true; el(t.id).classList.remove('tbx-off'); });
+                    TOOLS.forEach(t => { dock(t.id, false); cfg.active[t.id] = !DEFAULT_OFF.has(t.id); el(t.id).classList.toggle('tbx-off', !cfg.active[t.id]); });
                     refreshSeps(); save(); renderGrid();
                 });
 
@@ -9321,7 +9704,16 @@
             // Eventos del Panel de Capas y Configuración de Herramientas
             document.getElementById('btn-add-layer').addEventListener('click', () => {
                 const beforeSnap = captureLayersSnapshot();
+                const selIdx = state.layers.findIndex(l => l.id === state.activeLayerId);
                 const layer = createLayer();
+                // Se coloca justo encima de la capa seleccionada (no siempre arriba del todo)
+                if (selIdx >= 0 && selIdx < state.layers.length - 2) {
+                    state.layers.splice(state.layers.indexOf(layer), 1);
+                    state.layers.splice(selIdx + 1, 0, layer);
+                    state.activeLayerId = layer.id;
+                    syncCanvasDOMOrder();
+                    renderLayersUI({ reuseThumbs: true });
+                }
                 pushLayersHistorySnapshot(beforeSnap);
                 showToast(`"${layer.name}" creada`);
             });
@@ -9336,7 +9728,7 @@
                 layer.opacity = val;
                 layer.canvas.style.opacity = val;
                 layerOpacityVal.textContent = `${Math.round(val * 100)}%`;
-                refreshActiveLayerThumbnail();
+                queueLayerThumb(layer.id);   // una sola miniatura por frame aunque el slider dispare muchos eventos
                 scheduleAutoSave();
             });
 
@@ -9358,17 +9750,17 @@
             btnClearAll.addEventListener('click', () => {
                 if (!state.confirmClearAll) {
                     state.confirmClearAll = true;
-                    btnClearAll.textContent = '¿Seguro?';
+                    btnClearAll.querySelector('.lp-txt').textContent = '¿Seguro?'; btnClearAll.classList.add('lp-confirm');
                     btnClearAll.classList.add('bg-red-600', 'text-white', 'border-red-600');
                     setTimeout(() => {
                         state.confirmClearAll = false;
-                        btnClearAll.textContent = 'Reiniciar';
+                        btnClearAll.querySelector('.lp-txt').textContent = 'Reiniciar'; btnClearAll.classList.remove('lp-confirm');
                         btnClearAll.classList.remove('bg-red-600', 'text-white', 'border-red-600');
                     }, 2500);
                     return;
                 }
                 state.confirmClearAll = false;
-                btnClearAll.textContent = 'Reiniciar';
+                btnClearAll.querySelector('.lp-txt').textContent = 'Reiniciar'; btnClearAll.classList.remove('lp-confirm');
                 btnClearAll.classList.remove('bg-red-600', 'text-white', 'border-red-600');
 
                 const beforeSnap = captureLayersSnapshot();
@@ -9609,7 +10001,7 @@
             });
             document.getElementById('apply-canvas-size').addEventListener('click', () => csConfirm(csSelectedKey));
 
-            function buildCompositeExportCanvas() {
+            function buildCompositeExportCanvas(wgFrameIndex) {
                 if (state.transform.active) finishImageTransform(true);
 
                 const exportCanvas = document.createElement('canvas');
@@ -9622,7 +10014,7 @@
                         exportCtx.save();
                         exportCtx.globalAlpha = layer.opacity !== undefined ? layer.opacity : 1;
                         exportCtx.drawImage(layer.canvas, 0, 0);
-                        wgDrawLayerOn(exportCtx, layer, exportCanvas.width, exportCanvas.height);
+                        wgDrawLayerOn(exportCtx, layer, exportCanvas.width, exportCanvas.height, wgFrameIndex === undefined ? wgFrame : wgFrameIndex);
                         exportCtx.restore();
                     }
                 });
@@ -9636,6 +10028,7 @@
             document.getElementById('btn-download').addEventListener('click', (e) => {
                 e.stopPropagation();
                 updateTimelapseBadge();
+                syncAnimExportButtons();
                 downloadDropdown.classList.toggle('hidden');
             });
 
@@ -9644,6 +10037,181 @@
                     closeDownloadDropdown();
                 }
             });
+
+            // ===================== EXPORTAR ANIMACIÓN (trazos con movimiento): GIF y video =====================
+            const hasWigglyContent = () => state.layers.some(l => l.visible && l.wigglyStrokes && l.wigglyStrokes.some(s => s.kind !== 'erase'));
+
+            // Cuadro f de la animación, sobre blanco y escalado (máx. maxSide px)
+            function buildAnimFrame(f, maxSide) {
+                const src = buildCompositeExportCanvas(f);
+                const k = Math.min(1, maxSide / Math.max(src.width, src.height));
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(src.width * k));
+                c.height = Math.max(1, Math.round(src.height * k));
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, c.width, c.height);
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(src, 0, 0, c.width, c.height);
+                return c;
+            }
+
+            // Codificador GIF89a (paleta global de 256 colores + LZW), sin librerías
+            function encodeGIF(frames, delayCs) {
+                const w = frames[0].width, h = frames[0].height;
+                // 1) Paleta: histograma 5-5-5 de todos los cuadros → los 256 tonos más usados (promediados)
+                const cnt = new Uint32Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
+                const datas = frames.map(f => f.getContext('2d').getImageData(0, 0, w, h).data);
+                datas.forEach(d => {
+                    for (let i = 0; i < d.length; i += 4) {
+                        const key = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3);
+                        cnt[key]++; sr[key] += d[i]; sg[key] += d[i + 1]; sb[key] += d[i + 2];
+                    }
+                });
+                const used = [];
+                for (let k = 0; k < 32768; k++) if (cnt[k]) used.push(k);
+                used.sort((a, b) => cnt[b] - cnt[a]);
+                const pal = used.slice(0, 256).map(k => [Math.round(sr[k] / cnt[k]), Math.round(sg[k] / cnt[k]), Math.round(sb[k] / cnt[k])]);
+                while (pal.length < 256) pal.push([0, 0, 0]);
+                const map = new Int16Array(32768).fill(-1);
+                const nearest = (key) => {
+                    let m = map[key];
+                    if (m >= 0) return m;
+                    const r = ((key >> 10) << 3) + 4, g = (((key >> 5) & 31) << 3) + 4, b = ((key & 31) << 3) + 4;
+                    let best = 0, bd = Infinity;
+                    for (let i = 0; i < 256; i++) {
+                        const p = pal[i], dr = p[0] - r, dg = p[1] - g, db = p[2] - b, dd = dr * dr * 3 + dg * dg * 4 + db * db * 2;
+                        if (dd < bd) { bd = dd; best = i; }
+                    }
+                    return (map[key] = best);
+                };
+                // 2) Escritura binaria
+                let buf = new Uint8Array(1 << 20), len = 0;
+                const ensure = (n) => { if (len + n > buf.length) { let nb = new Uint8Array(Math.max(buf.length * 2, len + n)); nb.set(buf.subarray(0, len)); buf = nb; } };
+                const byte = (v) => { ensure(1); buf[len++] = v & 255; };
+                const word = (v) => { byte(v); byte(v >> 8); };
+                const str = (s) => { for (let i = 0; i < s.length; i++) byte(s.charCodeAt(i)); };
+                str('GIF89a'); word(w); word(h); byte(0xF7); byte(0); byte(0);
+                pal.forEach(p => { byte(p[0]); byte(p[1]); byte(p[2]); });
+                byte(0x21); byte(0xFF); byte(11); str('NETSCAPE2.0'); byte(3); byte(1); word(0); byte(0);   // bucle infinito
+                const codes = new Int16Array(4096 * 256), gen = new Uint16Array(4096 * 256);
+                let g = 0;
+                datas.forEach(d => {
+                    byte(0x21); byte(0xF9); byte(4); byte(0x04); word(delayCs); byte(0); byte(0);       // control: retardo
+                    byte(0x2C); word(0); word(0); word(w); word(h); byte(0);                                // descriptor de imagen
+                    const n = w * h, idx = new Uint8Array(n);
+                    for (let i = 0, j = 0; i < n; i++, j += 4) idx[i] = nearest(((d[j] >> 3) << 10) | ((d[j + 1] >> 3) << 5) | (d[j + 2] >> 3));
+                    // LZW
+                    const MIN = 8, CLEAR = 256, EOI = 257;
+                    byte(MIN);
+                    let codeSize = MIN + 1, next = EOI + 1, cur = 0, shift = 0;
+                    const block = new Uint8Array(255); let bl = 0;
+                    const flush = () => { if (bl) { byte(bl); ensure(bl); buf.set(block.subarray(0, bl), len); len += bl; bl = 0; } };
+                    const emit = (code) => { cur |= code << shift; shift += codeSize; while (shift >= 8) { block[bl++] = cur & 255; if (bl === 255) flush(); cur >>>= 8; shift -= 8; } };
+                    if (++g > 65535) { gen.fill(0); g = 1; }
+                    emit(CLEAR);
+                    let prefix = idx[0];
+                    for (let i = 1; i < n; i++) {
+                        const k = idx[i], key = (prefix << 8) | k;
+                        if (gen[key] === g) { prefix = codes[key]; continue; }
+                        emit(prefix);
+                        if (next === 4096) {
+                            emit(CLEAR);
+                            codeSize = MIN + 1; next = EOI + 1;
+                            if (++g > 65535) { gen.fill(0); g = 1; }
+                        } else {
+                            if (next >= (1 << codeSize)) codeSize++;
+                            codes[key] = next++; gen[key] = g;
+                        }
+                        prefix = k;
+                    }
+                    emit(prefix);
+                    emit(EOI);
+                    if (shift > 0) { block[bl++] = cur & 255; if (bl === 255) flush(); }
+                    flush();
+                    byte(0);
+                });
+                byte(0x3B);
+                return new Blob([buf.subarray(0, len)], { type: 'image/gif' });
+            }
+
+            function downloadBlob(blob, name) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = name;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+            }
+
+            let animExportBusy = false;
+            async function exportWigglyGIF() {
+                if (animExportBusy || !hasWigglyContent()) return;
+                animExportBusy = true;
+                showToast('Generando GIF animado…', 60000);
+                await new Promise(r => setTimeout(r, 30));
+                try {
+                    const frames = [];
+                    for (let f = 0; f < WG_FRAMES; f++) { frames.push(buildAnimFrame(f, 1080)); await new Promise(r => setTimeout(r, 0)); }
+                    const blob = encodeGIF(frames, Math.round(WG_INTERVAL / 10));
+                    downloadBlob(blob, `yoshisketch-animado-${Date.now()}.gif`);
+                    showToast('GIF animado descargado');
+                } catch (err) {
+                    showToast('No se pudo crear el GIF');
+                } finally { animExportBusy = false; }
+            }
+
+            async function exportWigglyVideo() {
+                if (animExportBusy || !hasWigglyContent()) return;
+                if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) { showToast('Tu navegador no soporta la exportación de video'); return; }
+                animExportBusy = true;
+                showToast('Grabando video animado…', 60000);
+                try {
+                    const frames = [];
+                    for (let f = 0; f < WG_FRAMES; f++) frames.push(buildAnimFrame(f, 1920));
+                    const rec = document.createElement('canvas');
+                    rec.width = frames[0].width - (frames[0].width % 2);
+                    rec.height = frames[0].height - (frames[0].height % 2);
+                    const rctx = rec.getContext('2d');
+                    rctx.drawImage(frames[0], 0, 0, rec.width, rec.height);
+                    const mimes = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+                    const mime = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+                    const stream = rec.captureStream(30);
+                    const recorder = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 }) : new MediaRecorder(stream, { videoBitsPerSecond: 6000000 });
+                    const chunks = [];
+                    recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+                    const done = new Promise(r => { recorder.onstop = r; });
+                    recorder.start();
+                    const DURATION = 4000;   // 4 s de animación en bucle (≈36 cuadros)
+                    const t0 = performance.now();
+                    let f = 0;
+                    while (performance.now() - t0 < DURATION) {
+                        rctx.drawImage(frames[f % WG_FRAMES], 0, 0, rec.width, rec.height);
+                        f++;
+                        await new Promise(r => setTimeout(r, WG_INTERVAL));
+                    }
+                    recorder.stop();
+                    await done;
+                    const type = recorder.mimeType || mime || 'video/webm';
+                    downloadBlob(new Blob(chunks, { type }), `yoshisketch-animado-${Date.now()}.${type.includes('mp4') ? 'mp4' : 'webm'}`);
+                    showToast('Video animado descargado');
+                } catch (err) {
+                    showToast('No se pudo grabar el video');
+                } finally { animExportBusy = false; }
+            }
+
+            const btnExportGif = document.getElementById('btn-export-gif');
+            const btnExportAnimVideo = document.getElementById('btn-export-anim-video');
+            function syncAnimExportButtons() {
+                const on = hasWigglyContent();
+                [btnExportGif, btnExportAnimVideo].forEach(b => {
+                    b.disabled = !on;
+                    b.classList.toggle('dl-disabled', !on);
+                    b.setAttribute('aria-disabled', String(!on));
+                });
+                document.getElementById('dl-anim-hint').classList.toggle('hidden', on);
+            }
+            btnExportGif.addEventListener('click', () => { closeDownloadDropdown(); exportWigglyGIF(); });
+            btnExportAnimVideo.addEventListener('click', () => { closeDownloadDropdown(); exportWigglyVideo(); });
 
             // Opción 1: Descargar imagen PNG
             btnExportPng.addEventListener('click', () => {
@@ -10076,6 +10644,273 @@
             window.addEventListener('resize', () => {
                 fitCanvasToScreen();
             });
+
+            // Sin menú contextual (clic derecho) sobre el lienzo y el área de trabajo
+            workspace.addEventListener('contextmenu', (e) => {
+                if (e.target.closest && e.target.closest('input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"]')) return;
+                e.preventDefault();
+            });
+
+            // Ayuda del panel compacto: muestra en un recuadro los nombres y descripciones ocultos
+            (() => {
+                const pop = document.getElementById('lp-help-pop');
+                const body = pop.querySelector('.lp-help-body');
+                const btns = [...document.querySelectorAll('[data-lp-help]')];
+                const esc = (t) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+                const LAYERS_HELP = [
+                    ['Nueva capa (+)', 'Crea una capa justo encima de la seleccionada.'],
+                    ['Opacidad', 'El slider superior cambia la transparencia de la capa seleccionada.'],
+                    ['Ojo', 'Muestra u oculta la capa.'],
+                    ['Arrastrar', 'Mantén presionada una capa y muévela para cambiar su orden.'],
+                    ['T / imagen', 'Marca las capas de texto editable y de imagen importada.'],
+                    ['Escoba', 'Limpia el contenido de la capa seleccionada.'],
+                    ['Papelera', 'Reinicia todo el lienzo (pide confirmación).'],
+                    ['✕ en la capa', 'Elimina esa capa.']
+                ];
+                const hiddenAncestor = (el) => !!el.closest('.hidden');
+                function settingsItems() {
+                    const root = document.querySelector('#panel-view-settings > div.overflow-y-auto');
+                    const out = [], seen = new Set();
+                    root.querySelectorAll('label.text-xs, span.block.text-xs, .txp-title, .cs-adv-label > span, #settings-wiggly-group label[for] > span:first-child').forEach(el => {
+                        if (hiddenAncestor(el)) return;
+                        const title = el.textContent.trim();
+                        if (!title || seen.has(title)) return;
+                        seen.add(title);
+                        const grp = el.closest('[id$="-group"], .cs-adv-row, .tx-bar > div') || el.parentElement;
+                        let desc = '';
+                        const p = grp && grp.querySelector('p.text-\\[11px\\], .cs-adv-label em, #settings-wiggly-group label[for] > span + span');
+                        if (p && p !== el) desc = p.textContent.trim();
+                        const opts = grp ? [...grp.querySelectorAll('button:has(> svg) > span')].map(x => x.textContent.trim()).filter(Boolean) : [];
+                        out.push({ title, desc, opts });
+                    });
+                    return out;
+                }
+                function render() {
+                    const isSettings = state.panelView === 'settings';
+                    const items = isSettings ? settingsItems() : LAYERS_HELP.map(([title, desc]) => ({ title, desc, opts: [] }));
+                    body.innerHTML = items.length ? items.map(it => `<div class="lp-help-item"><b>${esc(it.title)}</b>${it.desc ? `<span>${esc(it.desc)}</span>` : ''}${it.opts.length ? `<i>${esc(it.opts.join(' · '))}</i>` : ''}</div>`).join('') : '<div class="lp-help-item"><span>Sin opciones para esta herramienta.</span></div>';
+                    pop.querySelector('.lp-help-head span').textContent = isSettings ? `Guía · ${document.getElementById('settings-tool-title').textContent.trim()}` : 'Guía · Capas';
+                }
+                const close = () => { pop.classList.add('hidden'); btns.forEach(b => b.classList.remove('on')); };
+                btns.forEach(b => b.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (!pop.classList.contains('hidden')) { close(); return; }
+                    render();
+                    pop.classList.remove('hidden');
+                    btns.forEach(x => x.classList.add('on'));
+                }));
+                pop.querySelector('.lp-help-x').addEventListener('click', close);
+                document.addEventListener('pointerdown', (e) => { if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('[data-lp-help]')) close(); }, true);
+                window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.classList.contains('hidden')) close(); });
+                // Se cierra al cambiar de vista, de herramienta o al cerrar el panel
+                new MutationObserver(close).observe(document.getElementById('panel-view-settings'), { attributes: true, attributeFilter: ['class'] });
+                new MutationObserver(() => { if (layersPanel.classList.contains('hidden')) close(); }).observe(layersPanel, { attributes: true, attributeFilter: ['class'] });
+            })();
+
+            // Botones Subir / Bajar de la barra vertical
+            (() => {
+                const bar = document.getElementById('secondary-toolbar');
+                const up = document.getElementById('tb-nav-up');
+                const down = document.getElementById('tb-nav-down');
+                const STEP = 120;
+                let raf = 0;
+                function update() {
+                    raf = 0;
+                    const collapsed = bar.classList.contains('w-fit');
+                    const overflow = bar.scrollHeight - bar.clientHeight > 2;
+                    const hide = collapsed || !overflow;           // sin nada que recorrer: no se muestran
+                    up.classList.toggle('tb-hide', hide);
+                    down.classList.toggle('tb-hide', hide);
+                    const atTop = bar.scrollTop <= 0;
+                    const atEnd = bar.scrollTop + bar.clientHeight >= bar.scrollHeight - 2;
+                    up.disabled = atTop;
+                    down.disabled = atEnd;
+                    up.classList.toggle('tb-more', !atTop);         // rebote cuando hay herramientas ocultas
+                    down.classList.toggle('tb-more', !atEnd);
+                }
+                const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
+                up.addEventListener('click', () => bar.scrollBy({ top: -STEP, behavior: 'smooth' }));
+                down.addEventListener('click', () => bar.scrollBy({ top: STEP, behavior: 'smooth' }));
+                bar.addEventListener('scroll', schedule, { passive: true });
+                window.addEventListener('resize', schedule);
+                new ResizeObserver(schedule).observe(bar);
+                new MutationObserver(schedule).observe(bar, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+                update();
+            })();
+
+            // Barra vertical: "+" queda fijo justo encima del botón de plegar cuando la columna se desplaza
+            (() => {
+                const bar = document.getElementById('secondary-toolbar');
+                const collapse = document.getElementById('btn-toggle-secondary');
+                const sync = () => {
+                    const add = document.getElementById('btn-toolbar-customize');
+                    if (!add || !collapse.offsetHeight) return;
+                    // Distancia real entre el inicio del botón de plegar y el final del "+" (incluye separador y huecos)
+                    const gap = collapse.offsetTop - (add.offsetTop + add.offsetHeight);
+                    bar.style.setProperty('--tb-collapse-h', Math.max(0, collapse.offsetHeight + gap) + 'px');
+                };
+                new ResizeObserver(sync).observe(bar);
+                new MutationObserver(sync).observe(bar, { childList: true, subtree: false, attributes: true, attributeFilter: ['class'] });
+                window.addEventListener('resize', sync);
+                sync();
+            })();
+
+            // ===================== PANEL FLOTANTE ARRASTRABLE (Capas / Configuración) =====================
+            (() => {
+                const KEY = 'yoshisketch.panelPos.v1';
+                const MARGIN = 8;
+                const panel = layersPanel;
+                const resetBtn = panel.querySelector('.lp-reset');
+                // Nunca inicia arrastre sobre controles (sliders, números, texto, botones, capas reordenables…)
+                const NO_DRAG = 'button, input, select, textarea, label, a, canvas, svg.tx-marq, [contenteditable], [data-editable-value], [draggable="true"], [role="button"], [role="option"], [tabindex], .cursor-pointer, #layers-list, .txb-field, .txb-ref, .txp-seg, .cs-adv-mini';
+                let pos = null;
+                try {
+                    const p = JSON.parse(localStorage.getItem(KEY) || 'null');
+                    if (p && Number.isFinite(p.left) && Number.isFinite(p.top)) pos = p;
+                } catch (e) {}
+
+                const save = () => { try { pos ? localStorage.setItem(KEY, JSON.stringify(pos)) : localStorage.removeItem(KEY); } catch (e) {} };
+                function clamp(left, top) {
+                    const r = panel.getBoundingClientRect();
+                    const w = r.width || 300, h = Math.min(r.height || 200, window.innerHeight - MARGIN * 2);
+                    return {
+                        left: Math.round(Math.min(Math.max(MARGIN, left), Math.max(MARGIN, window.innerWidth - w - MARGIN))),
+                        top: Math.round(Math.min(Math.max(MARGIN, top), Math.max(MARGIN, window.innerHeight - h - MARGIN)))
+                    };
+                }
+                function apply() {
+                    if (pos) {
+                        if (!panel.classList.contains('lp-floating')) panel.classList.add('lp-floating');
+                        const c = clamp(pos.left, pos.top);   // se ajusta a la ventana sin perder la posición elegida
+                        panel.style.left = c.left + 'px';
+                        panel.style.top = c.top + 'px';
+                    } else {
+                        panel.classList.remove('lp-floating');
+                        panel.style.left = '';
+                        panel.style.top = '';
+                    }
+                    resetBtn.hidden = !pos && !panel.classList.contains('lp-sized');
+                }
+                function resetPanelPosition() { pos = null; save(); apply(); size = null; try { localStorage.removeItem('yoshisketch.panelSize.v1'); } catch (e) {} panel.classList.remove('lp-sized'); panel.style.width = ''; panel.style.height = ''; resetBtn.hidden = true; }
+
+                function isGrabZone(e) {
+                    const t = e.target;
+                    if (!(t instanceof Element) || t.closest(NO_DRAG)) return false;
+                    if (t.closest('.lp-grip, .lp-head')) return true;
+                    // Zonas vacías del cuerpo: solo con ratón o lápiz (en táctil se usan para desplazar el contenido)
+                    return e.pointerType !== 'touch';
+                }
+
+                panel.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0 || !isGrabZone(e)) return;
+                    const pid = e.pointerId, x0 = e.clientX, y0 = e.clientY;
+                    const r0 = panel.getBoundingClientRect();
+                    let dragging = false;
+                    if (e.pointerType !== 'touch') e.preventDefault();   // evita seleccionar texto
+                    const move = (m) => {
+                        if (m.pointerId !== pid) return;
+                        const dx = m.clientX - x0, dy = m.clientY - y0;
+                        if (!dragging) {
+                            if (Math.hypot(dx, dy) < 4) return;
+                            dragging = true;
+                            panel.classList.add('lp-dragging', 'lp-floating');
+                            try { panel.setPointerCapture(pid); } catch (err) {}
+                        }
+                        m.preventDefault();
+                        const c = clamp(r0.left + dx, r0.top + dy);
+                        panel.style.left = c.left + 'px';
+                        panel.style.top = c.top + 'px';
+                    };
+                    const up = (u) => {
+                        if (u.pointerId !== pid) return;
+                        window.removeEventListener('pointermove', move, true);
+                        window.removeEventListener('pointerup', up, true);
+                        window.removeEventListener('pointercancel', up, true);
+                        if (!dragging) return;
+                        panel.classList.remove('lp-dragging');
+                        pos = { left: parseFloat(panel.style.left), top: parseFloat(panel.style.top) };
+                        save();
+                        resetBtn.hidden = false;
+                    };
+                    window.addEventListener('pointermove', move, { capture: true, passive: false });
+                    window.addEventListener('pointerup', up, true);
+                    window.addEventListener('pointercancel', up, true);
+                });
+
+                // Doble clic en el encabezado / asa → posición original
+                panel.addEventListener('dblclick', (e) => {
+                    const t = e.target;
+                    if (t instanceof Element && !t.closest(NO_DRAG) && t.closest('.lp-grip, .lp-head')) resetPanelPosition();
+                });
+                resetBtn.addEventListener('click', (e) => { e.stopPropagation(); resetPanelPosition(); });
+
+                // ---- Redimensionar (esquina inferior derecha) ----
+                const SIZE_KEY = 'yoshisketch.panelSize.v1';
+                const MIN_W = 190, MIN_H = 120;
+                const resizer = panel.querySelector('.lp-resize');
+                let size = null;
+                try {
+                    const z = JSON.parse(localStorage.getItem(SIZE_KEY) || 'null');
+                    if (z && Number.isFinite(z.w) && Number.isFinite(z.h)) size = z;
+                } catch (e) {}
+                const saveSize = () => { try { size ? localStorage.setItem(SIZE_KEY, JSON.stringify(size)) : localStorage.removeItem(SIZE_KEY); } catch (e) {} };
+                function applySize() {
+                    if (!size) {
+                        if (panel.classList.contains('lp-sized')) panel.classList.remove('lp-sized');
+                        panel.style.width = '';
+                        panel.style.height = '';
+                    } else {
+                        const r = panel.getBoundingClientRect();
+                        const left = panel.classList.contains('lp-floating') || !r.width ? (r.left || MARGIN) : r.left;
+                        const top = r.top || MARGIN;
+                        const w = Math.round(Math.max(MIN_W, Math.min(size.w, window.innerWidth - left - MARGIN)));
+                        const h = Math.round(Math.max(MIN_H, Math.min(size.h, window.innerHeight - top - MARGIN)));
+                        if (!panel.classList.contains('lp-sized')) panel.classList.add('lp-sized');   // evita bucles del observador
+                        panel.style.width = w + 'px';
+                        panel.style.height = h + 'px';
+                    }
+                    resetBtn.hidden = !pos && !size;
+                }
+                resizer.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const pid = e.pointerId, x0 = e.clientX, y0 = e.clientY;
+                    const r0 = panel.getBoundingClientRect();
+                    panel.classList.add('lp-resizing', 'lp-sized');
+                    try { resizer.setPointerCapture(pid); } catch (err) {}
+                    const move = (m) => {
+                        if (m.pointerId !== pid) return;
+                        m.preventDefault();
+                        const w = Math.max(MIN_W, Math.min(r0.width + (m.clientX - x0), window.innerWidth - r0.left - MARGIN));
+                        const h = Math.max(MIN_H, Math.min(r0.height + (m.clientY - y0), window.innerHeight - r0.top - MARGIN));
+                        panel.style.width = Math.round(w) + 'px';
+                        panel.style.height = Math.round(h) + 'px';
+                    };
+                    const up = (u) => {
+                        if (u.pointerId !== pid) return;
+                        window.removeEventListener('pointermove', move, true);
+                        window.removeEventListener('pointerup', up, true);
+                        window.removeEventListener('pointercancel', up, true);
+                        panel.classList.remove('lp-resizing');
+                        size = { w: parseFloat(panel.style.width), h: parseFloat(panel.style.height) };
+                        saveSize();
+                        resetBtn.hidden = false;
+                    };
+                    window.addEventListener('pointermove', move, { capture: true, passive: false });
+                    window.addEventListener('pointerup', up, true);
+                    window.addEventListener('pointercancel', up, true);
+                });
+                resizer.addEventListener('dblclick', (e) => { e.stopPropagation(); size = null; saveSize(); applySize(); });
+
+                // Mantenerlo visible al cambiar tamaño de ventana o de contenido (Capas ⇄ Configuración)
+                window.addEventListener('resize', () => { if (pos) apply(); if (size) applySize(); });
+                new ResizeObserver(() => { if (pos && !panel.classList.contains('lp-dragging') && !panel.classList.contains('lp-resizing')) apply(); }).observe(panel);
+                apply();
+                applySize();
+                // Al abrir el panel (estaba oculto) se re-aplica el tamaño guardado
+                new MutationObserver(() => { if (size && !panel.classList.contains('hidden') && !panel.classList.contains('lp-resizing')) applySize(); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+            })();
 
             // ===================== MODO OSCURO =====================
             const THEME_KEY = 'yoshi_theme';
