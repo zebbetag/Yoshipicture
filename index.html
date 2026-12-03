@@ -77,6 +77,9 @@
             touch-action: manipulation;
         }
 
+        /* Miniaturas de borradores: fondo liso gris (sin patrón de transparencia) */
+        .draft-thumb { background-color: #e4e4e7; }
+        [data-theme="dark"] .draft-thumb { background-color: #2c2c32; }
         .checkerboard {
             background-color: #ffffff;
             background-image: 
@@ -3117,7 +3120,7 @@
                     card.className = 'group bg-white border border-zinc-200/90 hover:border-zinc-400 rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col cursor-pointer';
 
                     card.innerHTML = `
-                        <div class="aspect-square bg-zinc-100 checkerboard relative overflow-hidden flex items-center justify-center border-b border-zinc-100">
+                        <div class="draft-thumb aspect-square relative overflow-hidden flex items-center justify-center border-b border-zinc-100">
                             <img src="${draft.thumbnail}" alt="${draft.title}" class="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.02]">
                             <button type="button" data-delete-draft="${draft.id}" title="Eliminar borrador" class="opacity-0 group-hover:opacity-100 focus:opacity-100 absolute top-2.5 right-2.5 p-1.5 rounded-xl bg-white/95 hover:bg-red-50 text-zinc-500 hover:text-red-600 border border-zinc-200 shadow-xs transition-all cursor-pointer">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
