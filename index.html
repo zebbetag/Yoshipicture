@@ -904,6 +904,116 @@
         [data-theme="dark"] .ct-txt span { color: #a1a1aa; }
         [data-theme="dark"] .ct-save:hover, [data-theme="dark"] .ct-close:hover { background: #f4f4f5; color: #18181b; }
         [data-theme="dark"] .ct-close { color: #a1a1aa; }
+        /* ===== Barra de desplazamiento externa (línea punteada + indicador → lupa de cristal) ===== */
+        #settings-scroll { overflow: hidden !important; scrollbar-width: none; overscroll-behavior: contain; }
+        #settings-scroll::-webkit-scrollbar { display: none; }
+        .xs-track { position: fixed; z-index: 31; width: 22px; touch-action: none; display: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .xs-track.show { display: block; }
+        .xs-track.xs-under { z-index: 29; }   /* la de la barra de funciones queda bajo el panel abierto */
+        body.xs-dragging #brush-cursor { display: none !important; }
+        .xs-track::before { content: ''; position: absolute; left: 50%; top: 4px; bottom: 4px; transform: translateX(-1px); border-left: 2px dashed rgba(113,113,122,.42); pointer-events: none; }
+        .xs-track::after { content: ''; position: absolute; left: 50%; top: 4px; width: 2px; height: calc(var(--xs-p, 0px) - 4px); transform: translateX(-1px); border-radius: 2px; background: #3f3f46; opacity: 0; transition: opacity .25s; pointer-events: none; }
+        .xs-track.dragging::after { opacity: .55; }
+        .xs-thumb { position: absolute; left: 50%; top: 16px; width: 11px; height: 32px; border-radius: 4px; transform: translate(-50%, -50%) scaleY(var(--xs-s, 1)); background: #a1a1aa; box-shadow: 0 1px 3px rgba(0,0,0,.18), inset 0 0 0 1px rgba(255,255,255,.35); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+            transition: width .45s cubic-bezier(0.34, 1.56, 0.64, 1), height .45s cubic-bezier(0.34, 1.56, 0.64, 1), transform .35s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s, box-shadow .25s; }
+        .xs-thumb::before { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 12px; transform: translate(-50%, -50%); border-radius: 2px; background: rgba(255,255,255,.7); opacity: 0; transition: opacity .2s; }
+        .xs-thumb:hover { background: #71717a; }
+        .xs-thumb.active { width: 12px; height: 46px; border-radius: 6px; cursor: grabbing; background: #27272a; box-shadow: 0 0 0 5px rgba(63,63,70,.12), 0 6px 16px -4px rgba(0,0,0,.35); transition: width .45s cubic-bezier(0.34, 1.56, 0.64, 1), height .45s cubic-bezier(0.34, 1.56, 0.64, 1), transform .12s ease-out, background .2s, box-shadow .25s; }
+        .xs-thumb.active::before { opacity: 1; }
+        @media (prefers-reduced-motion: reduce) { .xs-thumb { transition-duration: .01s !important; } }
+        [data-theme="dark"] .xs-track::before { border-left-color: rgba(161,161,170,.34); }
+        [data-theme="dark"] .xs-track::after { background: #e4e4e7; }
+        [data-theme="dark"] .xs-thumb { background: #71717a; box-shadow: 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.12); }
+        [data-theme="dark"] .xs-thumb:hover { background: #a1a1aa; }
+        [data-theme="dark"] .xs-thumb.active { background: #f4f4f5; box-shadow: 0 0 0 5px rgba(244,244,245,.12), 0 6px 16px -4px rgba(0,0,0,.6); }
+        [data-theme="dark"] .xs-thumb.active::before { background: rgba(24,24,27,.55); }
+        #brush-presets-list, #flt-body { overflow: hidden !important; scrollbar-width: none; }
+        #brush-presets-list::-webkit-scrollbar, #flt-body::-webkit-scrollbar { display: none; }
+        /* ===== Ventana de referencia ===== */
+        .ref-win { position: fixed; z-index: 42; display: flex; flex-direction: column; min-width: 90px; min-height: 90px; background: #fff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 22px 50px -18px rgba(0,0,0,.4), 0 2px 6px -2px rgba(0,0,0,.1); }
+        .ref-win.hidden { display: none; }
+        .ref-head { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 4px 0 9px; flex: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; border-bottom: 1px solid #f4f4f5; }
+        .ref-head:active { cursor: grabbing; }
+        .ref-ic { width: 14px; height: 14px; color: #71717a; flex: none; }
+        .ref-title { font-size: 11px; font-weight: 600; color: #52525b; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ref-btns { display: flex; gap: 1px; flex: none; }
+        .ref-btns button { width: 22px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: #71717a; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .ref-btns button:hover { background: #f4f4f5; color: #18181b; }
+        #ref-close:hover { background: #ef4444; color: #fff; }
+        .ref-btns svg { width: 13px; height: 13px; }
+        .ref-body { position: relative; flex: 1; min-height: 0; background: #f4f4f5; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 0 0 13px 13px; }
+        .ref-body img { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-select: none; pointer-events: none; }
+        .ref-body.drop { outline: 2px dashed #6366f1; outline-offset: -6px; }
+        .ref-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: transparent; color: #a1a1aa; font-size: 11px; font-weight: 500; cursor: pointer; padding: 8px; }
+        .ref-empty svg { width: 26px; height: 26px; }
+        .ref-empty:hover { color: #18181b; }
+        .ref-empty.hidden, #ref-img.hidden { display: none; }
+        .ref-rz { position: absolute; z-index: 2; touch-action: none; }
+        .ref-rz[data-d="n"] { top: -3px; left: 10px; right: 10px; height: 8px; cursor: ns-resize; }
+        .ref-rz[data-d="s"] { bottom: -3px; left: 10px; right: 10px; height: 8px; cursor: ns-resize; }
+        .ref-rz[data-d="e"] { right: -3px; top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; }
+        .ref-rz[data-d="w"] { left: -3px; top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; }
+        .ref-rz[data-d="ne"] { top: -3px; right: -3px; width: 14px; height: 14px; cursor: nesw-resize; }
+        .ref-rz[data-d="nw"] { top: -3px; left: -3px; width: 14px; height: 14px; cursor: nwse-resize; }
+        .ref-rz[data-d="se"] { bottom: -3px; right: -3px; width: 16px; height: 16px; cursor: nwse-resize; }
+        .ref-rz[data-d="sw"] { bottom: -3px; left: -3px; width: 14px; height: 14px; cursor: nesw-resize; }
+        .ref-rz[data-d="se"]::after { content: ''; position: absolute; right: 6px; bottom: 6px; width: 7px; height: 7px; border-right: 2px solid #a1a1aa; border-bottom: 2px solid #a1a1aa; border-radius: 0 0 2px 0; }
+        /* Minimizada: píldora diminuta */
+        .ref-win.min { min-width: 0; min-height: 0; height: 30px !important; width: auto !important; border-radius: 999px; }
+        .ref-win.min .ref-body, .ref-win.min .ref-rz, .ref-win.min #ref-load, .ref-win.min #ref-max { display: none; }
+        .ref-win.min .ref-head { border-bottom: 0; padding-right: 3px; }
+        .ref-win.min .ref-title { flex: none; }
+        /* Ventana muy pequeña: se ocultan el título y el botón de cargar */
+        .ref-win.tiny .ref-title, .ref-win.tiny .ref-ic, .ref-win.tiny #ref-load { display: none; }
+        .ref-win.tiny .ref-head { padding-left: 3px; justify-content: flex-end; }
+        .ref-win.tiny .ref-btns button { width: 19px; }
+        [data-theme="dark"] .ref-win { background: #1c1c20; border-color: #2e2e34; }
+        [data-theme="dark"] .ref-head { border-color: #26262b; }
+        [data-theme="dark"] .ref-title { color: #d4d4d8; }
+        [data-theme="dark"] .ref-btns button:hover { background: #26262b; color: #f4f4f5; }
+        [data-theme="dark"] .ref-body { background: #121215; }
+        [data-theme="dark"] .ref-empty:hover { color: #f4f4f5; }
+        /* ===== Barra de acciones de capa ===== */
+        .lp-actbar { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-bottom: 1px solid #f4f4f5; background: rgba(250,250,250,.6); }
+        .lp-act { display: inline-flex; align-items: center; gap: 5px; height: 30px; min-width: 30px; padding: 0 7px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: #52525b; cursor: pointer; transition: background .15s, color .15s, border-color .15s; user-select: none; -webkit-user-select: none; touch-action: none; }
+        .lp-act svg { width: 16px; height: 16px; flex: none; }
+        .lp-act:hover { background: #f4f4f5; color: #18181b; }
+        .lp-act[aria-expanded="true"], .lp-act.on { background: #18181b; color: #fff; }
+        .lp-chip { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 76px; overflow: hidden; text-overflow: ellipsis; }
+        #lp-btn-filters, #lp-btn-flip { margin-left: 0; }
+        #lp-btn-flip { margin-left: auto; }
+        .lp-pop { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid #f4f4f5; background: rgba(250,250,250,.6); }
+        .lp-pop.hidden { display: none; }
+        .lp-blend-pop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 8px 10px; max-height: 210px; overflow-y: auto; }
+        .lp-blend-opt { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 8px; border: 0; background: transparent; color: #3f3f46; font-size: 11.5px; text-align: left; cursor: pointer; min-width: 0; }
+        .lp-blend-opt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lp-blend-opt i { width: 14px; height: 14px; border-radius: 4px; flex: none; background: linear-gradient(135deg, #fde68a, #f472b6 55%, #60a5fa); }
+        .lp-blend-opt:hover { background: #f4f4f5; }
+        .lp-blend-opt.on { background: #18181b; color: #fff; }
+        .flt-row label { font-size: 12px; font-weight: 500; color: #3f3f46; }
+        .flt-row output { font-size: 12px; font-weight: 600; color: #18181b; font-variant-numeric: tabular-nums; }
+        [data-theme="dark"] .lp-actbar, [data-theme="dark"] .lp-pop { background: rgba(255,255,255,.03); border-color: #26262b; }
+        [data-theme="dark"] .lp-act { color: #a1a1aa; }
+        [data-theme="dark"] .lp-act:hover { background: #26262b; color: #f4f4f5; }
+        [data-theme="dark"] .lp-act[aria-expanded="true"], [data-theme="dark"] .lp-act.on { background: #f4f4f5; color: #18181b; }
+        [data-theme="dark"] .lp-blend-opt { color: #d4d4d8; }
+        [data-theme="dark"] .lp-blend-opt:hover { background: #26262b; }
+        [data-theme="dark"] .lp-blend-opt.on { background: #f4f4f5; color: #18181b; }
+        [data-theme="dark"] .flt-row label { color: #d4d4d8; }
+        [data-theme="dark"] .flt-row output { color: #f4f4f5; }
+        @container lpanel (max-width: 255px) { .lp-chip { display: none; } .lp-blend-pop { grid-template-columns: 1fr; } }
+        /* ===== Deformar (malla) ===== */
+        #warp-overlay path, #warp-overlay circle { vector-effect: non-scaling-stroke; }
+        #warp-overlay circle { pointer-events: all; cursor: grab; touch-action: none; }
+        #warp-overlay circle:active { cursor: grabbing; }
+        .warp-n { color: #52525b; }
+        .warp-n:hover { background: #f4f4f5; }
+        .warp-n.on { background: #18181b; color: #fff; }
+        [data-theme="dark"] .warp-n { color: #d4d4d8; }
+        [data-theme="dark"] .warp-n.on { background: #f4f4f5; color: #18181b; }
+        /* ===== Guías (simetría / perspectiva) ===== */
+        #guide-overlay line, #guide-overlay path, #guide-overlay circle { vector-effect: non-scaling-stroke; }
+        #canvas-wrapper.has-blend { isolation: isolate; }   /* solo si alguna capa usa un modo de fusión */
         /* ===== Herramienta Selección ===== */
         #sel-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 25; }
         .sel-act { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 8px 9px; border-radius: 10px; border: 1px solid #e4e4e7; background: #fff; color: #3f3f46; font-size: 11.5px; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s, color .15s, border-color .15s, opacity .15s; }
@@ -989,7 +1099,7 @@
             flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: flex-start;
             max-width: none !important; width: auto;
             flex: 1 1 auto; min-height: 0; max-height: none;
-            overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+            overflow: hidden; overscroll-behavior: contain;   /* se recorre solo con la barra externa */
             scrollbar-width: none;
             background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; border-radius: 0 !important;
         }
@@ -1345,9 +1455,6 @@
         <!-- BARRA FLOTANTE SECUNDARIA -->
         <div id="secondary-bar-wrapper" class="absolute top-3 left-3 z-30 flex flex-col items-start pointer-events-none max-w-[calc(100vw-24px)]">
             <div id="tb-shell" class="pointer-events-auto">
-            <button id="tb-nav-up" type="button" class="tb-nav tb-nav-up" title="Ver herramientas de arriba" aria-label="Desplazar herramientas hacia arriba">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg>
-            </button>
             <div id="secondary-toolbar" class="pointer-events-auto flex flex-wrap items-center justify-center gap-1 max-w-[400px] sm:max-w-[480px] bg-white/95 backdrop-blur-xs border border-zinc-200/90 shadow-md rounded-2xl px-2 py-1.5 transition-all duration-200">
                 <!-- Capas -->
                 <button id="btn-toggle-layers-popover" type="button" title="Abrir/Cerrar Capas" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
@@ -1355,6 +1462,25 @@
                         <polygon points="12 2 2 7 12 12 22 7 12 2"/>
                         <polyline points="2 17 12 22 22 17"/>
                         <polyline points="2 12 12 17 22 12"/>
+                    </svg>
+                </button>
+
+                <!-- select -->
+                <button id="tool-select" type="button" title="Selección (L) • Lazo o Pluma mágica • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
+                    <svg id="icon-select-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 22a5 5 0 0 1-2-4"/><path d="M7 16.93c.96.43 1.96.74 2.99.91"/><path d="M3.34 14A6.8 6.8 0 0 1 2 10c0-4.42 4.48-8 10-8s10 3.58 10 8a7.19 7.19 0 0 1-.33 2"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M14.33 22h-.09a.35.35 0 0 1-.24-.32v-10a.34.34 0 0 1 .33-.34c.08 0 .15.03.21.08l7.34 6a.33.33 0 0 1-.21.59h-4.49l-2.57 3.85a.35.35 0 0 1-.28.14z"/>
+                    </svg>
+                    <svg id="icon-select-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+
+                <!-- Transformar -->
+                <button id="btn-secondary-transform" type="button" title="Transformar, deformar y recortar" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2v14a2 2 0 0 0 2 2h14"/>
+                        <path d="M18 22V8a2 2 0 0 0-2-2H2"/>
                     </svg>
                 </button>
 
@@ -1373,35 +1499,6 @@
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 7v6h-6"/>
                         <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
-                    </svg>
-                </button>
-
-                <!-- Lupa Acercar -->
-                <button id="btn-zoom-in" type="button" title="Acercar lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                        <line x1="11" y1="8" x2="11" y2="14"/>
-                        <line x1="8" y1="11" x2="14" y2="11"/>
-                    </svg>
-                </button>
-
-                <!-- Lupa Alejar -->
-                <button id="btn-zoom-out" type="button" title="Alejar lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"/>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                        <line x1="8" y1="11" x2="14" y2="11"/>
-                    </svg>
-                </button>
-
-                <!-- Mano: Mover, hacer zoom y girar lienzo -->
-                <button id="tool-pan" type="button" title="Mover, acercar o girar lienzo (Mano • Barra espaciadora)" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-all cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
-                        <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
-                        <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
-                        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
                     </svg>
                 </button>
 
@@ -1453,14 +1550,34 @@
                     </svg>
                 </button>
 
-                <!-- select -->
-                <button id="tool-select" type="button" title="Selección (L) • Lazo o Pluma mágica • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
-                    <svg id="icon-select-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M7 22a5 5 0 0 1-2-4"/><path d="M7 16.93c.96.43 1.96.74 2.99.91"/><path d="M3.34 14A6.8 6.8 0 0 1 2 10c0-4.42 4.48-8 10-8s10 3.58 10 8a7.19 7.19 0 0 1-.33 2"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M14.33 22h-.09a.35.35 0 0 1-.24-.32v-10a.34.34 0 0 1 .33-.34c.08 0 .15.03.21.08l7.34 6a.33.33 0 0 1-.21.59h-4.49l-2.57 3.85a.35.35 0 0 1-.28.14z"/>
+                <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
+
+                <!-- Mano: Mover, hacer zoom y girar lienzo -->
+                <button id="tool-pan" type="button" title="Mover, acercar o girar lienzo (Mano • Barra espaciadora)" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-all cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
+                        <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
+                        <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
+                        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
                     </svg>
-                    <svg id="icon-select-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </button>
+
+                <!-- Lupa Acercar -->
+                <button id="btn-zoom-in" type="button" title="Acercar lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        <line x1="11" y1="8" x2="11" y2="14"/>
+                        <line x1="8" y1="11" x2="14" y2="11"/>
+                    </svg>
+                </button>
+
+                <!-- Lupa Alejar -->
+                <button id="btn-zoom-out" type="button" title="Alejar lienzo" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        <line x1="8" y1="11" x2="14" y2="11"/>
                     </svg>
                 </button>
 
@@ -1499,6 +1616,12 @@
                     </svg>
                 </button>
 
+                <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
+
+                <button id="btn-reference" type="button" title="Ventana de referencia flotante" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/><path d="M15 3v4M13 5h4"/></svg>
+                </button>
+
                 <!-- shapes -->
                 <button id="tool-shapes" type="button" title="Formas (U) • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
                     <svg id="icon-shapes-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1521,6 +1644,28 @@
                     </svg>
                 </button>
 
+                <!-- symmetry -->
+                <button id="tool-symmetry" type="button" title="Simetría • Espejo, cruz o caleidoscopio • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
+                    <svg id="icon-symmetry-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20" stroke-dasharray="2 2.5"/><path d="M9 6 4 12l5 6"/><path d="m15 6 5 6-5 6"/>
+                    </svg>
+                    <svg id="icon-symmetry-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+
+                <!-- perspective -->
+                <button id="tool-perspective" type="button" title="Guías de perspectiva • 1, 2 o 3 puntos de fuga • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
+                    <svg id="icon-perspective-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12h20"/><path d="M12 12 3 21"/><path d="M12 12l9 9"/><path d="M12 12 6 21"/><path d="m12 12 6 9"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+                    </svg>
+                    <svg id="icon-perspective-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+
                 <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
 
                 <!-- Restablecer vista (Zoom 100% y Rotación 0°) -->
@@ -1528,14 +1673,6 @@
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                         <path d="M3 3v5h5"/>
-                    </svg>
-                </button>
-
-                <!-- Transformar -->
-                <button id="btn-secondary-transform" type="button" title="Transformar, recortar, opacidad e invertir" class="secondary-item p-2 rounded-xl text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 2v14a2 2 0 0 0 2 2h14"/>
-                        <path d="M18 22V8a2 2 0 0 0-2-2H2"/>
                     </svg>
                 </button>
 
@@ -1559,9 +1696,6 @@
                 </button>
             </div>
 
-            <button id="tb-nav-down" type="button" class="tb-nav tb-nav-down" title="Ver más herramientas" aria-label="Desplazar herramientas hacia abajo">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
             </div>
 
             <!-- PANEL FLOTANTE DESPLEGABLE (CAPAS Y CONFIGURACIÓN DE HERRAMIENTAS) -->
@@ -1614,15 +1748,33 @@
                         </div>
                     </div>
 
-                    <div class="px-3.5 py-2 border-b border-zinc-100 bg-zinc-50/60 flex items-center justify-between gap-2.5">
-                        <span class="text-[11px] font-medium text-zinc-500 shrink-0">Opacidad capa</span>
-                        <input type="range" id="layer-opacity-range" min="1" max="100" value="100" class="flex-1">
-                        <span id="layer-opacity-val" class="text-[11px] font-medium text-zinc-700 w-8 text-right tabular-nums">100%</span>
+                    <!-- Barra de acciones de la capa activa (íconos) -->
+                    <div id="lp-actbar" class="lp-actbar">
+                        <button type="button" id="lp-btn-opacity" class="lp-act" title="Opacidad de la capa" aria-label="Opacidad de la capa" aria-expanded="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" fill-opacity=".35"/></svg>
+                            <span id="lp-opacity-chip" class="lp-chip">100%</span>
+                        </button>
+                        <button type="button" id="lp-btn-blend" class="lp-act" title="Modo de fusión" aria-label="Modo de fusión" aria-expanded="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="6"/><circle cx="15" cy="14" r="6"/></svg>
+                            <span id="lp-blend-chip" class="lp-chip">Normal</span>
+                        </button>
+                        <button type="button" id="lp-btn-filters" class="lp-act" title="Filtros rápidos de ajuste" aria-label="Filtros rápidos">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                        </button>
+                        <button type="button" id="lp-btn-flip" class="lp-act" title="Mantén presionado para ver el lienzo en espejo" aria-label="Ver en espejo (mantener)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M8 7 3 12l5 5V7z"/><path d="M16 7l5 5-5 5V7z"/></svg>
+                        </button>
                     </div>
+                    <div id="lp-opacity-pop" class="lp-pop hidden">
+                        <span class="text-[11px] font-medium text-zinc-500 shrink-0">Opacidad</span>
+                        <input type="range" id="layer-opacity-range" min="1" max="100" value="100" class="flex-1 min-w-0">
+                        <span id="layer-opacity-val" class="text-[11px] font-semibold text-zinc-800 w-9 text-right tabular-nums" data-editable-value title="Toca para escribir el valor">100%</span>
+                    </div>
+                    <div id="lp-blend-pop" class="lp-pop lp-blend-pop hidden" role="listbox" aria-label="Modos de fusión"></div>
 
                     <div id="layers-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 max-h-60"></div>
 
-                    <div class="p-2.5 border-t border-zinc-100 bg-zinc-50/50 flex items-center justify-between gap-2">
+                    <div id="lp-footer" class="p-2.5 border-t border-zinc-100 bg-zinc-50/50 flex items-center justify-between gap-2">
                         <button id="btn-clear-layer" type="button" title="Borrar contenido de la capa actual" class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-600 hover:text-zinc-900 text-xs font-medium transition-colors cursor-pointer">
                             <svg class="lp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/></svg>
                             <span class="lp-txt">Limpiar capa</span>
@@ -1631,6 +1783,25 @@
                             <svg class="lp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                             <span class="lp-txt">Reiniciar</span>
                         </button>
+                    </div>
+
+                    <!-- Vista de filtros rápidos (sustituye temporalmente la lista de capas) -->
+                    <div id="lp-filters-view" class="hidden flex-1 flex flex-col overflow-hidden">
+                        <div class="px-3.5 py-2.5 border-b border-zinc-100 flex items-center justify-between gap-2">
+                            <button id="flt-back" type="button" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 text-xs font-medium transition-colors cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                                <span>Volver a capas</span>
+                            </button>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 truncate">Ajustes</span>
+                        </div>
+                        <div class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3.5" id="flt-body">
+                            <p id="flt-layer-name" class="text-[11px] text-zinc-400 truncate"></p>
+                        </div>
+                        <div class="p-2.5 border-t border-zinc-100 bg-zinc-50/50 grid grid-cols-3 gap-2">
+                            <button id="flt-reset" type="button" class="py-1.5 px-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-600 text-xs font-medium transition-colors cursor-pointer" title="Poner todos los ajustes en cero">Reiniciar</button>
+                            <button id="flt-cancel" type="button" class="py-1.5 px-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-600 text-xs font-medium transition-colors cursor-pointer">Cancelar</button>
+                            <button id="flt-apply" type="button" class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors cursor-pointer">Aplicar</button>
+                        </div>
                     </div>
                 </div>
 
@@ -1657,7 +1828,7 @@
                         </div>
                     </div>
 
-                    <div class="flex-1 overflow-y-auto p-3.5 space-y-4 max-h-[60vh]">
+                    <div id="settings-scroll" class="flex-1 overflow-y-auto p-3.5 space-y-4 max-h-[60vh]">
                         <!-- Vista Previa Visual del Trazo con botón + para elegir pinceles -->
                         <div id="settings-preview-group" class="space-y-2">
                             <div class="relative bg-zinc-50 border border-zinc-200/80 rounded-xl p-2 flex items-center justify-center h-20 overflow-hidden">
@@ -1835,6 +2006,111 @@
                                 <button type="button" data-val="fill" class="py-1.5 px-2 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">Relleno</button>
                                 <button type="button" data-val="both" class="py-1.5 px-2 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">Ambos</button>
                             </div>
+                        </div>
+
+                        <!-- ===== Simetría ===== -->
+                        <div id="settings-sym-group" class="hidden px-group space-y-4">
+                            <div class="flex items-center justify-between gap-3">
+                                <label for="sym-on" class="flex flex-col cursor-pointer min-w-0">
+                                    <span class="text-xs font-medium text-zinc-700">Simetría activa</span>
+                                    <span class="text-[11px] text-zinc-400 mt-0.5">El pincel y el borrador se repiten en todos los ejes.</span>
+                                </label>
+                                <label class="cs-adv-mini" title="Simetría activa">
+                                    <input type="checkbox" id="sym-on" role="switch">
+                                    <span class="cs-switch" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div>
+                                <span class="block text-xs font-medium text-zinc-700 mb-2">Modo</span>
+                                <div id="sym-mode-seg" class="grid gap-1 bg-zinc-100 p-1 rounded-xl border border-zinc-200/70 grid-cols-4">
+                                    <button type="button" data-val="vertical" class="flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11.5px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer" title="Vertical (espejo)"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20"/></svg><span>Vertical</span></button>
+                                    <button type="button" data-val="horizontal" class="flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11.5px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer" title="Horizontal"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20"/></svg><span>Horiz.</span></button>
+                                    <button type="button" data-val="cross" class="flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11.5px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer" title="Cruz (4 cuadrantes)"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20"/></svg><span>Cruz</span></button>
+                                    <button type="button" data-val="radial" class="flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11.5px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer" title="Radial / Caleidoscopio"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg><span>Radial</span></button>
+                                </div>
+                            </div>
+                            <div id="sym-radial-opts" class="hidden space-y-3">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label for="sym-axes" class="text-xs font-medium text-zinc-700">Ejes</label>
+                                        <span id="sym-axes-label" class="text-xs font-semibold text-zinc-900 tabular-nums">6</span>
+                                    </div>
+                                    <input type="range" id="sym-axes" min="4" max="12" value="6" class="w-full">
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                <label for="sym-kaleido" class="flex flex-col cursor-pointer min-w-0">
+                                    <span class="text-xs font-medium text-zinc-700">Caleidoscopio</span>
+                                    <span class="text-[11px] text-zinc-400 mt-0.5">Además de girar, refleja cada sector.</span>
+                                </label>
+                                <label class="cs-adv-mini" title="Caleidoscopio">
+                                    <input type="checkbox" id="sym-kaleido" role="switch">
+                                    <span class="cs-switch" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="sym-center" class="sel-act" title="Llevar el eje al centro del lienzo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Centrar</span></button>
+                                <button type="button" id="sym-angle0" class="sel-act" title="Ángulo del eje a 0°"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="sym-angle-label">Ángulo 0°</span></button>
+                            </div>
+                            <p class="text-[11px] text-zinc-400">Con esta herramienta elegida, arrastra en el lienzo para mover el eje; arrastra el punto exterior para girarlo (Mayús: pasos de 15°).</p>
+                        </div>
+
+                        <!-- ===== Perspectiva ===== -->
+                        <div id="settings-persp-group" class="hidden px-group space-y-4">
+                            <div class="flex items-center justify-between gap-3">
+                                <label for="persp-on" class="flex flex-col cursor-pointer min-w-0">
+                                    <span class="text-xs font-medium text-zinc-700">Mostrar guías</span>
+                                    <span class="text-[11px] text-zinc-400 mt-0.5">Líneas de fuga sutiles que no se dibujan en la capa.</span>
+                                </label>
+                                <label class="cs-adv-mini" title="Mostrar guías">
+                                    <input type="checkbox" id="persp-on" role="switch">
+                                    <span class="cs-switch" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div>
+                                <span class="block text-xs font-medium text-zinc-700 mb-2">Puntos de fuga</span>
+                                <div id="persp-mode-seg" class="grid gap-1 bg-zinc-100 p-1 rounded-xl border border-zinc-200/70 grid-cols-3">
+                                    <button type="button" data-val="1" class="flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11.5px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">1 punto</button>
+                                    <button type="button" data-val="2" class="flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11.5px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">2 puntos</button>
+                                    <button type="button" data-val="3" class="flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11.5px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">3 puntos</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <label for="persp-assist" class="flex flex-col cursor-pointer min-w-0">
+                                    <span class="text-xs font-medium text-zinc-700">Asistir trazo</span>
+                                    <span class="text-[11px] text-zinc-400 mt-0.5">Los trazos se enderezan hacia el punto de fuga más cercano.</span>
+                                </label>
+                                <label class="cs-adv-mini" title="Asistir trazo">
+                                    <input type="checkbox" id="persp-assist" role="switch">
+                                    <span class="cs-switch" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label for="persp-density" class="text-xs font-medium text-zinc-700">Líneas por punto</label>
+                                    <span id="persp-density-label" class="text-xs font-semibold text-zinc-900 tabular-nums">24</span>
+                                </div>
+                                <input type="range" id="persp-density" min="8" max="64" step="4" value="24" class="w-full">
+                            </div>
+                            <button type="button" id="persp-reset" class="sel-act w-full" title="Volver a colocar los puntos de fuga"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Restablecer puntos</span></button>
+                            <p class="text-[11px] text-zinc-400">Con esta herramienta elegida, arrastra en el lienzo para mover el punto de fuga más cercano (el horizonte se mueve con él).</p>
+                        </div>
+
+                        <!-- ===== Manita (escritorio) ===== -->
+                        <div id="settings-pan-group" class="hidden px-group space-y-4">
+                            <div>
+                                <span class="block text-xs font-medium text-zinc-700 mb-2">Al arrastrar</span>
+                                <div id="pan-mode-seg" class="grid gap-1 bg-zinc-100 p-1 rounded-xl border border-zinc-200/70 grid-cols-2">
+                                    <button type="button" data-val="pan" class="flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11.5px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg><span>Mover lienzo</span></button>
+                                    <button type="button" data-val="rotate" class="flex items-center justify-center gap-1 py-2 px-1 rounded-lg text-[11.5px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>Rotar lienzo</span></button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-medium text-zinc-700">Ángulo actual</span>
+                                <span id="pan-angle-label" class="text-xs font-semibold text-zinc-900 tabular-nums">0°</span>
+                            </div>
+                            <button type="button" id="pan-reset-angle" class="sel-act w-full" title="Restablecer ángulo 0°"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Restablecer ángulo 0°</span></button>
+                            <p class="text-[11px] text-zinc-400">Rotar solo gira la vista: los píxeles de las capas no cambian. Mayús: pasos de 15°.</p>
                         </div>
 
                         <div id="settings-sel-actions-group" class="hidden px-group">
@@ -2068,6 +2344,9 @@
             <div id="canvas-wrapper" style="touch-action: none;" class="relative checkerboard shadow-lg rounded-lg overflow-hidden border border-zinc-300/80 bg-white origin-center cursor-none shrink-0">
                 <canvas id="active-stroke-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
                 <canvas id="sel-overlay" style="display:none"></canvas>
+                <canvas id="sym-stroke-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20" style="visibility:hidden"></canvas>
+                <svg id="guide-overlay" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:24;overflow:visible;display:none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><g id="g-persp"></g><g id="g-sym"></g></svg>
+                <svg id="warp-overlay" class="absolute inset-0 w-full h-full" style="z-index:31;overflow:visible;display:none;pointer-events:none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"></svg>
             </div>
 
             <!-- Capa interactiva para Transformar / Recortar Imagen o Capa -->
@@ -2088,9 +2367,18 @@
                     <button id="btn-mode-transform" type="button" class="px-2.5 py-1 rounded-xl bg-zinc-900 text-white text-xs font-medium transition-colors cursor-pointer">
                         Transformar
                     </button>
+                    <button id="btn-mode-warp" type="button" class="px-2.5 py-1 rounded-xl text-zinc-600 hover:bg-zinc-100 text-xs font-medium transition-colors cursor-pointer" title="Deformar con una malla de nodos">
+                        Deformar
+                    </button>
                     <button id="btn-mode-crop" type="button" class="px-2.5 py-1 rounded-xl text-zinc-600 hover:bg-zinc-100 text-xs font-medium transition-colors cursor-pointer">
                         Recortar
                     </button>
+                    <div id="warp-opts" class="hidden flex items-center gap-1">
+                        <div class="h-4 w-px bg-zinc-200 mx-0.5"></div>
+                        <button type="button" data-warp-n="3" class="warp-n px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer" title="Malla de 3 × 3 nodos">3×3</button>
+                        <button type="button" data-warp-n="4" class="warp-n px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer" title="Malla de 4 × 4 nodos">4×4</button>
+                        <button type="button" id="warp-reset" class="px-2 py-1 rounded-lg text-zinc-600 hover:bg-zinc-100 text-[11px] font-medium transition-colors cursor-pointer" title="Volver la malla a su forma original">Reiniciar malla</button>
+                    </div>
                     <div class="h-4 w-px bg-zinc-200 mx-0.5"></div>
                     <div class="flex items-center gap-1.5 px-1.5" title="Opacidad">
                         <span class="text-[11px] font-medium text-zinc-500">Opacidad</span>
@@ -2117,6 +2405,30 @@
             </div>
         </div>
     </main>
+
+    <!-- Ventana de referencia flotante -->
+    <div id="ref-win" class="ref-win hidden" role="dialog" aria-label="Imagen de referencia">
+        <div class="ref-head" id="ref-head">
+            <svg class="ref-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/><path d="M15 3v4M13 5h4"/></svg>
+            <span class="ref-title">Referencia</span>
+            <div class="ref-btns">
+                <button type="button" id="ref-load" title="Cargar imagen" aria-label="Cargar imagen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></button>
+                <button type="button" id="ref-min" title="Minimizar" aria-label="Minimizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                <button type="button" id="ref-max" title="Maximizar" aria-label="Maximizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>
+                <button type="button" id="ref-close" title="Cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+        </div>
+        <div class="ref-body" id="ref-body">
+            <img id="ref-img" alt="Imagen de referencia" draggable="false" class="hidden">
+            <button type="button" id="ref-empty" class="ref-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/><path d="M15 3v4M13 5h4"/></svg>
+                <span>Cargar imagen</span>
+            </button>
+        </div>
+        <input type="file" id="ref-file" accept="image/*" class="hidden">
+        <div class="ref-rz" data-d="n"></div><div class="ref-rz" data-d="s"></div><div class="ref-rz" data-d="e"></div><div class="ref-rz" data-d="w"></div>
+        <div class="ref-rz" data-d="ne"></div><div class="ref-rz" data-d="nw"></div><div class="ref-rz" data-d="se"></div><div class="ref-rz" data-d="sw"></div>
+    </div>
 
     <!-- Notificación Flotante Minimalista (Toast) -->
     <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
@@ -2543,7 +2855,7 @@
                 }
             };
 
-            const EXTRA_TOOLS = ['smudge', 'mixer', 'eyedropper', 'bucket', 'gradient', 'shapes', 'text', 'select'];
+            const EXTRA_TOOLS = ['smudge', 'mixer', 'eyedropper', 'bucket', 'gradient', 'shapes', 'text', 'select', 'symmetry', 'perspective'];
             const COLOR_TOOLS = ['brush', 'mixer', 'bucket', 'eyedropper', 'gradient', 'shapes', 'text'];
             const isPixelTool = (t) => EXTRA_TOOLS.includes(t);
             let pxStroke = null;
@@ -2555,6 +2867,8 @@
                 bucket:     { ...PX_BASE, size: 10, opacity: 1, tolerance: 32, tolManual: false, expand: 2, reference: 'layer' },
                 gradient:   { ...PX_BASE, size: 10, opacity: 1, type: 'linear', mode: 'transparent', color2: '#ffffff' },
                 shapes:     { ...PX_BASE, size: 10, opacity: 1, shape: 'rect', mode: 'stroke', strokeW: 6, color2: '#ffffff' },
+                symmetry:   { ...PX_BASE, size: 10, opacity: 1 },
+                perspective:{ ...PX_BASE, size: 10, opacity: 1 },
                 select:     { ...PX_BASE, size: 10, opacity: 1, mode: 'lasso', tolerance: 32, tolManual: false, reference: 'layer' },
                 text:       { ...PX_BASE, size: 10, opacity: 1, font: 'sans', fontSize: 48, bold: false, italic: false, underline: false, strike: false, align: 'left', tracking: 0, leading: 125 }
             });
@@ -2649,6 +2963,9 @@
             const canvasWrapper = document.getElementById('canvas-wrapper');
             const strokeCanvas = document.getElementById('active-stroke-canvas');
             const strokeCtx = strokeCanvas.getContext('2d');
+            // Lienzo de vista previa de la simetría (copias del trazo en todos los ejes)
+            const symCanvas = document.getElementById('sym-stroke-canvas');
+            const symCtx = symCanvas.getContext('2d');
             const layersList = document.getElementById('layers-list');
             const colorPalette = document.getElementById('color-palette');
             const customColorInput = document.getElementById('custom-color');
@@ -2680,6 +2997,7 @@
             const handleRotateLine = document.getElementById('handle-rotate-line');
             const btnModeTransform = document.getElementById('btn-mode-transform');
             const btnModeCrop = document.getElementById('btn-mode-crop');
+            const btnModeWarp = document.getElementById('btn-mode-warp');
             const transformOpacityRange = document.getElementById('transform-opacity-range');
             const transformOpacityVal = document.getElementById('transform-opacity-val');
             const btnFlipH = document.getElementById('btn-flip-h');
@@ -2855,8 +3173,10 @@
 
                 canvasWrapper.style.width = `${zoomedW}px`;
                 canvasWrapper.style.height = `${zoomedH}px`;
-                canvasWrapper.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) rotate(${state.rotation}rad)`;
+                canvasWrapper.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) rotate(${state.rotation}rad)${state.viewFlip ? ' scaleX(-1)' : ''}`;
                 txSyncStage();
+                if (typeof guidesRender === 'function') guidesRender();
+                if (window.__guidesReady && state.transform.active && state.transform.warp) warpRenderOverlay();
 
                 if (state.transform.active) {
                     updateTransformOverlayDOM();
@@ -3140,6 +3460,7 @@
                     if (layer.visible) {
                         tCtx.save();
                         tCtx.globalAlpha = layer.opacity !== undefined ? layer.opacity : 1;
+                        tCtx.globalCompositeOperation = layer.blend || 'source-over';
                         tCtx.drawImage(layer.canvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
                         wgDrawLayerOn(tCtx, layer, thumbCanvas.width, thumbCanvas.height, 0);
                         tCtx.restore();
@@ -3243,7 +3564,9 @@
                     while (job.i < job.layers.length) {
                         const layer = job.layers[job.i++];
                         job.wctx.globalAlpha = layer.opacity !== undefined ? layer.opacity : 1;
+                        job.wctx.globalCompositeOperation = layer.blend || 'source-over';
                         job.wctx.drawImage(layer.canvas, sx, sy, sw, sh, 0, 0, job.w, job.h);
+                        job.wctx.globalCompositeOperation = 'source-over';
                         if (job.hasWiggly) { job.wctx.save(); job.wctx.translate(-job.fx, -job.fy); wgDrawLayerOn(job.wctx, layer, job.fw, job.fh, 0); job.wctx.restore(); }
                         if (deadline && job.i < job.layers.length && deadline.timeRemaining() < 10) return;   // sigue en la próxima pausa
                     }
@@ -3400,6 +3723,7 @@
                             name: l.name,
                             visible: l.visible,
                             opacity: l.opacity !== undefined ? l.opacity : 1,
+                            blend: l.blend || 'source-over',
                             imageData: serializedImageData,
                             textData: l.textData ? { ...l.textData } : null,
                             wigglyStrokes: l.wigglyStrokes && l.wigglyStrokes.length ? l.wigglyStrokes.slice() : []
@@ -3667,6 +3991,8 @@
                     layer.visible = lData.visible !== false;
                     layer.opacity = lData.opacity !== undefined ? lData.opacity : 1;
                     layer.canvas.style.opacity = layer.opacity;
+                    layer.blend = sanitizeBlend(lData.blend);
+                    layer.canvas.style.mixBlendMode = cssBlend(layer.blend);
                     layer.textData = sanitizeTextData(lData.textData);
                     layer.wigglyStrokes = wgSanitize(lData.wigglyStrokes);
                     if (lData.imageData && lData.imageData.imgSrc) {
@@ -3736,24 +4062,30 @@
             }
 
             function setTransformMode(mode) {
-                state.transform.mode = mode;
-                if (mode === 'crop') {
-                    btnModeCrop.classList.add('bg-zinc-900', 'text-white');
-                    btnModeCrop.classList.remove('text-zinc-600', 'hover:bg-zinc-100');
-                    btnModeTransform.classList.remove('bg-zinc-900', 'text-white');
-                    btnModeTransform.classList.add('text-zinc-600', 'hover:bg-zinc-100');
-                    handleRotate.classList.add('hidden');
-                    handleRotateLine.classList.add('hidden');
-                    transformBox.classList.add('border-dashed');
-                } else {
-                    btnModeTransform.classList.add('bg-zinc-900', 'text-white');
-                    btnModeTransform.classList.remove('text-zinc-600', 'hover:bg-zinc-100');
-                    btnModeCrop.classList.remove('bg-zinc-900', 'text-white');
-                    btnModeCrop.classList.add('text-zinc-600', 'hover:bg-zinc-100');
-                    handleRotate.classList.remove('hidden');
-                    handleRotateLine.classList.remove('hidden');
-                    transformBox.classList.remove('border-dashed');
+                const t = state.transform;
+                const prev = t.mode;
+                if (t.active && prev === 'warp' && mode !== 'warp') warpBake();          // la deformación se fija antes de cambiar
+                if (t.active && mode === 'warp' && prev !== 'warp') {
+                    if (t.isText) { showToast('Deformar no está disponible para texto editable'); return; }
+                    warpBegin();
                 }
+                t.mode = mode;
+                const btns = { transform: btnModeTransform, warp: btnModeWarp, crop: btnModeCrop };
+                Object.entries(btns).forEach(([m, b]) => {
+                    const on = m === mode;
+                    b.classList.toggle('bg-zinc-900', on);
+                    b.classList.toggle('text-white', on);
+                    b.classList.toggle('text-zinc-600', !on);
+                    b.classList.toggle('hover:bg-zinc-100', !on);
+                });
+                handleRotate.classList.toggle('hidden', mode !== 'transform');
+                handleRotateLine.classList.toggle('hidden', mode !== 'transform');
+                transformBox.classList.toggle('border-dashed', mode === 'crop');
+                transformBox.classList.toggle('hidden', mode === 'warp');
+                document.getElementById('warp-opts').classList.toggle('hidden', mode !== 'warp');
+                btnFlipH.classList.toggle('hidden', mode === 'warp');
+                warpRenderOverlay();
+                if (t.active) renderTransformPreview();
             }
 
             function drawTransformedImage(ctx, t) {
@@ -3810,7 +4142,7 @@
                 strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
                 if (!state.transform.active) return;
                 if (state.transform.selBase) strokeCtx.drawImage(state.transform.selBase, 0, 0);   // resto de la capa (sin lo seleccionado)
-                drawTransformedImage(strokeCtx, state.transform);
+                drawTransformResult(strokeCtx, state.transform, true);
                 updateTransformOverlayDOM();
             }
 
@@ -3881,6 +4213,7 @@
                         name: l.name,
                         visible: l.visible,
                         opacity: l.opacity !== undefined ? l.opacity : 1,
+                        blend: l.blend || 'source-over',
                         imageData: l.imageData ? { ...l.imageData, crop: { ...l.imageData.crop } } : null,
                         textData: l.textData ? { ...l.textData } : null,
                         wigglyStrokes: (l.wigglyStrokes || []).slice(),
@@ -3935,6 +4268,7 @@
                     layer.name = item.name;
                     layer.visible = item.visible;
                     layer.opacity = item.opacity;
+                    layer.blend = sanitizeBlend(item.blend);
                     layer.imageData = item.imageData ? { ...item.imageData, crop: { ...item.imageData.crop } } : null;
                     layer.textData = item.textData ? { ...item.textData } : null;
                     layer.wigglyStrokes = (item.wigglyStrokes || []).slice();
@@ -4169,8 +4503,10 @@
                     };
                 }
 
+                state.transform.warp = null;
                 syncTransformOpacityUI();
                 setTransformMode('transform');
+                btnModeWarp.classList.toggle('hidden', !!state.transform.isText);
                 renderTransformPreview();
                 txBarSync();
             }
@@ -4233,7 +4569,8 @@
                         tmp.width = state.canvasWidth;
                         tmp.height = state.canvasHeight;
                         if (t.selBase) tmp.getContext('2d').drawImage(t.selBase, 0, 0);
-                        drawTransformedImage(tmp.getContext('2d'), t);
+                        drawTransformResult(tmp.getContext('2d'), t, false);
+                        const wasWarped = !!t.warp;
 
                         if (!layer) {
                             layer = createLayer(`Imagen ${state.layerCounter++}`, false);
@@ -4258,6 +4595,7 @@
                             crop: { ...t.crop }
                         };
                         if (layer.textData) txSyncFromTransform(layer, t);
+                        if (wasWarped) { layer.imageData = null; layer.textData = null; }   // deformada: pasa a ser capa de dibujo
                         if (t.selBase) {
                             // Fragmento de selección: la capa sigue siendo de dibujo y la selección viaja con los píxeles
                             layer.imageData = null;
@@ -4281,6 +4619,12 @@
                     state.transform.isText = false;
                     state.transform.selBase = null;
                     state.transform.selMaskImg = null;
+                    state.transform.warp = null;
+                    state.transform.mode = 'transform';
+                    warpRenderOverlay();
+                    transformBox.classList.remove('hidden');
+                    document.getElementById('warp-opts').classList.add('hidden');
+                    btnFlipH.classList.remove('hidden');
                     btnModeCrop.classList.remove('hidden');
                     transformOverlay.classList.add('hidden');
                     txBarSync();
@@ -5034,7 +5378,7 @@
             // Paneles de Difuminar / Mezclar / Cuentagotas / Cubo (mismo marcado y clases que el resto)
             function syncExtraToolsUI() {
                 const t = state.tool;
-                const extra = isPixelTool(t);
+                const extra = isPixelTool(t) || t === 'pan';
                 const show = (el, on) => el.classList.toggle('hidden', !on);
                 Object.values(pxGroups).forEach(g => show(g, false));
                 document.querySelectorAll('.px-group').forEach(g => show(g, false));
@@ -5042,9 +5386,16 @@
                 show(settingsSizeGroup, !extra || t === 'smudge' || t === 'mixer');
                 show(settingsOpacityGroup, !extra || ['mixer', 'bucket', 'gradient', 'shapes', 'text'].includes(t));
                 if (!extra) return false;
+                if (t === 'pan') {
+                    settingsToolTitle.textContent = 'Mover lienzo';
+                    [settingsStyleGroup, settingsBlurGroup, settingsGrainGroup, settingsTaperGroup, settingsTipGroup, settingsStabilizerGroup, settingsWigglyGroup].forEach(g => show(g, false));
+                    show(document.getElementById('settings-pan-group'), true);
+                    guidesSyncUI();
+                    return true;
+                }
 
                 const cfg = state.toolConfigs[t];
-                const titles = { smudge: 'Difuminar', mixer: 'Mezclar', eyedropper: 'Cuentagotas', bucket: 'Cubo de pintura', gradient: 'Degradado', shapes: 'Formas', text: 'Texto', select: 'Selección' };
+                const titles = { smudge: 'Difuminar', mixer: 'Mezclar', eyedropper: 'Cuentagotas', bucket: 'Cubo de pintura', gradient: 'Degradado', shapes: 'Formas', text: 'Texto', select: 'Selección', symmetry: 'Simetría', perspective: 'Perspectiva' };
                 settingsToolTitle.textContent = titles[t];
                 settingsOpacityTitle.textContent = 'Opacidad';
                 [settingsStyleGroup, settingsBlurGroup, settingsGrainGroup, settingsTaperGroup, settingsTipGroup, settingsStabilizerGroup, settingsWigglyGroup].forEach(g => show(g, false));
@@ -5085,6 +5436,8 @@
                         setRange('expand', cfg.expand, 'px');
                     }
                 }
+                if (t === 'symmetry') { show(document.getElementById('settings-sym-group'), true); guidesSyncUI(); }
+                if (t === 'perspective') { show(document.getElementById('settings-persp-group'), true); guidesSyncUI(); }
                 if (t === 'select') {
                     const seg = document.getElementById('settings-sel-mode-group');
                     show(seg, true);
@@ -5345,7 +5698,7 @@
                 txBarSync();
                 if (toolName !== 'text') txCursorHide();
 
-                if (toolName !== 'pan') {
+                if (toolName !== 'pan' || window.matchMedia('(min-width: 769px)').matches) {
                     if (wasAlreadyActive && allowOpenSettings) {
                         // Interruptor: misma herramienta con su recuadro visible → cerrarlo
                         if (state.panelOpen && state.panelView === 'settings') setPanelOpen(false);
@@ -5357,6 +5710,9 @@
             }
 
             // --- GESTIÓN DE CAPAS ---
+            const BLEND_VALUES = new Set(['source-over', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity']);
+            function sanitizeBlend(v) { return BLEND_VALUES.has(v) ? v : 'source-over'; }
+            function cssBlend(v) { v = sanitizeBlend(v); return v === 'source-over' ? 'normal' : v; }
             function createLayer(customName = null, fillWhite = false) {
                 const id = `layer-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
                 const name = customName || `Capa ${state.layerCounter++}`;
@@ -5412,10 +5768,12 @@
                     layer.canvas.style.zIndex = index + 1;
                     layer.canvas.style.display = layer.visible ? 'block' : 'none';
                     layer.canvas.style.opacity = layer.opacity !== undefined ? layer.opacity : 1;
+                    layer.canvas.style.mixBlendMode = cssBlend(layer.blend);
                     if (!canvasWrapper.contains(layer.canvas)) {
                         canvasWrapper.insertBefore(layer.canvas, strokeCanvas);
                     }
                 });
+                canvasWrapper.classList.toggle('has-blend', state.layers.some(l => l.blend && l.blend !== 'source-over'));
                 wgSync();
                 syncLayerOpacityUI();
             }
@@ -5492,7 +5850,9 @@
                 tctx.globalAlpha = below.opacity !== undefined ? below.opacity : 1;
                 tctx.drawImage(below.canvas, 0, 0);
                 tctx.globalAlpha = top.opacity !== undefined ? top.opacity : 1;
+                tctx.globalCompositeOperation = top.blend || 'source-over';
                 tctx.drawImage(top.canvas, 0, 0);
+                tctx.globalCompositeOperation = 'source-over';
                 below.ctx.save();
                 below.ctx.globalAlpha = 1;
                 below.ctx.globalCompositeOperation = 'copy';
@@ -5791,6 +6151,7 @@
                     layersList.appendChild(item);
                 }
                 syncLayerOpacityUI();
+                if (typeof lpSyncActbar === 'function' && window.__lpReady) lpSyncActbar();
             }
 
             // --- MOTOR DE TRAZADO CLÁSICO Y ESTAMPADO CON CACHÉ EN MEMORIA ---
@@ -7286,6 +7647,7 @@
                 if (v === strokeFilterApplied) return;
                 strokeFilterApplied = v;
                 strokeCanvas.style.filter = v;
+                symCanvas.style.filter = v;
             }
 
             let strokeOpacityApplied = null;
@@ -7293,11 +7655,65 @@
                 if (strokeOpacityApplied === v) return;
                 strokeOpacityApplied = v;
                 strokeCanvas.style.opacity = v;
+                symCanvas.style.opacity = v;
+            }
+
+            // ===== Vista previa REAL del borrador =====
+            // Antes el borrador pintaba blanco en una capa por encima de todo (parecía borrar todas las capas).
+            // Ahora, mientras se borra, la capa activa se sustituye por una copia a la que se le quita el trazo:
+            // solo se ve borrada esa capa y las de abajo se siguen viendo.
+            let erasePrev = null;   // { canvas, ctx, layer }
+            function erasePreviewBegin(layer) {
+                if (erasePrev && erasePrev.layer === layer) return erasePrev;
+                erasePreviewEnd();
+                if (!layer || !layer.visible) return null;
+                const c = document.createElement('canvas');
+                c.width = layer.canvas.width; c.height = layer.canvas.height;
+                const ctx = c.getContext('2d', cqContextOptions());
+                ctx.drawImage(layer.canvas, 0, 0);
+                c.className = layer.canvas.className;
+                c.style.cssText = layer.canvas.style.cssText;
+                c.removeAttribute('data-layer-id');
+                c.style.pointerEvents = 'none';
+                layer.canvas.after(c);
+                layer.canvas.style.visibility = 'hidden';
+                strokeCanvas.style.visibility = 'hidden';
+                symCanvas.style.visibility = 'hidden';
+                erasePrev = { canvas: c, ctx, layer };
+                return erasePrev;
+            }
+            function erasePreviewUpdate(cfg, hp) {
+                const ep = erasePreviewBegin(getActiveLayer());
+                const srcCanvas = symLive ? symCanvas : strokeCanvas;
+                const box = symLive ? symLive.box : strokeBox;
+                if (!ep || !box) return;
+                const pad = hp ? Math.ceil(hp.blur * 3) + 2 : 2;
+                const r = clampBox({ x0: box.x0 - pad, y0: box.y0 - pad, x1: box.x1 + pad, y1: box.y1 + pad }, ep.canvas.width, ep.canvas.height);
+                if (!r) return;
+                const ctx = ep.ctx;
+                ctx.save();
+                ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+                ctx.globalAlpha = 1;
+                ctx.globalCompositeOperation = 'copy';
+                ctx.drawImage(ep.layer.canvas, 0, 0);
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.globalAlpha = cfg.opacity !== undefined ? cfg.opacity : 1;
+                if (hp && CTX_FILTER_OK) ctx.filter = `blur(${hp.blur}px)`;
+                ctx.drawImage(srcCanvas, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
+                ctx.restore();
+            }
+            function erasePreviewEnd() {
+                if (!erasePrev) return;
+                erasePrev.layer.canvas.style.visibility = '';
+                erasePrev.canvas.remove();
+                strokeCanvas.style.visibility = symLive ? 'hidden' : '';
+                erasePrev = null;
             }
 
             function renderActiveStroke() {
                 if (state.strokePoints.length === 0) {
                     strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
+                    erasePreviewEnd();
                     return;
                 }
 
@@ -7317,17 +7733,21 @@
                     } else {
                         renderRoundIncremental(strokeCtx, state.strokePoints, cfg.size, drawColor);
                     }
+                    symAfterRender();
+                    if (isEraser) erasePreviewUpdate(baseCfg, hp);
                     return;
                 }
 
                 setStrokeCanvasOpacity(1);
                 strokeCtx.globalAlpha = 1;
                 renderStampIncremental(strokeCtx, state.strokePoints, cfg, drawColor, getActiveLayer());
+                symAfterRender();
             }
 
             // Confirma el trazo en la capa activa copiando solo su rectángulo.
             // Devuelve los datos para el historial (solo el parche "antes").
             function commitStrokeToActiveLayer() {
+                symBakeIntoStroke();
                 const layer = getActiveLayer();
                 const cfg = getCurrentToolConfig();
                 const hp = hardnessParams(cfg, state.tool);
@@ -7357,6 +7777,8 @@
 
                 if (rect) strokeCtx.clearRect(rect.x, rect.y, rect.w, rect.h);
                 else strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
+                erasePreviewEnd();
+                symEnd();
                 clearBake();
                 setStrokeCanvasOpacity(1);
                 setStrokeCanvasSoftness(0);
@@ -7577,14 +7999,16 @@
                 const layer = getActiveLayer();
                 const pts = state.strokePoints;
                 if (layer && layer.visible && pts.length) {
-                    const st = wgMakeStroke('paint', pts, state.toolConfigs.brush, state.color);
+                    // Con simetría activa se crea un trazo animado por cada eje
+                    const sts = symPointSets(pts).map(set => wgMakeStroke('paint', set, state.toolConfigs.brush, state.color));
                     const before = (layer.wigglyStrokes || []).slice();
-                    layer.wigglyStrokes = before.concat(st);
+                    layer.wigglyStrokes = before.concat(sts);
                     wgSync();
                     pushWigglyHistory(layer.id, before, layer.wigglyStrokes.slice());
                     queueLayerThumb(layer.id);
                 }
                 strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
+                symEnd();
                 clearBake();
                 setStrokeCanvasOpacity(1);
                 setStrokeCanvasSoftness(0);
@@ -7680,6 +8104,13 @@
                         state.gestureStart = null;
                         state.panStartClient = { x: e.clientX, y: e.clientY };
                         state.panStartOffset = { x: state.panX, y: state.panY };
+                        // Manita en modo "Rotar lienzo" (escritorio): el arrastre gira la vista alrededor de su centro
+                        state.rotateDrag = null;
+                        if (state.tool === 'pan' && !state.spacePanTemp && e.button !== 1 && state.panMode === 'rotate' && window.matchMedia('(min-width: 769px)').matches) {
+                            const r = canvasWrapper.getBoundingClientRect();
+                            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+                            state.rotateDrag = { cx, cy, a0: Math.atan2(e.clientY - cy, e.clientX - cx), r0: state.rotation };
+                        }
                         workspace.classList.remove('cursor-grab');
                         canvasWrapper.classList.remove('cursor-grab');
                         workspace.classList.add('cursor-grabbing');
@@ -7708,6 +8139,7 @@
                 strokeBox = null;
                 stampStroker = null;
                 clearBake();
+                erasePreviewEnd();
                 strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
 
                 if (canvasWrapper.setPointerCapture) {
@@ -7718,6 +8150,10 @@
                 const pos = getCanvasCoordinates(e);
                 filterPenPressure(pos, []);
                 state.strokePoints = [pos];
+                // La vista previa del trazo usa el modo de fusión de la capa activa
+                strokeCanvas.style.mixBlendMode = symCanvas.style.mixBlendMode = cssBlend(layer.blend);
+                perspAssistBegin(pos);
+                symBegin();
                 renderActiveStroke();
             }
 
@@ -7752,6 +8188,15 @@
                         return;
                     }
 
+                    if (state.isPanning && state.activePointers.size === 1 && state.rotateDrag) {
+                        const rd = state.rotateDrag;
+                        let ang = rd.r0 + (Math.atan2(e.clientY - rd.cy, e.clientX - rd.cx) - rd.a0);
+                        if (e.shiftKey) ang = Math.round(ang / (Math.PI / 12)) * (Math.PI / 12);
+                        state.rotation = ang;
+                        cachedCanvasCenter = null;
+                        applyCanvasZoom();
+                        return;
+                    }
                     if (state.isPanning && state.activePointers.size === 1) {
                         state.panX = state.panStartOffset.x + (e.clientX - state.panStartClient.x);
                         state.panY = state.panStartOffset.y + (e.clientY - state.panStartClient.y);
@@ -7790,6 +8235,7 @@
                         };
                     }
 
+                    pos = perspAssistPoint(pos);
                     if (Math.hypot(pos.x - prev.x, pos.y - prev.y) >= 0.8) {
                         state.strokePoints.push(pos);
                         needsRender = true;
@@ -7878,7 +8324,7 @@
                     if (committed) {
                         let extra = null;
                         if (wgBefore && erasePts.length) {
-                            wgLayer.wigglyStrokes = wgBefore.concat(wgMakeStroke('erase', erasePts, state.toolConfigs.eraser, '#000000'));
+                            wgLayer.wigglyStrokes = wgBefore.concat(symPointSets(erasePts).map(set => wgMakeStroke('erase', set, state.toolConfigs.eraser, '#000000')));
                             wgSync();
                             extra = { wgBefore, wgAfter: wgLayer.wigglyStrokes.slice() };
                         }
@@ -7887,6 +8333,8 @@
                     }
                 }
                 state.strokePoints = [];
+                erasePreviewEnd();
+                symEnd();
             }
 
             // ===================== HERRAMIENTAS DE PÍXELES =====================
@@ -7980,6 +8428,7 @@
                 const tool = state.tool;
                 const cfg = state.toolConfigs[tool];
                 if (tool === 'select') { selPointerDown(e, cfg); return; }
+                if (tool === 'symmetry' || tool === 'perspective') { guidePointerDown(e, tool); return; }
                 const layer = getActiveLayer();
                 if (!(tool === 'eyedropper' && cfg.sample === 'all') && tool !== 'text') {
                     if (!layer) return;
@@ -8123,9 +8572,11 @@
                 state.layers.forEach(l => {
                     if (!l.visible) return;
                     c.ctx.globalAlpha = l.opacity !== undefined ? l.opacity : 1;
+                    c.ctx.globalCompositeOperation = l.blend || 'source-over';
                     c.ctx.drawImage(l.canvas, x, y, 1, 1, 0, 0, 1, 1);
                 });
                 c.ctx.globalAlpha = 1;
+                c.ctx.globalCompositeOperation = 'source-over';
                 const d = c.ctx.getImageData(0, 0, 1, 1).data;
                 return [d[0], d[1], d[2], d[3]];
             }
@@ -8149,6 +8600,7 @@
             function pixelToolMove(e) {
                 const s = pxStroke;
                 if (s.kind === 'select') { selPointerMove(e, s); return; }
+                if (s.kind === 'guide') { guidePointerMove(e, s); return; }
                 if (s.kind === 'gradient' || s.kind === 'shapes') { genMove(e, s); return; }
                 const events = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
                 if (s.kind === 'eyedropper') {
@@ -8166,6 +8618,7 @@
                 pxStroke = null;
                 if (!s) return;
                 if (s.kind === 'select') { selPointerUp(e, s); return; }
+                if (s.kind === 'guide') { pxStroke = null; guidesSave(); return; }
                 if (s.kind === 'gradient' || s.kind === 'shapes') { genUp(e, s); return; }
                 if (s.kind === 'eyedropper') {
                     eyeRing.classList.remove('on');
@@ -8196,9 +8649,11 @@
                     state.layers.forEach(l => {
                         if (!l.visible) return;
                         c.ctx.globalAlpha = l.opacity !== undefined ? l.opacity : 1;
+                        c.ctx.globalCompositeOperation = l.blend || 'source-over';
                         c.ctx.drawImage(l.canvas, 0, 0);
                     });
                     c.ctx.globalAlpha = 1;
+                    c.ctx.globalCompositeOperation = 'source-over';
                     ref = c.ctx.getImageData(0, 0, W, H);
                 } else {
                     ref = layer.ctx.getImageData(0, 0, W, H);
@@ -10089,7 +10544,8 @@
 
             toolBrushBtn.addEventListener('click', () => selectTool('brush'));
             toolEraserBtn.addEventListener('click', () => selectTool('eraser'));
-            toolPanBtn.addEventListener('click', () => selectTool('pan', false));
+            // En escritorio, pulsar de nuevo la manita abre su configuración (mover / rotar)
+            toolPanBtn.addEventListener('click', () => selectTool('pan', window.matchMedia('(min-width: 769px)').matches));
             btnResetView.addEventListener('click', resetCanvasView);
             btnBackToLayers.addEventListener('click', () => setPanelView('layers'));
 
@@ -10181,23 +10637,26 @@
                 const SVG = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
                 const TOOLS = [
                     { id: 'btn-toggle-layers-popover', label: 'Capas', icon: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>' },
+                    { id: 'tool-select', label: 'Selección', icon: '<path d="M7 22a5 5 0 0 1-2-4"/><path d="M7 16.93c.96.43 1.96.74 2.99.91"/><path d="M3.34 14A6.8 6.8 0 0 1 2 10c0-4.42 4.48-8 10-8s10 3.58 10 8a7.19 7.19 0 0 1-.33 2"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M14.33 22h-.09a.35.35 0 0 1-.24-.32v-10a.34.34 0 0 1 .33-.34c.08 0 .15.03.21.08l7.34 6a.33.33 0 0 1-.21.59h-4.49l-2.57 3.85a.35.35 0 0 1-.28.14z"/>' },
+                    { id: 'btn-secondary-transform', label: 'Transformar', icon: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>' },
                     { id: 'btn-undo', label: 'Deshacer', icon: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>' },
                     { id: 'btn-redo', label: 'Rehacer', icon: '<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>' },
-                    { id: 'btn-zoom-in', label: 'Acercar', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>' },
-                    { id: 'btn-zoom-out', label: 'Alejar', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>' },
-                    { id: 'tool-pan', label: 'Mano', icon: '<path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>' },
                     { id: 'tool-brush', label: 'Pincel', icon: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>' },
                     { id: 'tool-eraser', label: 'Borrador', icon: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>' },
                     { id: 'tool-eyedropper', label: 'Cuentagotas', icon: '<path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>' },
                     { id: 'tool-bucket', label: 'Cubo', icon: '<path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/>' },
-                    { id: 'tool-select', label: 'Selección', icon: '<path d="M7 22a5 5 0 0 1-2-4"/><path d="M7 16.93c.96.43 1.96.74 2.99.91"/><path d="M3.34 14A6.8 6.8 0 0 1 2 10c0-4.42 4.48-8 10-8s10 3.58 10 8a7.19 7.19 0 0 1-.33 2"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M14.33 22h-.09a.35.35 0 0 1-.24-.32v-10a.34.34 0 0 1 .33-.34c.08 0 .15.03.21.08l7.34 6a.33.33 0 0 1-.21.59h-4.49l-2.57 3.85a.35.35 0 0 1-.28.14z"/>' },
+                    { id: 'tool-pan', label: 'Mano', icon: '<path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>' },
+                    { id: 'btn-zoom-in', label: 'Acercar', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>' },
+                    { id: 'btn-zoom-out', label: 'Alejar', icon: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>' },
                     { id: 'tool-smudge', label: 'Difuminar', icon: '<path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 14c3-3 6 3 9 0s6 3 9 0"/><path d="M3 20c3-3 6 3 9 0"/>' },
                     { id: 'tool-mixer', label: 'Mezclar', icon: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>' },
                     { id: 'tool-gradient', label: 'Degradado', icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l6-6"/><path d="M3 15 15 3"/><path d="M3 21 21 3"/><path d="m9 21 12-12"/><path d="m15 21 6-6"/>' },
+                    { id: 'btn-reference', label: 'Referencia', icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/><path d="M15 3v4M13 5h4"/>' },
                     { id: 'tool-shapes', label: 'Formas', icon: '<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/>' },
                     { id: 'tool-text', label: 'Texto', icon: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>' },
-                    { id: 'btn-reset-view', label: 'Restablecer vista', icon: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>' },
-                    { id: 'btn-secondary-transform', label: 'Transformar', icon: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>' }
+                    { id: 'tool-symmetry', label: 'Simetría', icon: '<path d="M12 2v20" stroke-dasharray="2 2.5"/><path d="M9 6 4 12l5 6"/><path d="m15 6 5 6-5 6"/>' },
+                    { id: 'tool-perspective', label: 'Perspectiva', icon: '<path d="M2 12h20"/><path d="M12 12 3 21"/><path d="M12 12l9 9"/><path d="M12 12 6 21"/><path d="m12 12 6 9"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>' },
+                    { id: 'btn-reset-view', label: 'Restablecer vista', icon: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>' }
                 ];
                 const byId = Object.fromEntries(TOOLS.map(t => [t.id, t]));
                 const layer = document.getElementById('tbx-float-layer');
@@ -10206,7 +10665,7 @@
                 const bar = secondaryToolbar;
                 const cfg = { active: {}, floats: {}, groups: {} };
                 // Desactivadas por defecto (sin preferencia guardada); se activan desde el modal "+"
-                const DEFAULT_OFF = new Set(['tool-mixer', 'tool-gradient', 'tool-shapes', 'tool-text']);
+                const DEFAULT_OFF = new Set(['tool-mixer', 'tool-gradient', 'tool-shapes', 'tool-text', 'tool-symmetry', 'tool-perspective', 'btn-reference']);
                 TOOLS.forEach(t => cfg.active[t.id] = !DEFAULT_OFF.has(t.id));
 
                 try {
@@ -10732,7 +11191,7 @@
                 if (selOverlay.parentElement !== canvasWrapper) canvasWrapper.appendChild(selOverlay);
                 selOverlay.style.display = '';
             }
-            const selDisplayScale = () => Math.max(0.0001, (canvasWrapper.clientWidth / Math.max(1, state.canvasWidth)) * (state.zoom || 1));
+            const selDisplayScale = () => Math.max(0.0001, canvasWrapper.clientWidth / Math.max(1, state.canvasWidth));   // el ancho ya incluye el zoom
 
             // Contorno de la máscara: segmentos sobre los bordes de píxel, unidos en tramos largos
             function selBuildPath(mask, W, x0, y0, x1, y1) {
@@ -10980,9 +11439,11 @@
                     state.layers.forEach(l => {
                         if (!l.visible) return;
                         c.ctx.globalAlpha = l.opacity !== undefined ? l.opacity : 1;
+                        c.ctx.globalCompositeOperation = l.blend || 'source-over';
                         c.ctx.drawImage(l.canvas, 0, 0);
                     });
                     c.ctx.globalAlpha = 1;
+                    c.ctx.globalCompositeOperation = 'source-over';
                     ref = c.ctx.getImageData(0, 0, W, H);
                 } else {
                     const layer = getActiveLayer();
@@ -11145,7 +11606,8 @@
                 if (!t.selMaskImg) return;
                 const c = document.createElement('canvas');
                 c.width = W; c.height = H;
-                drawTransformedImage(c.getContext('2d'), { ...t, img: t.selMaskImg, opacity: 1 });
+                if (t.warp) drawWarped(c.getContext('2d'), t.selMaskImg, t.warp, 1, 16);
+                else drawTransformedImage(c.getContext('2d'), { ...t, img: t.selMaskImg, opacity: 1 });
                 const d = c.getContext('2d').getImageData(0, 0, W, H).data;
                 const mask = new Uint8Array(W * H);
                 for (let i = 0, j = 3; i < mask.length; i++, j += 4) if (d[j] >= 128) mask[i] = 1;
@@ -11173,6 +11635,1090 @@
             // Nuevo proyecto / borrador abierto: sin selección
             window.addEventListener('yoshi:project-open', () => { selClear(); selOverlay.style.display = 'none'; });
 
+
+            // ===================== SIMETRÍA Y GUÍAS DE PERSPECTIVA =====================
+            // Las guías se guardan en coordenadas relativas (0–1) para adaptarse a cualquier tamaño de lienzo.
+            const GUIDES_KEY = 'yoshisketch.guides.v1';
+            state.sym = { on: false, mode: 'vertical', axes: 6, kaleido: false, cx: 0.5, cy: 0.5, angle: 0 };
+            state.persp = { on: false, mode: 2, assist: false, density: 24, vps: [{ x: 0.5, y: 0.42 }, { x: 0.08, y: 0.42 }, { x: 0.92, y: 0.42 }, { x: 0.5, y: 1.35 }] };
+            state.panMode = 'pan';
+            const PERSP_DEFAULT = () => ({ 1: [{ x: 0.5, y: 0.42 }], 2: [{ x: 0.08, y: 0.42 }, { x: 0.92, y: 0.42 }], 3: [{ x: 0.08, y: 0.42 }, { x: 0.92, y: 0.42 }, { x: 0.5, y: 1.35 }] });
+            function perspDefaultVps(mode) { return PERSP_DEFAULT()[mode].map(v => ({ ...v })); }
+            state.persp.vps = perspDefaultVps(2);
+            try {
+                const g = JSON.parse(localStorage.getItem(GUIDES_KEY) || 'null');
+                if (g && g.sym) Object.assign(state.sym, g.sym, { on: false });
+                if (g && g.persp && Array.isArray(g.persp.vps)) Object.assign(state.persp, g.persp);
+                if (g && g.panMode === 'rotate') state.panMode = 'rotate';
+            } catch (e) {}
+            function guidesSave() {
+                try { localStorage.setItem(GUIDES_KEY, JSON.stringify({ sym: state.sym, persp: state.persp, panMode: state.panMode })); } catch (e) {}
+            }
+
+            const guideSvg = document.getElementById('guide-overlay');
+            const gSym = document.getElementById('g-sym');
+            const gPersp = document.getElementById('g-persp');
+            const SVGNS = 'http://www.w3.org/2000/svg';
+            const guideScale = () => Math.max(0.0001, canvasWrapper.clientWidth / Math.max(1, state.canvasWidth));   // px de pantalla por px de lienzo
+
+            // --- Transformaciones de simetría (matrices que llevan el trazo original a cada copia) ---
+            function symMatrices() {
+                const S = state.sym, W = state.canvasWidth, H = state.canvasHeight;
+                const cx = S.cx * W, cy = S.cy * H, th = S.angle * 180 / Math.PI;
+                const I = new DOMMatrix();
+                const refl = (deg) => new DOMMatrix().translate(cx, cy).rotate(deg).scale(1, -1).rotate(-deg).translate(-cx, -cy);
+                const rot = (deg) => new DOMMatrix().translate(cx, cy).rotate(deg).translate(-cx, -cy);
+                if (S.mode === 'vertical') return [I, refl(th + 90)];
+                if (S.mode === 'horizontal') return [I, refl(th)];
+                if (S.mode === 'cross') return [I, refl(th + 90), refl(th), rot(180)];
+                const n = Math.max(4, Math.min(12, S.axes | 0));
+                const out = [];
+                for (let k = 0; k < n; k++) out.push(k ? rot(k * 360 / n) : I);
+                if (S.kaleido) for (let k = 0; k < n; k++) out.push(refl(th + 90 + k * 180 / n));
+                return out;
+            }
+            let symLive = null;            // trazo en curso con simetría: { mats, box, last }
+            let symStrokeMats = null;      // matrices del último trazo (para los trazos animados)
+            function symActiveForTool() { return state.sym.on && (state.tool === 'brush' || state.tool === 'eraser'); }
+            function symBegin() {
+                symEnd();
+                symStrokeMats = null;
+                if (!symActiveForTool()) return;
+                symStrokeMats = symMatrices();
+                if (symCanvas.width !== state.canvasWidth || symCanvas.height !== state.canvasHeight) {
+                    symCanvas.width = state.canvasWidth;
+                    symCanvas.height = state.canvasHeight;
+                }
+                // El trazo original se dibuja SIN recorte de selección; el recorte se aplica a las copias
+                if (strokeClipped) { strokeCtx.restore(); strokeClipped = false; }
+                symLive = { mats: symStrokeMats, box: null, last: null };
+                strokeCanvas.style.visibility = 'hidden';
+                symCanvas.style.visibility = state.tool === 'eraser' ? 'hidden' : 'visible';
+                symCanvas.style.opacity = strokeCanvas.style.opacity;
+                symCanvas.style.filter = strokeCanvas.style.filter;
+            }
+            function symTransformBox(b, m) {
+                const pts = [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].map(([x, y]) => m.transformPoint(new DOMPoint(x, y)));
+                return { x0: Math.min(...pts.map(p => p.x)), y0: Math.min(...pts.map(p => p.y)), x1: Math.max(...pts.map(p => p.x)), y1: Math.max(...pts.map(p => p.y)) };
+            }
+            function symAfterRender() {
+                if (!symLive || !strokeBox) return;
+                let box = null;
+                symLive.mats.forEach(m => { box = boxUnion(box, symTransformBox(strokeBox, m)); });
+                const reg = clampBox(boxUnion(box, symLive.last), symCanvas.width, symCanvas.height);
+                symLive.box = box; symLive.last = box;
+                if (!reg) return;
+                symCtx.save();
+                symCtx.setTransform(1, 0, 0, 1, 0, 0);
+                symCtx.clearRect(reg.x, reg.y, reg.w, reg.h);
+                symCtx.beginPath(); symCtx.rect(reg.x, reg.y, reg.w, reg.h); symCtx.clip();
+                if (state.selection) symCtx.clip(state.selection.clipPath);
+                symLive.mats.forEach(m => { symCtx.setTransform(m); symCtx.drawImage(strokeCanvas, 0, 0); });
+                symCtx.restore();
+            }
+            // Antes de confirmar: el lienzo del trazo pasa a contener todas las copias
+            function symBakeIntoStroke() {
+                if (!symLive) return;
+                symAfterRender();
+                const r = clampBox(symLive.box, strokeCanvas.width, strokeCanvas.height);
+                if (!r) return;
+                strokeCtx.save();
+                strokeCtx.setTransform(1, 0, 0, 1, 0, 0);
+                strokeCtx.globalCompositeOperation = 'copy';
+                strokeCtx.beginPath(); strokeCtx.rect(r.x, r.y, r.w, r.h); strokeCtx.clip();
+                strokeCtx.drawImage(symCanvas, 0, 0);
+                strokeCtx.restore();
+                strokeBox = boxUnion(strokeBox, symLive.box);
+            }
+            function symEnd() {
+                if (!symLive) return;
+                const r = clampBox(symLive.last, symCanvas.width, symCanvas.height);
+                if (r) symCtx.clearRect(r.x, r.y, r.w, r.h);
+                symLive = null;
+                symCanvas.style.visibility = 'hidden';
+                strokeCanvas.style.visibility = '';
+                selUpdateStrokeMask();       // vuelve el recorte de selección del trazo normal
+            }
+            // Conjuntos de puntos para trazos animados (uno por eje)
+            function symPointSets(pts) {
+                if (!symStrokeMats || symStrokeMats.length < 2) return [pts];
+                return symStrokeMats.map(m => pts.map(p => { const q = m.transformPoint(new DOMPoint(p.x, p.y)); return { ...p, x: q.x, y: q.y }; }));
+            }
+
+            // --- Asistente de perspectiva: endereza el trazo hacia el punto de fuga (u horizontal/vertical) más afín ---
+            let perspLock = null;   // { ax, ay, ux, uy } dirección elegida
+            let perspAnchor = null;
+            function perspVpsAbs() {
+                const W = state.canvasWidth, H = state.canvasHeight;
+                return state.persp.vps.slice(0, state.persp.mode).map(v => ({ x: v.x * W, y: v.y * H }));
+            }
+            function perspAssistBegin(pos) {
+                perspLock = null;
+                perspAnchor = (state.persp.on && state.persp.assist && (state.tool === 'brush' || state.tool === 'eraser')) ? { x: pos.x, y: pos.y } : null;
+            }
+            function perspAssistPoint(pos) {
+                if (!perspAnchor) return pos;
+                const a = perspAnchor;
+                if (!perspLock) {
+                    const dx = pos.x - a.x, dy = pos.y - a.y;
+                    if (Math.hypot(dx, dy) * guideScale() < 10) return { ...pos, x: a.x, y: a.y };   // aún no hay dirección clara
+                    const cands = perspVpsAbs().map(v => ({ x: v.x - a.x, y: v.y - a.y }));
+                    if (state.persp.mode <= 2) cands.push({ x: 0, y: 1 });
+                    if (state.persp.mode === 1) cands.push({ x: 1, y: 0 });
+                    let best = null, bestScore = -1;
+                    const len = Math.hypot(dx, dy);
+                    cands.forEach(c => {
+                        const cl = Math.hypot(c.x, c.y);
+                        if (cl < 1e-6) return;
+                        const score = Math.abs((c.x * dx + c.y * dy) / (cl * len));   // |cos|: la línea vale en ambos sentidos
+                        if (score > bestScore) { bestScore = score; best = { ux: c.x / cl, uy: c.y / cl }; }
+                    });
+                    if (!best) return pos;
+                    perspLock = best;
+                }
+                const t = (pos.x - a.x) * perspLock.ux + (pos.y - a.y) * perspLock.uy;
+                return { ...pos, x: a.x + perspLock.ux * t, y: a.y + perspLock.uy * t };
+            }
+
+            // --- Dibujo de las guías (SVG en coordenadas del lienzo; grosor constante en pantalla) ---
+            function svgEl(tag, attrs) { const el = document.createElementNS(SVGNS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; }
+            function guidesRender() {
+                if (!window.__guidesReady) return;
+                const W = state.canvasWidth, H = state.canvasHeight;
+                if (!W || !H) return;
+                const showSym = state.sym.on || state.tool === 'symmetry';
+                const showPersp = state.persp.on || state.tool === 'perspective';
+                guideSvg.style.display = (showSym || showPersp) ? '' : 'none';
+                if (!showSym && !showPersp) return;
+                guideSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+                const k = 1 / guideScale();
+                const L = Math.hypot(W, H) * 3;
+                gSym.replaceChildren(); gPersp.replaceChildren();
+                if (showPersp) {
+                    const vps = perspVpsAbs();
+                    const cols = ['#3b82f6', '#ef4444', '#10b981'];
+                    const n = Math.max(8, Math.min(64, state.persp.density | 0));
+                    // Horizonte
+                    if (vps.length === 1) gPersp.appendChild(svgEl('line', { x1: -L, y1: vps[0].y, x2: L, y2: vps[0].y, stroke: '#18181b', 'stroke-opacity': state.persp.on ? 0.45 : 0.25, 'stroke-width': 1.2 }));
+                    else {
+                        const [a, b] = vps;
+                        const dx = b.x - a.x, dy = b.y - a.y, dl = Math.hypot(dx, dy) || 1;
+                        gPersp.appendChild(svgEl('line', { x1: a.x - dx / dl * L, y1: a.y - dy / dl * L, x2: a.x + dx / dl * L, y2: a.y + dy / dl * L, stroke: '#18181b', 'stroke-opacity': state.persp.on ? 0.45 : 0.25, 'stroke-width': 1.2 }));
+                    }
+                    vps.forEach((v, i) => {
+                        let d = '';
+                        for (let j = 0; j < n; j++) {
+                            const ang = j * Math.PI * 2 / n;
+                            d += `M${v.x} ${v.y}L${v.x + Math.cos(ang) * L} ${v.y + Math.sin(ang) * L}`;
+                        }
+                        gPersp.appendChild(svgEl('path', { d, stroke: cols[i], 'stroke-opacity': state.persp.on ? 0.28 : 0.15, 'stroke-width': 1, fill: 'none' }));
+                        if (state.tool === 'perspective' || state.persp.on) {
+                            gPersp.appendChild(svgEl('circle', { cx: v.x, cy: v.y, r: 7 * k, fill: '#fff', stroke: cols[i], 'stroke-width': 2.5 }));
+                            gPersp.appendChild(svgEl('circle', { cx: v.x, cy: v.y, r: 2.2 * k, fill: cols[i] }));
+                        }
+                    });
+                }
+                if (showSym) {
+                    const S = state.sym;
+                    const cx = S.cx * W, cy = S.cy * H;
+                    const op = S.on ? 0.85 : 0.4;
+                    const line = (deg) => {
+                        const r = deg * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r);
+                        gSym.appendChild(svgEl('line', { x1: cx - ux * L, y1: cy - uy * L, x2: cx + ux * L, y2: cy + uy * L, stroke: '#fff', 'stroke-opacity': op, 'stroke-width': 3 }));
+                        gSym.appendChild(svgEl('line', { x1: cx - ux * L, y1: cy - uy * L, x2: cx + ux * L, y2: cy + uy * L, stroke: '#8b5cf6', 'stroke-opacity': op, 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }));
+                    };
+                    const ray = (deg) => {
+                        const r = deg * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r);
+                        gSym.appendChild(svgEl('line', { x1: cx, y1: cy, x2: cx + ux * L, y2: cy + uy * L, stroke: '#8b5cf6', 'stroke-opacity': op, 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }));
+                    };
+                    const th = S.angle * 180 / Math.PI;
+                    if (S.mode === 'vertical') line(th + 90);
+                    else if (S.mode === 'horizontal') line(th);
+                    else if (S.mode === 'cross') { line(th + 90); line(th); }
+                    else { const n = Math.max(4, Math.min(12, S.axes | 0)); for (let i = 0; i < n; i++) ray(th - 90 + i * 360 / n); }
+                    if (state.tool === 'symmetry') {
+                        const kr = symKnob();
+                        gSym.appendChild(svgEl('line', { x1: cx, y1: cy, x2: kr.x, y2: kr.y, stroke: '#8b5cf6', 'stroke-width': 1.5 }));
+                        gSym.appendChild(svgEl('circle', { cx: kr.x, cy: kr.y, r: 6.5 * k, fill: '#fff', stroke: '#8b5cf6', 'stroke-width': 2.5 }));
+                    }
+                    gSym.appendChild(svgEl('circle', { cx, cy, r: 8 * k, fill: '#8b5cf6', 'fill-opacity': S.on ? 1 : 0.6, stroke: '#fff', 'stroke-width': 2.5 }));
+                }
+            }
+            // Punto para girar el eje: a 70 px (pantalla) del centro, "hacia arriba" del eje
+            function symKnob() {
+                const W = state.canvasWidth, H = state.canvasHeight, S = state.sym;
+                const d = 70 / guideScale();
+                return { x: S.cx * W + Math.sin(S.angle) * d, y: S.cy * H - Math.cos(S.angle) * d };
+            }
+
+            // --- Edición con las herramientas Simetría / Perspectiva (arrastrar en el lienzo) ---
+            function guidePointerDown(e, tool) {
+                const pos = getCanvasCoordinates(e);
+                const W = state.canvasWidth, H = state.canvasHeight;
+                state.isDrawing = true;
+                if (canvasWrapper.setPointerCapture) { try { canvasWrapper.setPointerCapture(e.pointerId); } catch (err) {} }
+                if (tool === 'symmetry') {
+                    if (!state.sym.on) { state.sym.on = true; guidesSyncUI(); }
+                    const kn = symKnob();
+                    const near = Math.hypot(pos.x - kn.x, pos.y - kn.y) * guideScale() < 20;
+                    pxStroke = { kind: 'guide', tool, what: near ? 'rotate' : 'move', start: pos, c0: { x: state.sym.cx, y: state.sym.cy } };
+                } else {
+                    if (!state.persp.on) { state.persp.on = true; guidesSyncUI(); }
+                    const vps = perspVpsAbs();
+                    let bi = 0, bd = Infinity;
+                    vps.forEach((v, i) => { const d = Math.hypot(v.x - pos.x, v.y - pos.y); if (d < bd) { bd = d; bi = i; } });
+                    pxStroke = { kind: 'guide', tool, idx: bi, start: pos, v0: { ...state.persp.vps[bi] }, all0: state.persp.vps.map(v => ({ ...v })) };
+                }
+                guidesRender();
+            }
+            function guidePointerMove(e, s) {
+                const pos = getCanvasCoordinates(e);
+                const W = state.canvasWidth, H = state.canvasHeight;
+                if (s.tool === 'symmetry') {
+                    if (s.what === 'rotate') {
+                        let a = Math.atan2(pos.x - state.sym.cx * W, -(pos.y - state.sym.cy * H));
+                        if (e.shiftKey) a = Math.round(a / (Math.PI / 12)) * (Math.PI / 12);
+                        state.sym.angle = a;
+                    } else {
+                        state.sym.cx = s.c0.x + (pos.x - s.start.x) / W;
+                        state.sym.cy = s.c0.y + (pos.y - s.start.y) / H;
+                    }
+                } else {
+                    const dx = (pos.x - s.start.x) / W, dy = (pos.y - s.start.y) / H;
+                    const vps = state.persp.vps;
+                    vps[s.idx] = { x: s.v0.x + dx, y: s.v0.y + dy };
+                    // Horizonte: en 2 y 3 puntos, los dos primeros puntos comparten altura
+                    if (state.persp.mode >= 2 && s.idx < 2) vps[1 - s.idx] = { x: s.all0[1 - s.idx].x, y: vps[s.idx].y };
+                }
+                guidesRender();
+                guidesSyncUI();
+            }
+
+            // --- Controles de los paneles ---
+            const symOn = document.getElementById('sym-on'), symAxes = document.getElementById('sym-axes'), symKal = document.getElementById('sym-kaleido');
+            const perspOn = document.getElementById('persp-on'), perspAssist = document.getElementById('persp-assist'), perspDensity = document.getElementById('persp-density');
+            function segSync(segId, val) {
+                document.querySelectorAll(`#${segId} button`).forEach(b => {
+                    const on = b.dataset.val === String(val);
+                    b.classList.toggle('bg-white', on); b.classList.toggle('text-zinc-900', on);
+                    b.classList.toggle('shadow-2xs', on); b.classList.toggle('text-zinc-500', !on);
+                });
+            }
+            function guidesSyncUI() {
+                const S = state.sym, P = state.persp;
+                symOn.checked = S.on;
+                segSync('sym-mode-seg', S.mode);
+                document.getElementById('sym-radial-opts').classList.toggle('hidden', S.mode !== 'radial');
+                symAxes.value = S.axes; document.getElementById('sym-axes-label').textContent = S.axes;
+                symKal.checked = !!S.kaleido;
+                const deg = Math.round(((S.angle * 180 / Math.PI) % 360 + 360) % 360);
+                document.getElementById('sym-angle-label').textContent = deg ? `Ángulo ${deg}° → 0°` : 'Ángulo 0°';
+                perspOn.checked = P.on;
+                segSync('persp-mode-seg', P.mode);
+                perspAssist.checked = !!P.assist;
+                perspDensity.value = P.density; document.getElementById('persp-density-label').textContent = P.density;
+                segSync('pan-mode-seg', state.panMode);
+                const rdeg = Math.round(((state.rotation * 180 / Math.PI) % 360 + 540) % 360 - 180);
+                document.getElementById('pan-angle-label').textContent = `${rdeg}°`;
+            }
+            const guidesChanged = () => { guidesSyncUI(); guidesRender(); guidesSave(); };
+            symOn.addEventListener('change', () => { state.sym.on = symOn.checked; guidesChanged(); });
+            document.querySelectorAll('#sym-mode-seg button').forEach(b => b.addEventListener('click', () => { state.sym.mode = b.dataset.val; state.sym.on = true; guidesChanged(); }));
+            symAxes.addEventListener('input', () => { state.sym.axes = +symAxes.value; guidesChanged(); });
+            symKal.addEventListener('change', () => { state.sym.kaleido = symKal.checked; guidesChanged(); });
+            document.getElementById('sym-center').addEventListener('click', () => { state.sym.cx = 0.5; state.sym.cy = 0.5; guidesChanged(); });
+            document.getElementById('sym-angle0').addEventListener('click', () => { state.sym.angle = 0; guidesChanged(); });
+            perspOn.addEventListener('change', () => { state.persp.on = perspOn.checked; guidesChanged(); });
+            document.querySelectorAll('#persp-mode-seg button').forEach(b => b.addEventListener('click', () => {
+                state.persp.mode = +b.dataset.val; state.persp.vps = perspDefaultVps(state.persp.mode); state.persp.on = true; guidesChanged();
+            }));
+            perspAssist.addEventListener('change', () => { state.persp.assist = perspAssist.checked; if (perspAssist.checked) state.persp.on = true; guidesChanged(); });
+            perspDensity.addEventListener('input', () => { state.persp.density = +perspDensity.value; guidesChanged(); });
+            document.getElementById('persp-reset').addEventListener('click', () => { state.persp.vps = perspDefaultVps(state.persp.mode); guidesChanged(); });
+            document.querySelectorAll('#pan-mode-seg button').forEach(b => b.addEventListener('click', () => { state.panMode = b.dataset.val; guidesChanged(); }));
+            document.getElementById('pan-reset-angle').addEventListener('click', () => {
+                state.rotation = 0; cachedCanvasCenter = null; applyCanvasZoom(); guidesSyncUI(); showToast('Ángulo restablecido a 0°');
+            });
+            // Al cambiar de herramienta las guías muestran u ocultan sus asas
+            new MutationObserver(() => guidesRender()).observe(document.getElementById('tool-symmetry'), { attributes: true, attributeFilter: ['class'] });
+            new MutationObserver(() => guidesRender()).observe(document.getElementById('tool-perspective'), { attributes: true, attributeFilter: ['class'] });
+            window.addEventListener('yoshi:project-open', () => requestAnimationFrame(guidesRender));
+            window.__guidesReady = true;
+
+
+            // ===================== CAPAS: FUSIÓN · OPACIDAD · FILTROS · ESPEJO =====================
+            const BLEND_MODES = [
+                ['source-over', 'Normal'], ['multiply', 'Multiplicar'], ['screen', 'Trama'], ['overlay', 'Superponer'],
+                ['darken', 'Oscurecer'], ['lighten', 'Aclarar'], ['color-dodge', 'Sobreexponer color'], ['color-burn', 'Subexponer color'],
+                ['hard-light', 'Luz fuerte'], ['soft-light', 'Luz suave'], ['difference', 'Diferencia'], ['exclusion', 'Exclusión'],
+                ['hue', 'Tono'], ['saturation', 'Saturación'], ['color', 'Color'], ['luminosity', 'Luminosidad']
+            ];
+            const lpBtnOpacity = document.getElementById('lp-btn-opacity');
+            const lpBtnBlend = document.getElementById('lp-btn-blend');
+            const lpOpacityPop = document.getElementById('lp-opacity-pop');
+            const lpBlendPop = document.getElementById('lp-blend-pop');
+            function lpTogglePop(which) {
+                const openOp = which === 'opacity' ? lpOpacityPop.classList.contains('hidden') : false;
+                const openBl = which === 'blend' ? lpBlendPop.classList.contains('hidden') : false;
+                lpOpacityPop.classList.toggle('hidden', !openOp);
+                lpBlendPop.classList.toggle('hidden', !openBl);
+                lpBtnOpacity.setAttribute('aria-expanded', String(openOp));
+                lpBtnBlend.setAttribute('aria-expanded', String(openBl));
+                if (openBl) lpBuildBlendList();
+            }
+            lpBtnOpacity.addEventListener('click', () => lpTogglePop('opacity'));
+            lpBtnBlend.addEventListener('click', () => lpTogglePop('blend'));
+            function lpBuildBlendList() {
+                const layer = getActiveLayer();
+                const cur = layer ? (layer.blend || 'source-over') : 'source-over';
+                lpBlendPop.replaceChildren();
+                BLEND_MODES.forEach(([val, label]) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = `lp-blend-opt${val === cur ? ' on' : ''}`;
+                    b.setAttribute('role', 'option');
+                    b.setAttribute('aria-selected', String(val === cur));
+                    b.title = `${label} (${val})`;
+                    b.innerHTML = `<i style="mix-blend-mode:${cssBlend(val)}"></i><span></span>`;
+                    b.lastChild.textContent = label;
+                    b.addEventListener('click', () => setLayerBlend(val));
+                    lpBlendPop.appendChild(b);
+                });
+            }
+            function setLayerBlend(val) {
+                const layer = getActiveLayer();
+                if (!layer) return;
+                const v = sanitizeBlend(val);
+                if ((layer.blend || 'source-over') === v) return;
+                const before = captureLayersSnapshot();
+                layer.blend = v;
+                layer.canvas.style.mixBlendMode = cssBlend(v);
+                canvasWrapper.classList.toggle('has-blend', state.layers.some(l => l.blend && l.blend !== 'source-over'));
+                pushLayersHistorySnapshot(before, []);
+                lpSyncActbar();
+                lpBuildBlendList();
+                scheduleAutoSave();
+            }
+            function lpSyncActbar() {
+                const layer = getActiveLayer();
+                const pct = layer ? Math.round((layer.opacity !== undefined ? layer.opacity : 1) * 100) : 100;
+                document.getElementById('lp-opacity-chip').textContent = `${pct}%`;
+                const bl = layer ? (layer.blend || 'source-over') : 'source-over';
+                const entry = BLEND_MODES.find(m => m[0] === bl);
+                document.getElementById('lp-blend-chip').textContent = entry ? entry[1] : 'Normal';
+                lpBtnBlend.title = `Modo de fusión: ${entry ? entry[1] : 'Normal'}`;
+                if (!lpBlendPop.classList.contains('hidden')) lpBuildBlendList();
+            }
+            // Opacidad: el valor también se puede escribir tocando el porcentaje
+            const layerOpacityValEl = document.getElementById('layer-opacity-val');
+            layerOpacityValEl.addEventListener('click', () => {
+                const layer = getActiveLayer();
+                if (!layer || layerOpacityValEl.querySelector('input')) return;
+                const inp = document.createElement('input');
+                inp.type = 'number'; inp.min = 1; inp.max = 100;
+                inp.value = Math.round((layer.opacity !== undefined ? layer.opacity : 1) * 100);
+                inp.className = 'w-12 text-right bg-white border border-zinc-300 rounded px-1 text-[11px] text-zinc-900';
+                layerOpacityValEl.textContent = '';
+                layerOpacityValEl.appendChild(inp);
+                inp.focus(); inp.select();
+                const done = (ok) => {
+                    if (ok) {
+                        const v = Math.max(1, Math.min(100, parseInt(inp.value, 10) || 100));
+                        layerOpacityRange.value = v;
+                        layerOpacityRange.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                    syncLayerOpacityUI();
+                };
+                inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') done(true); if (ev.key === 'Escape') done(false); ev.stopPropagation(); });
+                inp.addEventListener('blur', () => done(true));
+            });
+            layerOpacityRange.addEventListener('input', () => lpSyncActbar());
+
+            // --- Espejo rápido: solo mientras se mantiene presionado ---
+            const lpBtnFlip = document.getElementById('lp-btn-flip');
+            const flipOn = (e) => { e.preventDefault(); if (state.viewFlip) return; state.viewFlip = true; lpBtnFlip.classList.add('on'); applyCanvasZoom(); };
+            const flipOff = () => { if (!state.viewFlip) return; state.viewFlip = false; lpBtnFlip.classList.remove('on'); applyCanvasZoom(); };
+            lpBtnFlip.addEventListener('pointerdown', flipOn);
+            ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(t => lpBtnFlip.addEventListener(t, flipOff));
+            window.addEventListener('blur', flipOff);
+            lpBtnFlip.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            // --- Filtros rápidos (vista previa en tiempo real sobre la capa activa) ---
+            const FILTERS = [
+                { key: 'hue', label: 'Tono', min: -180, max: 180, step: 1, def: 0, unit: '°' },
+                { key: 'sat', label: 'Saturación', min: 0, max: 200, step: 1, def: 100, unit: '%' },
+                { key: 'bri', label: 'Luminosidad', min: 0, max: 200, step: 1, def: 100, unit: '%' },
+                { key: 'con', label: 'Contraste', min: 0, max: 200, step: 1, def: 100, unit: '%' },
+                { key: 'blur', label: 'Desenfoque gaussiano', min: 0, max: 40, step: 0.5, def: 0, unit: 'px' },
+                { key: 'ab', label: 'Aberración cromática', min: 0, max: 30, step: 1, def: 0, unit: 'px' }
+            ];
+            const fltView = document.getElementById('lp-filters-view');
+            const fltBody = document.getElementById('flt-body');
+            const fltVals = {};
+            const fltInputs = {};
+            FILTERS.forEach(f => {
+                const row = document.createElement('div');
+                row.className = 'flt-row';
+                row.innerHTML = `<div class="flex items-center justify-between mb-1.5"><label for="flt-${f.key}"></label><output id="flt-${f.key}-out"></output></div>
+                    <input type="range" id="flt-${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.def}" class="w-full">`;
+                row.querySelector('label').textContent = f.label;
+                fltBody.appendChild(row);
+                const inp = row.querySelector('input');
+                fltInputs[f.key] = inp;
+                inp.addEventListener('input', () => { fltVals[f.key] = +inp.value; fltSyncOutputs(); fltSchedulePreview(); });
+            });
+            function fltSyncOutputs() {
+                FILTERS.forEach(f => {
+                    const v = fltVals[f.key];
+                    document.getElementById(`flt-${f.key}-out`).textContent = `${f.key === 'hue' && v > 0 ? '+' : ''}${v}${f.unit}`;
+                    fltInputs[f.key].value = v;
+                });
+            }
+            const fltIsIdentity = () => FILTERS.every(f => fltVals[f.key] === f.def);
+            // Cadena de filtro CSS / canvas (misma sintaxis en ambos)
+            function fltString(scaleBlur = 1) {
+                const v = fltVals, parts = [];
+                if (v.hue) parts.push(`hue-rotate(${v.hue}deg)`);
+                if (v.sat !== 100) parts.push(`saturate(${v.sat}%)`);
+                if (v.bri !== 100) parts.push(`brightness(${v.bri}%)`);
+                if (v.con !== 100) parts.push(`contrast(${v.con}%)`);
+                if (v.blur > 0) parts.push(`blur(${(v.blur * scaleBlur).toFixed(2)}px)`);
+                return parts.join(' ') || 'none';
+            }
+            // Aberración cromática: canal rojo hacia la izquierda y azul hacia la derecha (en píxeles de lienzo)
+            function chromaticAberration(src, w, h, off) {
+                const out = document.createElement('canvas');
+                out.width = w; out.height = h;
+                const octx = out.getContext('2d', { willReadFrequently: true });
+                octx.drawImage(src, 0, 0, w, h);
+                if (off < 1) return out;
+                const img = octx.getImageData(0, 0, w, h);
+                const s8 = new Uint8ClampedArray(img.data);
+                const d = img.data;
+                for (let y = 0; y < h; y++) {
+                    const row = y * w;
+                    for (let x = 0; x < w; x++) {
+                        const i = (row + x) * 4;
+                        const xr = Math.min(w - 1, x + off), xb = Math.max(0, x - off);
+                        const ir = (row + xr) * 4, ib = (row + xb) * 4;
+                        const ar = s8[ir + 3], ag = s8[i + 3], ab = s8[ib + 3];
+                        const a = Math.max(ar, ag, ab);
+                        d[i + 3] = a;
+                        if (a === 0) { d[i] = d[i + 1] = d[i + 2] = 0; continue; }
+                        d[i] = s8[ir] * ar / a;
+                        d[i + 1] = s8[i + 1] * ag / a;
+                        d[i + 2] = s8[ib + 2] * ab / a;
+                    }
+                }
+                octx.putImageData(img, 0, 0);
+                return out;
+            }
+            let flt = null;   // { layer, prev (canvas mostrado), scale, abCache }
+            function fltOpen() {
+                const layer = getActiveLayer();
+                if (!layer) return;
+                if (!layer.visible) { showToast('Muestra la capa para ajustarla'); return; }
+                if (txState) txCommit(true);
+                if (state.transform.active) finishImageTransform(true);
+                FILTERS.forEach(f => { fltVals[f.key] = f.def; });
+                fltSyncOutputs();
+                // Vista previa: copia reducida (máx. 1600 px) que sustituye a la capa mientras se ajusta
+                const scale = Math.min(1, 1600 / Math.max(layer.canvas.width, layer.canvas.height));
+                const pw = Math.max(1, Math.round(layer.canvas.width * scale)), ph = Math.max(1, Math.round(layer.canvas.height * scale));
+                const base = document.createElement('canvas');
+                base.width = pw; base.height = ph;
+                base.getContext('2d').drawImage(layer.canvas, 0, 0, pw, ph);
+                const prev = document.createElement('canvas');
+                prev.width = pw; prev.height = ph;
+                prev.className = layer.canvas.className;
+                prev.style.cssText = layer.canvas.style.cssText;
+                prev.style.pointerEvents = 'none';
+                prev.getContext('2d').drawImage(base, 0, 0);
+                layer.canvas.after(prev);
+                layer.canvas.style.visibility = 'hidden';
+                flt = { layer, prev, base, scale, abFor: -1 };
+                document.getElementById('flt-layer-name').textContent = `Capa: ${layer.name}`;
+                // La vista de capas se sustituye por la de ajustes
+                ['lp-actbar', 'lp-opacity-pop', 'lp-blend-pop', 'layers-list', 'lp-footer'].forEach(id => document.getElementById(id).classList.add('flt-hide'));
+                ['lp-actbar', 'lp-opacity-pop', 'lp-blend-pop', 'layers-list', 'lp-footer'].forEach(id => document.getElementById(id).style.display = 'none');
+                fltView.classList.remove('hidden');
+                fltView.style.display = 'flex';
+            }
+            let fltRaf = 0, fltAbTimer = 0;
+            function fltSchedulePreview() {
+                if (!flt || fltRaf) return;
+                fltRaf = requestAnimationFrame(() => { fltRaf = 0; fltRenderPreview(); });
+            }
+            function fltRenderPreview() {
+                if (!flt) return;
+                const { prev, base, scale } = flt;
+                // Filtros de color/desenfoque: CSS en el elemento (instantáneo, incluso en iPhone)
+                const k = (prev.clientWidth || prev.width) / flt.layer.canvas.width;
+                prev.style.filter = fltString(k);
+                // Aberración: se recalcula sobre la copia reducida (con una pequeña espera mientras se arrastra)
+                const ab = Math.round(fltVals.ab * scale);
+                if (ab !== flt.abFor) {
+                    clearTimeout(fltAbTimer);
+                    fltAbTimer = setTimeout(() => {
+                        if (!flt) return;
+                        const c = ab > 0 ? chromaticAberration(base, base.width, base.height, ab) : base;
+                        const pctx = prev.getContext('2d');
+                        pctx.clearRect(0, 0, prev.width, prev.height);
+                        pctx.drawImage(c, 0, 0);
+                        flt.abFor = ab;
+                    }, 60);
+                }
+            }
+            function fltClose() {
+                if (!flt) return;
+                clearTimeout(fltAbTimer);
+                flt.prev.remove();
+                flt.layer.canvas.style.visibility = '';
+                flt = null;
+                ['lp-actbar', 'layers-list', 'lp-footer'].forEach(id => document.getElementById(id).style.display = '');
+                ['lp-opacity-pop', 'lp-blend-pop'].forEach(id => document.getElementById(id).style.display = '');
+                fltView.classList.add('hidden');
+                fltView.style.display = '';
+            }
+            // Filtros por software (navegadores sin ctx.filter, p. ej. iPhone): matrices iguales a las de CSS
+            function fltSoftware(canvas) {
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                const w = canvas.width, h = canvas.height;
+                const v = fltVals;
+                if (v.hue || v.sat !== 100 || v.bri !== 100 || v.con !== 100) {
+                    const img = ctx.getImageData(0, 0, w, h), d = img.data;
+                    const a = v.hue * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+                    const H = [0.213 + c * 0.787 - sn * 0.213, 0.715 - c * 0.715 - sn * 0.715, 0.072 - c * 0.072 + sn * 0.928,
+                               0.213 - c * 0.213 + sn * 0.143, 0.715 + c * 0.285 + sn * 0.140, 0.072 - c * 0.072 - sn * 0.283,
+                               0.213 - c * 0.213 - sn * 0.787, 0.715 - c * 0.715 + sn * 0.715, 0.072 + c * 0.928 + sn * 0.072];
+                    const S = v.sat / 100;
+                    const Sm = [0.213 + 0.787 * S, 0.715 - 0.715 * S, 0.072 - 0.072 * S,
+                                0.213 - 0.213 * S, 0.715 + 0.285 * S, 0.072 - 0.072 * S,
+                                0.213 - 0.213 * S, 0.715 - 0.715 * S, 0.072 + 0.928 * S];
+                    const B = v.bri / 100, C = v.con / 100, ci = 0.5 - 0.5 * C;
+                    for (let i = 0; i < d.length; i += 4) {
+                        if (!d[i + 3]) continue;
+                        let r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, t1, t2, t3;
+                        t1 = H[0] * r + H[1] * g + H[2] * b; t2 = H[3] * r + H[4] * g + H[5] * b; t3 = H[6] * r + H[7] * g + H[8] * b;
+                        r = Sm[0] * t1 + Sm[1] * t2 + Sm[2] * t3; g = Sm[3] * t1 + Sm[4] * t2 + Sm[5] * t3; b = Sm[6] * t1 + Sm[7] * t2 + Sm[8] * t3;
+                        r = Math.min(1, Math.max(0, r)) * B; g = Math.min(1, Math.max(0, g)) * B; b = Math.min(1, Math.max(0, b)) * B;
+                        r = Math.min(1, Math.max(0, r)) * C + ci; g = Math.min(1, Math.max(0, g)) * C + ci; b = Math.min(1, Math.max(0, b)) * C + ci;
+                        d[i] = r * 255; d[i + 1] = g * 255; d[i + 2] = b * 255;
+                    }
+                    ctx.putImageData(img, 0, 0);
+                }
+                if (v.blur > 0) {
+                    const out = softBlurRegion(canvas, 0, 0, w, h, v.blur);
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.drawImage(out, 0, 0, w, h, 0, 0, w, h);
+                }
+            }
+            function fltApply() {
+                if (!flt) return;
+                const layer = flt.layer;
+                if (fltIsIdentity()) { fltClose(); return; }
+                const W = layer.canvas.width, H = layer.canvas.height;
+                const before = captureLayersSnapshot();
+                let src = fltVals.ab > 0 ? chromaticAberration(layer.canvas, W, H, Math.round(fltVals.ab)) : layer.canvas;
+                const out = document.createElement('canvas');
+                out.width = W; out.height = H;
+                const octx = out.getContext('2d', cqContextOptions());
+                if (CTX_FILTER_OK) {
+                    octx.filter = fltString(1);
+                    octx.drawImage(src, 0, 0);
+                    octx.filter = 'none';
+                } else {
+                    octx.drawImage(src, 0, 0);
+                    fltSoftware(out);
+                }
+                layer.ctx.save();
+                layer.ctx.globalAlpha = 1;
+                layer.ctx.globalCompositeOperation = 'copy';
+                layer.ctx.drawImage(out, 0, 0);
+                layer.ctx.restore();
+                layer.imageData = null;
+                layer.textData = null;
+                fltClose();
+                pushLayersHistorySnapshot(before, [layer]);
+                refreshActiveLayerThumbnail();
+                renderLayersUI({ reuseThumbs: true });
+                queueLayerThumb(layer.id);
+                scheduleAutoSave();
+                showToast('Ajustes aplicados');
+            }
+            document.getElementById('lp-btn-filters').addEventListener('click', fltOpen);
+            document.getElementById('flt-back').addEventListener('click', fltClose);
+            document.getElementById('flt-cancel').addEventListener('click', fltClose);
+            document.getElementById('flt-apply').addEventListener('click', fltApply);
+            document.getElementById('flt-reset').addEventListener('click', () => { FILTERS.forEach(f => { fltVals[f.key] = f.def; }); fltSyncOutputs(); fltSchedulePreview(); });
+            window.addEventListener('yoshi:project-open', () => fltClose());
+            window.__lpReady = true;
+
+
+            // ===================== VENTANA DE REFERENCIA FLOTANTE =====================
+            (() => {
+                const KEY = 'yoshisketch.ref.v1', IMG_KEY = 'yoshisketch.ref.img.v1';
+                const MIN = 90;
+                const win = document.getElementById('ref-win');
+                const head = document.getElementById('ref-head');
+                const img = document.getElementById('ref-img');
+                const empty = document.getElementById('ref-empty');
+                const file = document.getElementById('ref-file');
+                const body = document.getElementById('ref-body');
+                const btnMax = document.getElementById('ref-max');
+                let geo = { x: 0, y: 0, w: 260, h: 220 }, maxed = false, saved = null, minimized = false;
+                try { const g = JSON.parse(localStorage.getItem(KEY) || 'null'); if (g && Number.isFinite(g.w)) geo = { ...geo, ...g }; } catch (e) {}
+                if (!Number.isFinite(geo.x) || (geo.x === 0 && geo.y === 0)) { geo.x = Math.max(8, innerWidth - geo.w - 24); geo.y = 84; }
+                const vw = () => document.documentElement.clientWidth, vh = () => window.innerHeight;
+                function clampGeo() {
+                    geo.w = Math.max(MIN, Math.min(vw() - 8, geo.w));
+                    geo.h = Math.max(MIN, Math.min(vh() - 8, geo.h));
+                    const w = minimized ? win.offsetWidth || 140 : geo.w, h = minimized ? 30 : geo.h;
+                    geo.x = Math.max(4 - w + 60, Math.min(vw() - 60, geo.x));
+                    geo.y = Math.max(4, Math.min(vh() - Math.min(h, 34), geo.y));
+                }
+                function apply() {
+                    clampGeo();
+                    win.style.left = `${geo.x}px`; win.style.top = `${geo.y}px`;
+                    if (!minimized) { win.style.width = `${geo.w}px`; win.style.height = `${geo.h}px`; }
+                    win.classList.toggle('tiny', !minimized && geo.w < 150);
+                }
+                const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(geo)); } catch (e) {} };
+                function open() { win.classList.remove('hidden'); apply(); }
+                function close() { win.classList.add('hidden'); }
+                document.getElementById('btn-reference').addEventListener('click', () => {
+                    if (win.classList.contains('hidden')) { open(); if (!img.src) file.click(); }
+                    else if (minimized) setMin(false);
+                    else close();
+                });
+                document.getElementById('ref-close').addEventListener('click', close);
+                function setMin(v) {
+                    minimized = v;
+                    win.classList.toggle('min', v);
+                    if (!v) { win.style.width = `${geo.w}px`; win.style.height = `${geo.h}px`; }
+                    document.getElementById('ref-min').title = v ? 'Restaurar' : 'Minimizar';
+                    apply();
+                }
+                document.getElementById('ref-min').addEventListener('click', () => setMin(!minimized));
+                btnMax.addEventListener('click', () => {
+                    if (minimized) setMin(false);
+                    if (!maxed) { saved = { ...geo }; geo = { x: 12, y: 12, w: vw() - 24, h: vh() - 24 }; maxed = true; btnMax.title = 'Restaurar tamaño'; }
+                    else { geo = { ...saved }; maxed = false; btnMax.title = 'Maximizar'; }
+                    apply(); persist();
+                });
+                head.addEventListener('dblclick', (e) => { if (!e.target.closest('button')) btnMax.click(); });
+                // Arrastrar desde la barra superior
+                head.addEventListener('pointerdown', (e) => {
+                    if (e.target.closest('button') || e.button > 0) return;
+                    e.preventDefault();
+                    const sx = e.clientX, sy = e.clientY, gx = geo.x, gy = geo.y;
+                    head.setPointerCapture(e.pointerId);
+                    const mv = (ev) => { geo.x = gx + ev.clientX - sx; geo.y = gy + ev.clientY - sy; maxed = false; apply(); };
+                    const up = () => { head.removeEventListener('pointermove', mv); head.removeEventListener('pointerup', up); head.removeEventListener('pointercancel', up); persist(); };
+                    head.addEventListener('pointermove', mv); head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
+                });
+                // Redimensionar desde bordes y esquinas (mínimo 90 × 90)
+                win.querySelectorAll('.ref-rz').forEach(h => h.addEventListener('pointerdown', (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    const d = h.dataset.d, sx = e.clientX, sy = e.clientY, g0 = { ...geo };
+                    h.setPointerCapture(e.pointerId);
+                    const mv = (ev) => {
+                        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+                        if (d.includes('e')) geo.w = Math.max(MIN, g0.w + dx);
+                        if (d.includes('s')) geo.h = Math.max(MIN, g0.h + dy);
+                        if (d.includes('w')) { geo.w = Math.max(MIN, g0.w - dx); geo.x = g0.x + (g0.w - geo.w); }
+                        if (d.includes('n')) { geo.h = Math.max(MIN, g0.h - dy); geo.y = g0.y + (g0.h - geo.h); }
+                        maxed = false; apply();
+                    };
+                    const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); persist(); };
+                    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+                }));
+                // Cargar imagen (botón, zona vacía o soltando un archivo)
+                function loadFile(f) {
+                    if (!f || !/^image\//.test(f.type)) return;
+                    const rd = new FileReader();
+                    rd.onload = () => {
+                        setImage(rd.result);
+                        try { if (rd.result.length < 3.5e6) localStorage.setItem(IMG_KEY, rd.result); else localStorage.removeItem(IMG_KEY); } catch (e) {}
+                    };
+                    rd.readAsDataURL(f);
+                }
+                function setImage(src) {
+                    img.onload = () => {
+                        img.classList.remove('hidden'); empty.classList.add('hidden');
+                        // Primera imagen: la ventana toma su proporción
+                        if (!maxed && !minimized && img.naturalWidth) {
+                            const ar = img.naturalWidth / img.naturalHeight;
+                            geo.h = Math.max(MIN, Math.round(geo.w / ar) + 30);
+                            apply(); persist();
+                        }
+                    };
+                    img.src = src;
+                }
+                document.getElementById('ref-load').addEventListener('click', () => file.click());
+                empty.addEventListener('click', () => file.click());
+                file.addEventListener('change', () => { loadFile(file.files[0]); file.value = ''; });
+                body.addEventListener('dragover', (e) => { e.preventDefault(); body.classList.add('drop'); });
+                body.addEventListener('dragleave', () => body.classList.remove('drop'));
+                body.addEventListener('drop', (e) => { e.preventDefault(); body.classList.remove('drop'); loadFile(e.dataTransfer.files[0]); });
+                try { const s0 = localStorage.getItem(IMG_KEY); if (s0) { img.src = s0; img.classList.remove('hidden'); empty.classList.add('hidden'); } } catch (e) {}
+                window.addEventListener('resize', () => { if (!win.classList.contains('hidden')) apply(); });
+                // Solo en el editor
+                new MutationObserver(() => { if (!homeScreen.classList.contains('hidden')) close(); }).observe(homeScreen, { attributes: true, attributeFilter: ['class'] });
+            })();
+
+
+            // ===================== DEFORMAR (MALLA) DENTRO DE TRANSFORMAR =====================
+            // Al entrar, la transformación actual se "hornea" en una imagen; luego una malla de N×N nodos
+            // la deforma con interpolación suave (Catmull-Rom) y mapeo afín por triángulos.
+            const warpSvg = document.getElementById('warp-overlay');
+            let warpN = 3;
+            function transformBBox(t) {
+                const w = t.width, h = t.height, r = t.rotation || 0, cx = t.x + w / 2, cy = t.y + h / 2;
+                const c = Math.cos(r), sn = Math.sin(r);
+                const pts = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => ({ x: cx + x * c - y * sn, y: cy + x * sn + y * c }));
+                const x0 = Math.floor(Math.min(...pts.map(p => p.x))), y0 = Math.floor(Math.min(...pts.map(p => p.y)));
+                const x1 = Math.ceil(Math.max(...pts.map(p => p.x))), y1 = Math.ceil(Math.max(...pts.map(p => p.y)));
+                return { x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) };
+            }
+            // Dibuja una imagen con los parámetros de t en un canvas del tamaño de su caja (sin opacidad)
+            function bakeWithTransform(t, img, bb) {
+                const c = document.createElement('canvas');
+                c.width = bb.w; c.height = bb.h;
+                const ctx = c.getContext('2d', cqContextOptions());
+                ctx.translate(-bb.x, -bb.y);
+                drawTransformedImage(ctx, { ...t, img, opacity: 1 });
+                return c;
+            }
+            function warpBegin() {
+                const t = state.transform;
+                const bb = transformBBox(t);
+                const baked = bakeWithTransform(t, t.img, bb);
+                if (t.selMaskImg) t.selMaskImg = bakeWithTransform({ ...t, naturalW: t.selMaskImg.width, naturalH: t.selMaskImg.height }, t.selMaskImg, bb);
+                Object.assign(t, { img: baked, naturalW: bb.w, naturalH: bb.h, x: bb.x, y: bb.y, width: bb.w, height: bb.h, rotation: 0, flipH: false, crop: { sx: 0, sy: 0, sw: bb.w, sh: bb.h } });
+                t.warp = warpGrid(warpN, bb);
+            }
+            function warpGrid(n, bb) {
+                const nodes = [];
+                for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) nodes.push({ x: bb.x + bb.w * i / (n - 1), y: bb.y + bb.h * j / (n - 1) });
+                return { n, nodes, srcW: bb.w, srcH: bb.h };
+            }
+            // Fija la deformación: el resultado pasa a ser la imagen a transformar
+            function warpBake() {
+                const t = state.transform;
+                if (!t.warp) return;
+                const g = warpSurface(t.warp, 2);
+                let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+                g.pts.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+                const bb = { x: Math.floor(x0) - 1, y: Math.floor(y0) - 1, w: Math.ceil(x1 - x0) + 3, h: Math.ceil(y1 - y0) + 3 };
+                const mk = (img) => {
+                    const c = document.createElement('canvas');
+                    c.width = Math.max(1, bb.w); c.height = Math.max(1, bb.h);
+                    const ctx = c.getContext('2d', cqContextOptions());
+                    ctx.translate(-bb.x, -bb.y);
+                    drawWarped(ctx, img, t.warp, 1, 16);
+                    return c;
+                };
+                const img = mk(t.img);
+                if (t.selMaskImg) t.selMaskImg = mk(t.selMaskImg);
+                Object.assign(t, { img, naturalW: img.width, naturalH: img.height, x: bb.x, y: bb.y, width: img.width, height: img.height, rotation: 0, flipH: false, crop: { sx: 0, sy: 0, sw: img.width, sh: img.height } });
+                t.warp = null;
+                t.warpBaked = true;
+            }
+            // Superficie suave que pasa por los nodos (Catmull-Rom en ambas direcciones)
+            function warpSurface(w, M) {
+                const n = w.n, N = w.nodes;
+                const node = (i, j) => {
+                    // fuera de la malla: extrapolación lineal (bordes naturales)
+                    const ci = Math.max(0, Math.min(n - 1, i)), cj = Math.max(0, Math.min(n - 1, j));
+                    let p = N[cj * n + ci];
+                    if (i !== ci || j !== cj) {
+                        const ii = i < 0 ? 1 : (i > n - 1 ? n - 2 : ci), jj = j < 0 ? 1 : (j > n - 1 ? n - 2 : cj);
+                        const q = N[jj * n + ii];
+                        return { x: 2 * p.x - q.x, y: 2 * p.y - q.y };
+                    }
+                    return p;
+                };
+                const cr = (p0, p1, p2, p3, t) => {
+                    const t2 = t * t, t3 = t2 * t;
+                    return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+                };
+                const R = (n - 1) * M + 1;
+                const pts = new Array(R * R);
+                for (let gy = 0; gy < R; gy++) {
+                    const v = gy / M, j = Math.min(n - 2, Math.floor(v)), tv = v - j;
+                    for (let gx = 0; gx < R; gx++) {
+                        const u = gx / M, i = Math.min(n - 2, Math.floor(u)), tu = u - i;
+                        const rows = [-1, 0, 1, 2].map(dj => {
+                            const a = node(i - 1, j + dj), b = node(i, j + dj), c = node(i + 1, j + dj), d = node(i + 2, j + dj);
+                            return { x: cr(a.x, b.x, c.x, d.x, tu), y: cr(a.y, b.y, c.y, d.y, tu) };
+                        });
+                        pts[gy * R + gx] = { x: cr(rows[0].x, rows[1].x, rows[2].x, rows[3].x, tv), y: cr(rows[0].y, rows[1].y, rows[2].y, rows[3].y, tv) };
+                    }
+                }
+                return { R, pts };
+            }
+            // Triángulo con textura: recorte + transformación afín (ampliado ligeramente para ocultar juntas)
+            function drawTexTri(ctx, img, s0, s1, s2, d0, d1, d2) {
+                const den = (s1.x - s0.x) * (s2.y - s0.y) - (s2.x - s0.x) * (s1.y - s0.y);
+                if (Math.abs(den) < 1e-9) return;
+                const a = ((d1.x - d0.x) * (s2.y - s0.y) - (d2.x - d0.x) * (s1.y - s0.y)) / den;
+                const b = ((d1.y - d0.y) * (s2.y - s0.y) - (d2.y - d0.y) * (s1.y - s0.y)) / den;
+                const c = ((d2.x - d0.x) * (s1.x - s0.x) - (d1.x - d0.x) * (s2.x - s0.x)) / den;
+                const d = ((d2.y - d0.y) * (s1.x - s0.x) - (d1.y - d0.y) * (s2.x - s0.x)) / den;
+                const e = d0.x - a * s0.x - c * s0.y, f = d0.y - b * s0.x - d * s0.y;
+                const cx = (d0.x + d1.x + d2.x) / 3, cy = (d0.y + d1.y + d2.y) / 3;
+                const grow = (p) => { const dx = p.x - cx, dy = p.y - cy, l = Math.hypot(dx, dy) || 1; return { x: p.x + dx / l * 0.7, y: p.y + dy / l * 0.7 }; };
+                const g0 = grow(d0), g1 = grow(d1), g2 = grow(d2);
+                ctx.save();
+                ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y); ctx.closePath(); ctx.clip();
+                ctx.transform(a, b, c, d, e, f);
+                // solo la parte de la imagen que cubre el triángulo (más rápido que la imagen entera)
+                const sx = Math.max(0, Math.floor(Math.min(s0.x, s1.x, s2.x)) - 2), sy = Math.max(0, Math.floor(Math.min(s0.y, s1.y, s2.y)) - 2);
+                const ex = Math.min(img.width, Math.ceil(Math.max(s0.x, s1.x, s2.x)) + 2), ey = Math.min(img.height, Math.ceil(Math.max(s0.y, s1.y, s2.y)) + 2);
+                if (ex > sx && ey > sy) ctx.drawImage(img, sx, sy, ex - sx, ey - sy, sx, sy, ex - sx, ey - sy);
+                ctx.restore();
+            }
+            function drawWarped(ctx, img, w, alpha, M) {
+                const { R, pts } = warpSurface(w, M);
+                const sw = img.width, sh = img.height;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.imageSmoothingQuality = 'high';
+                for (let gy = 0; gy < R - 1; gy++) {
+                    for (let gx = 0; gx < R - 1; gx++) {
+                        const s00 = { x: gx / (R - 1) * sw, y: gy / (R - 1) * sh }, s10 = { x: (gx + 1) / (R - 1) * sw, y: gy / (R - 1) * sh };
+                        const s01 = { x: gx / (R - 1) * sw, y: (gy + 1) / (R - 1) * sh }, s11 = { x: (gx + 1) / (R - 1) * sw, y: (gy + 1) / (R - 1) * sh };
+                        const d00 = pts[gy * R + gx], d10 = pts[gy * R + gx + 1], d01 = pts[(gy + 1) * R + gx], d11 = pts[(gy + 1) * R + gx + 1];
+                        drawTexTri(ctx, img, s00, s10, s11, d00, d10, d11);
+                        drawTexTri(ctx, img, s00, s11, s01, d00, d11, d01);
+                    }
+                }
+                ctx.restore();
+            }
+            // Resultado de la transformación (normal o deformada). En vista previa la malla es más ligera.
+            function drawTransformResult(ctx, t, preview) {
+                if (t.warp) {
+                    const M = preview ? (t.warpDragging ? 5 : 8) : 16;
+                    drawWarped(ctx, t.img, t.warp, t.opacity !== undefined ? t.opacity : 1, M);
+                } else drawTransformedImage(ctx, t);
+            }
+            // Malla y nodos (SVG en coordenadas del lienzo)
+            function warpRenderOverlay() {
+                const t = state.transform;
+                if (!t.active || !t.warp) { warpSvg.style.display = 'none'; warpSvg.replaceChildren(); return; }
+                const W = state.canvasWidth, H = state.canvasHeight;
+                warpSvg.style.display = '';
+                warpSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+                const k = 1 / Math.max(0.0001, canvasWrapper.clientWidth / Math.max(1, W));
+                const { R, pts } = warpSurface(t.warp, 6);
+                let d = '';
+                const n = t.warp.n, M = 6;
+                for (let j = 0; j < n; j++) { const gy = j * M; d += 'M' + Array.from({ length: R }, (_, gx) => `${pts[gy * R + gx].x} ${pts[gy * R + gx].y}`).join('L'); }
+                for (let i = 0; i < n; i++) { const gx = i * M; d += 'M' + Array.from({ length: R }, (_, gy) => `${pts[gy * R + gx].x} ${pts[gy * R + gx].y}`).join('L'); }
+                warpSvg.replaceChildren();
+                warpSvg.appendChild(svgEl('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-opacity': 0.9 }));
+                warpSvg.appendChild(svgEl('path', { d, fill: 'none', stroke: '#6366f1', 'stroke-width': 1.4 }));
+                t.warp.nodes.forEach((p, idx) => {
+                    const c = svgEl('circle', { cx: p.x, cy: p.y, r: 7 * k, fill: '#fff', stroke: '#6366f1', 'stroke-width': 2.5 });
+                    c.dataset.idx = idx;
+                    warpSvg.appendChild(c);
+                });
+                document.querySelectorAll('.warp-n').forEach(b => b.classList.toggle('on', +b.dataset.warpN === t.warp.n));
+            }
+            warpSvg.addEventListener('pointerdown', (e) => {
+                const t = state.transform;
+                const c = e.target.closest('circle');
+                if (!c || !t.warp) return;
+                e.preventDefault(); e.stopPropagation();
+                const idx = +c.dataset.idx;
+                const start = getCanvasCoordinates(e);
+                const p0 = { ...t.warp.nodes[idx] };
+                warpSvg.setPointerCapture(e.pointerId);
+                t.warpDragging = true;
+                let raf = 0;
+                const mv = (ev) => {
+                    const p = getCanvasCoordinates(ev);
+                    t.warp.nodes[idx] = { x: p0.x + p.x - start.x, y: p0.y + p.y - start.y };
+                    if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderTransformPreview(); warpRenderOverlay(); });
+                };
+                const up = () => {
+                    t.warpDragging = false;
+                    warpSvg.removeEventListener('pointermove', mv); warpSvg.removeEventListener('pointerup', up); warpSvg.removeEventListener('pointercancel', up);
+                    renderTransformPreview(); warpRenderOverlay();
+                };
+                warpSvg.addEventListener('pointermove', mv); warpSvg.addEventListener('pointerup', up); warpSvg.addEventListener('pointercancel', up);
+            });
+            document.querySelectorAll('.warp-n').forEach(b => b.addEventListener('click', () => {
+                const t = state.transform;
+                if (!t.active || !t.warp) return;
+                const n = +b.dataset.warpN;
+                if (n === t.warp.n) return;
+                warpBake();                       // se conserva la forma actual y se crea una malla nueva sobre ella
+                warpN = n;
+                t.warp = warpGrid(n, { x: t.x, y: t.y, w: t.width, h: t.height });
+                renderTransformPreview(); warpRenderOverlay();
+            }));
+            document.getElementById('warp-reset').addEventListener('click', () => {
+                const t = state.transform;
+                if (!t.active || !t.warp) return;
+                t.warp = warpGrid(t.warp.n, { x: t.x, y: t.y, w: t.width, h: t.height });
+                renderTransformPreview(); warpRenderOverlay();
+            });
+
+
+            // ===================== BARRA DE DESPLAZAMIENTO EXTERNA =====================
+            // Los contenedores no se desplazan con rueda/toque: solo arrastrando el indicador externo.
+            // Al arrastrar, el indicador crece con rebote, se estira según la velocidad (efecto gelatina)
+            // y la línea se rellena como barra de progreso.
+            function attachExternalScroll(scrollEl, card, opts = {}) {
+                if (!scrollEl || !card) return null;
+                const GAP = opts.gap ?? 12, TW = 22, THUMB_H = 32, ACTIVE_H = 46;
+                const track = document.createElement('div');
+                track.className = `xs-track${opts.under ? ' xs-under' : ''}`;
+                track.setAttribute('role', 'scrollbar');
+                track.setAttribute('aria-orientation', 'vertical');
+                track.setAttribute('aria-label', opts.label || 'Desplazar');
+                const thumb = document.createElement('div');
+                thumb.className = 'xs-thumb';
+                track.appendChild(thumb);
+                document.body.appendChild(track);
+                let geom = null, drag = null, raf = 0;
+
+                const maxScroll = () => Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+                function visible() {
+                    if (!scrollEl.offsetParent || !card.offsetParent) return false;
+                    if (opts.isActive && !opts.isActive()) return false;
+                    return maxScroll() > 2;
+                }
+                function layout() {
+                    raf = 0;
+                    if (!visible()) { track.classList.remove('show'); geom = null; if (drag) endDrag(); return; }
+                    const r = card.getBoundingClientRect();
+                    let top = r.top, bottom = r.bottom;
+                    if (opts.clipTo) {   // lista anidada: solo la parte visible dentro del panel
+                        const c = opts.clipTo.getBoundingClientRect();
+                        top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom);
+                        if (bottom - top < THUMB_H + 8) { track.classList.remove('show'); geom = null; return; }
+                    }
+                    const vw = document.documentElement.clientWidth;
+                    let left = r.right + GAP - TW / 2 + 2;
+                    if (left + TW > vw - 2) left = r.left - GAP - TW / 2 - 2;
+                    track.style.left = `${Math.round(left)}px`;
+                    track.style.top = `${Math.round(top)}px`;
+                    track.style.height = `${Math.round(bottom - top)}px`;
+                    track.classList.add('show');
+                    geom = { top, h: bottom - top };
+                    if (!drag) placeThumb();
+                }
+                function placeThumb() {
+                    if (!geom) return;
+                    const m = maxScroll();
+                    const ratio = m ? scrollEl.scrollTop / m : 0;
+                    const cy = THUMB_H / 2 + 2 + ratio * (geom.h - THUMB_H - 4);
+                    thumb.style.top = `${cy}px`;
+                    track.style.setProperty('--xs-p', `${cy}px`);
+                }
+                const schedule = () => { if (!raf) raf = requestAnimationFrame(layout); };
+
+                function setFromCenter(cy) {
+                    const minC = ACTIVE_H / 2 + 2, maxC = geom.h - ACTIVE_H / 2 - 2;
+                    const c = maxC > minC ? Math.max(minC, Math.min(maxC, cy)) : geom.h / 2;
+                    const ratio = maxC > minC ? (c - minC) / (maxC - minC) : 0;
+                    scrollEl.scrollTop = ratio * maxScroll();
+                    thumb.style.top = `${c}px`;
+                    track.style.setProperty('--xs-p', `${c}px`);
+                }
+                // Estiramiento según velocidad (vuelve con rebote al detenerse)
+                let relaxT = 0;
+                function stretch(dy, dt) {
+                    const v = Math.abs(dy) / Math.max(8, dt);
+                    const sc = 1 + Math.min(0.32, v * 0.12);
+                    thumb.style.setProperty('--xs-s', sc.toFixed(3));
+                    clearTimeout(relaxT);
+                    relaxT = setTimeout(() => thumb.style.setProperty('--xs-s', '1'), 70);
+                }
+                function startDrag(e, fromTrack) {
+                    if (!geom || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                    e.preventDefault(); e.stopPropagation();
+                    const cur = parseFloat(thumb.style.top) || 0;
+                    const y = e.clientY - geom.top;
+                    drag = { id: e.pointerId, off: fromTrack ? 0 : y - cur, y: e.clientY, t: performance.now() };
+                    try { track.setPointerCapture(e.pointerId); } catch (err) {}
+                    thumb.classList.add('active');
+                    track.classList.add('dragging');
+                    document.body.classList.add('xs-dragging');
+                    setFromCenter(y - drag.off);
+                }
+                function moveDrag(e) {
+                    if (!drag || e.pointerId !== drag.id || !geom) return;
+                    e.preventDefault();
+                    const now = performance.now();
+                    stretch(e.clientY - drag.y, now - drag.t);
+                    drag.y = e.clientY; drag.t = now;
+                    setFromCenter(e.clientY - geom.top - drag.off);
+                }
+                function endDrag() {
+                    if (!drag) return;
+                    try { track.releasePointerCapture(drag.id); } catch (err) {}
+                    drag = null;
+                    clearTimeout(relaxT);
+                    thumb.style.setProperty('--xs-s', '1');
+                    thumb.classList.remove('active');
+                    track.classList.remove('dragging');
+                    document.body.classList.remove('xs-dragging');
+                    placeThumb();
+                }
+                thumb.addEventListener('pointerdown', (e) => startDrag(e, false));
+                track.addEventListener('pointerdown', (e) => { if (e.target === track) startDrag(e, true); });
+                track.addEventListener('pointermove', moveDrag);
+                track.addEventListener('pointerup', endDrag);
+                track.addEventListener('pointercancel', endDrag);
+                track.addEventListener('lostpointercapture', endDrag);
+                scrollEl.addEventListener('wheel', (e) => { if (!e.ctrlKey) e.preventDefault(); }, { passive: false });
+                document.addEventListener('scroll', () => { if (!drag) schedule(); }, { passive: true, capture: true });
+                const ro = new ResizeObserver(schedule);
+                ro.observe(scrollEl); ro.observe(card);
+                if (opts.clipTo) ro.observe(opts.clipTo);
+                new MutationObserver(schedule).observe(card, { attributes: true, attributeFilter: ['style', 'class'] });
+                new MutationObserver(schedule).observe(scrollEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+                window.addEventListener('resize', schedule);
+                new MutationObserver(schedule).observe(homeScreen, { attributes: true, attributeFilter: ['class'] });
+                if (opts.watch) opts.watch.forEach(el => el && new MutationObserver(schedule).observe(el, { attributes: true, attributeFilter: ['class', 'style'] }));
+                schedule();
+                return { refresh: schedule };
+            }
+            const panelOpen = () => !layersPanel.classList.contains('hidden') && homeScreen.classList.contains('hidden');
+            // Barra de funciones
+            attachExternalScroll(document.getElementById('secondary-toolbar'), document.getElementById('tb-shell'), {
+                label: 'Desplazar barra de funciones',
+                under: true,
+                isActive: () => !document.getElementById('secondary-toolbar').classList.contains('w-fit') && homeScreen.classList.contains('hidden')
+            });
+            // Panel de configuración de herramientas
+            const settingsScrollEl = document.getElementById('settings-scroll');
+            attachExternalScroll(settingsScrollEl, layersPanel, {
+                label: 'Desplazar configuración',
+                isActive: panelOpen,
+                watch: [document.getElementById('panel-view-settings')]
+            });
+            // Biblioteca de pinceles (lista dentro de la configuración)
+            const bpl = document.getElementById('brush-presets-list');
+            attachExternalScroll(bpl, bpl, {
+                label: 'Desplazar biblioteca de pinceles',
+                gap: 6,
+                clipTo: settingsScrollEl,
+                isActive: panelOpen,
+                watch: [document.getElementById('panel-view-settings'), bpl.parentElement]
+            });
+            // Filtros de capa
+            const xsFltBody = document.getElementById('flt-body');
+            attachExternalScroll(xsFltBody, layersPanel, {
+                label: 'Desplazar filtros',
+                isActive: panelOpen,
+                watch: [xsFltBody.closest('[id^="panel-view"]'), xsFltBody.parentElement, xsFltBody.parentElement.parentElement]
+            });
+
             // Eventos de Importación y Transformación / Recorte
             inputImportImage.addEventListener('change', (e) => {
                 const file = e.target.files && e.target.files[0];
@@ -11191,6 +12737,7 @@
 
             btnModeTransform.addEventListener('click', () => setTransformMode('transform'));
             btnModeCrop.addEventListener('click', () => setTransformMode('crop'));
+            btnModeWarp.addEventListener('click', () => setTransformMode('warp'));
             transformOpacityRange.addEventListener('input', () => {
                 if (!state.transform.active) return;
                 const val = parseInt(transformOpacityRange.value, 10) / 100;
@@ -11662,6 +13209,7 @@
                     if (layer.visible) {
                         exportCtx.save();
                         exportCtx.globalAlpha = layer.opacity !== undefined ? layer.opacity : 1;
+                        exportCtx.globalCompositeOperation = layer.blend || 'source-over';
                         exportCtx.drawImage(layer.canvas, 0, 0);
                         wgDrawLayerOn(exportCtx, layer, exportCanvas.width, exportCanvas.height, wgFrameIndex === undefined ? wgFrame : wgFrameIndex);
                         exportCtx.restore();
@@ -11908,6 +13456,7 @@
                             id: l.id,
                             name: l.name,
                             opacity: l.opacity,
+                            blend: l.blend || 'source-over',
                             visible: l.visible,
                             dataURL: l.dataURL,
                             imageData: l.imageData || null,
@@ -11950,6 +13499,7 @@
                         name: typeof l.name === 'string' && l.name ? l.name.slice(0, 80) : `Capa ${i + 1}`,
                         visible: l.visible !== false,
                         opacity: Number.isFinite(op) ? Math.min(1, Math.max(0, op)) : 1,
+                        blend: sanitizeBlend(l.blend),
                         dataURL: l.dataURL,
                         imageData: l.imageData && typeof l.imageData === 'object' && l.imageData.imgSrc && l.imageData.crop ? l.imageData : null,
                         textData: sanitizeTextData(l.textData),
@@ -12366,37 +13916,6 @@
                 // Se cierra al cambiar de vista, de herramienta o al cerrar el panel
                 new MutationObserver(close).observe(document.getElementById('panel-view-settings'), { attributes: true, attributeFilter: ['class'] });
                 new MutationObserver(() => { if (layersPanel.classList.contains('hidden')) close(); }).observe(layersPanel, { attributes: true, attributeFilter: ['class'] });
-            })();
-
-            // Botones Subir / Bajar de la barra vertical
-            (() => {
-                const bar = document.getElementById('secondary-toolbar');
-                const up = document.getElementById('tb-nav-up');
-                const down = document.getElementById('tb-nav-down');
-                const STEP = 120;
-                let raf = 0;
-                function update() {
-                    raf = 0;
-                    const collapsed = bar.classList.contains('w-fit');
-                    const overflow = bar.scrollHeight - bar.clientHeight > 2;
-                    const hide = collapsed || !overflow;           // sin nada que recorrer: no se muestran
-                    up.classList.toggle('tb-hide', hide);
-                    down.classList.toggle('tb-hide', hide);
-                    const atTop = bar.scrollTop <= 0;
-                    const atEnd = bar.scrollTop + bar.clientHeight >= bar.scrollHeight - 2;
-                    up.disabled = atTop;
-                    down.disabled = atEnd;
-                    up.classList.toggle('tb-more', !atTop);         // rebote cuando hay herramientas ocultas
-                    down.classList.toggle('tb-more', !atEnd);
-                }
-                const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
-                up.addEventListener('click', () => bar.scrollBy({ top: -STEP, behavior: 'smooth' }));
-                down.addEventListener('click', () => bar.scrollBy({ top: STEP, behavior: 'smooth' }));
-                bar.addEventListener('scroll', schedule, { passive: true });
-                window.addEventListener('resize', schedule);
-                new ResizeObserver(schedule).observe(bar);
-                new MutationObserver(schedule).observe(bar, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-                update();
             })();
 
             // Barra vertical: "+" queda fijo justo encima del botón de plegar cuando la columna se desplaza
