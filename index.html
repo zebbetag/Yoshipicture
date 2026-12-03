@@ -430,6 +430,16 @@
         .cs-form-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
         .cs-form-hint { font-size: 11px; color: #a1a1aa; }
 
+        /* Escritorio: tarjetas y vista previa más altas (el móvil conserva sus medidas) */
+        @media (min-width: 769px) {
+            .cs-track { padding-top: 8px; padding-bottom: 16px; }
+            .cs-item { min-height: 296px; gap: 14px; }
+            .cs-prev { height: auto; flex: 1 1 auto; min-height: 196px; }
+            .cs-frame { width: 132px; height: 132px; }
+            .cs-check { top: 18px; left: 18px; }
+            .cs-del { top: 16px; right: 16px; }
+        }
+
         /* Interruptor "Opciones avanzadas" y panel de calidad */
         .cs-footer-actions { display: flex; align-items: center; gap: 8px; }
         .cs-adv-toggle { display: inline-flex; align-items: center; gap: 8px; margin-right: 4px; padding: 4px 6px 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #52525b; user-select: none; -webkit-user-select: none; transition: background .15s, color .15s; }
