@@ -911,24 +911,28 @@
         .xs-track.show { display: block; }
         .xs-track.xs-under { z-index: 29; }   /* la de la barra de funciones queda bajo el panel abierto */
         body.xs-dragging #brush-cursor { display: none !important; }
-        .xs-track::before { content: ''; position: absolute; left: 50%; top: 4px; bottom: 4px; transform: translateX(-1px); border-left: 2px dashed rgba(113,113,122,.42); pointer-events: none; }
-        .xs-track::after { content: ''; position: absolute; left: 50%; top: 4px; width: 2px; height: calc(var(--xs-p, 0px) - 4px); transform: translateX(-1px); border-radius: 2px; background: #3f3f46; opacity: 0; transition: opacity .25s; pointer-events: none; }
-        .xs-track.dragging::after { opacity: .55; }
-        .xs-thumb { position: absolute; left: 50%; top: 16px; width: 11px; height: 32px; border-radius: 4px; transform: translate(-50%, -50%) scaleY(var(--xs-s, 1)); background: #a1a1aa; box-shadow: 0 1px 3px rgba(0,0,0,.18), inset 0 0 0 1px rgba(255,255,255,.35); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+        .xs-track::before { content: ''; position: absolute; left: 50%; top: 4px; bottom: 4px; transform: translateX(-1px); border-left: 2px dashed rgba(161,161,170,.55); pointer-events: none; }
+        .xs-track::after { content: ''; position: absolute; left: 50%; top: 4px; width: 2px; height: calc(var(--xs-p, 0px) - 4px); transform: translateX(-1px); border-radius: 2px; background: #18181b; opacity: 0; transition: opacity .25s; pointer-events: none; }
+        .xs-track.dragging::after { opacity: .8; }
+        .xs-thumb { position: absolute; left: 50%; top: 16px; width: 11px; height: 32px; border-radius: 4px; transform: translate(-50%, -50%) scaleY(var(--xs-s, 1)); background: #3f3f46; box-shadow: 0 2px 6px -1px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.14); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
             transition: width .45s cubic-bezier(0.34, 1.56, 0.64, 1), height .45s cubic-bezier(0.34, 1.56, 0.64, 1), transform .35s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s, box-shadow .25s; }
         .xs-thumb::before { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 12px; transform: translate(-50%, -50%); border-radius: 2px; background: rgba(255,255,255,.7); opacity: 0; transition: opacity .2s; }
-        .xs-thumb:hover { background: #71717a; }
-        .xs-thumb.active { width: 12px; height: 46px; border-radius: 6px; cursor: grabbing; background: #27272a; box-shadow: 0 0 0 5px rgba(63,63,70,.12), 0 6px 16px -4px rgba(0,0,0,.35); transition: width .45s cubic-bezier(0.34, 1.56, 0.64, 1), height .45s cubic-bezier(0.34, 1.56, 0.64, 1), transform .12s ease-out, background .2s, box-shadow .25s; }
+        .xs-thumb:hover { background: #18181b; }
+        .xs-thumb.active { width: 12px; height: 46px; border-radius: 6px; cursor: grabbing; background: #18181b; box-shadow: 0 0 0 5px rgba(24,24,27,.10), 0 6px 16px -4px rgba(0,0,0,.35); transition: width .45s cubic-bezier(0.34, 1.56, 0.64, 1), height .45s cubic-bezier(0.34, 1.56, 0.64, 1), transform .12s ease-out, background .2s, box-shadow .25s; }
         .xs-thumb.active::before { opacity: 1; }
         @media (prefers-reduced-motion: reduce) { .xs-thumb { transition-duration: .01s !important; } }
-        [data-theme="dark"] .xs-track::before { border-left-color: rgba(161,161,170,.34); }
+        [data-theme="dark"] .xs-track::before { border-left-color: rgba(113,113,122,.6); }
         [data-theme="dark"] .xs-track::after { background: #e4e4e7; }
-        [data-theme="dark"] .xs-thumb { background: #71717a; box-shadow: 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.12); }
-        [data-theme="dark"] .xs-thumb:hover { background: #a1a1aa; }
+        [data-theme="dark"] .xs-thumb { background: #d4d4d8; box-shadow: 0 2px 6px -1px rgba(0,0,0,.6); }
+        [data-theme="dark"] .xs-thumb:hover { background: #fafafa; }
         [data-theme="dark"] .xs-thumb.active { background: #f4f4f5; box-shadow: 0 0 0 5px rgba(244,244,245,.12), 0 6px 16px -4px rgba(0,0,0,.6); }
         [data-theme="dark"] .xs-thumb.active::before { background: rgba(24,24,27,.55); }
-        #brush-presets-list, #flt-body { overflow: hidden !important; scrollbar-width: none; }
-        #brush-presets-list::-webkit-scrollbar, #flt-body::-webkit-scrollbar { display: none; }
+        #brush-presets-list, #flt-body, #layers-list, #lp-blend-pop, .lp-help-body, #tx-font-menu { overflow: hidden !important; scrollbar-width: none; }
+        #brush-presets-list::-webkit-scrollbar, #flt-body::-webkit-scrollbar, #layers-list::-webkit-scrollbar,
+        #lp-blend-pop::-webkit-scrollbar, .lp-help-body::-webkit-scrollbar, #tx-font-menu::-webkit-scrollbar { display: none; }
+        /* Listas con la barra dentro de su borde derecho: se reserva el hueco */
+        .xs-inset { padding-right: 26px !important; }
+        .xs-track.xs-top { z-index: 2147483001; }   /* sobre menús flotantes (selector de fuentes) */
         /* ===== Ventana de referencia ===== */
         .ref-win { position: fixed; z-index: 42; display: flex; flex-direction: column; min-width: 90px; min-height: 90px; background: #fff; border: 1px solid #e4e4e7; border-radius: 14px; box-shadow: 0 22px 50px -18px rgba(0,0,0,.4), 0 2px 6px -2px rgba(0,0,0,.1); }
         .ref-win.hidden { display: none; }
@@ -9940,7 +9944,7 @@
             txFontBtn.addEventListener('pointerdown', (e) => e.preventDefault());
             txFontBtn.addEventListener('click', () => (txFontIsOpen() ? txFontClose() : txFontOpen()));
             document.addEventListener('pointerdown', (e) => {
-                if (txFontIsOpen() && !txFontMenu.contains(e.target) && !txFontBtn.contains(e.target)) txFontClose();
+                if (txFontIsOpen() && !txFontMenu.contains(e.target) && !txFontBtn.contains(e.target) && !e.target.closest('.xs-track')) txFontClose();
             }, true);
             window.addEventListener('resize', txFontClose);
             document.addEventListener('scroll', (e) => { if (txFontIsOpen() && !txFontMenu.contains(e.target)) txFontClose(); }, true);
@@ -12573,9 +12577,10 @@
             // y la línea se rellena como barra de progreso.
             function attachExternalScroll(scrollEl, card, opts = {}) {
                 if (!scrollEl || !card) return null;
-                const GAP = opts.gap ?? 12, TW = 22, THUMB_H = 32, ACTIVE_H = 46;
+                const GAP = opts.gap ?? 5, TW = 22, THUMB_H = 32, ACTIVE_H = 46;
                 const track = document.createElement('div');
-                track.className = `xs-track${opts.under ? ' xs-under' : ''}`;
+                track.className = `xs-track${opts.under ? ' xs-under' : ''}${opts.top ? ' xs-top' : ''}`;
+                if (opts.inside) scrollEl.classList.add('xs-inset');
                 track.setAttribute('role', 'scrollbar');
                 track.setAttribute('aria-orientation', 'vertical');
                 track.setAttribute('aria-label', opts.label || 'Desplazar');
@@ -12586,10 +12591,12 @@
                 let geom = null, drag = null, raf = 0;
 
                 const maxScroll = () => Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+                // getClientRects también funciona con contenedores position:fixed (offsetParent es null en ellos)
+                const shown = (el) => el.isConnected && el.getClientRects().length > 0;
                 function visible() {
-                    if (!scrollEl.offsetParent || !card.offsetParent) return false;
+                    if (!shown(scrollEl) || !shown(card)) return false;
                     if (opts.isActive && !opts.isActive()) return false;
-                    return maxScroll() > 2;
+                    return opts.always || maxScroll() > 2;
                 }
                 function layout() {
                     raf = 0;
@@ -12603,7 +12610,8 @@
                     }
                     const vw = document.documentElement.clientWidth;
                     let left = r.right + GAP - TW / 2 + 2;
-                    if (left + TW > vw - 2) left = r.left - GAP - TW / 2 - 2;
+                    if (opts.inside) left = r.right - TW - 3;   // dentro del borde derecho de la lista
+                    else if (left + TW > vw - 2) left = r.left - GAP - TW / 2 - 2;
                     track.style.left = `${Math.round(left)}px`;
                     track.style.top = `${Math.round(top)}px`;
                     track.style.height = `${Math.round(bottom - top)}px`;
@@ -12699,6 +12707,7 @@
             const settingsScrollEl = document.getElementById('settings-scroll');
             attachExternalScroll(settingsScrollEl, layersPanel, {
                 label: 'Desplazar configuración',
+                always: true,
                 isActive: panelOpen,
                 watch: [document.getElementById('panel-view-settings')]
             });
@@ -12706,17 +12715,52 @@
             const bpl = document.getElementById('brush-presets-list');
             attachExternalScroll(bpl, bpl, {
                 label: 'Desplazar biblioteca de pinceles',
-                gap: 6,
+                gap: 3,
                 clipTo: settingsScrollEl,
                 isActive: panelOpen,
                 watch: [document.getElementById('panel-view-settings'), bpl.parentElement]
+            });
+            // Lista de capas
+            const xsLayersList = document.getElementById('layers-list');
+            attachExternalScroll(xsLayersList, layersPanel, {
+                label: 'Desplazar capas',
+                always: true,
+                isActive: panelOpen,
+                watch: [xsLayersList.closest('[id^="panel-view"]'), xsLayersList.parentElement]
             });
             // Filtros de capa
             const xsFltBody = document.getElementById('flt-body');
             attachExternalScroll(xsFltBody, layersPanel, {
                 label: 'Desplazar filtros',
+                always: true,
                 isActive: panelOpen,
                 watch: [xsFltBody.closest('[id^="panel-view"]'), xsFltBody.parentElement, xsFltBody.parentElement.parentElement]
+            });
+            // Modos de fusión de la capa (menú dentro del panel de capas)
+            const xsBlendPop = document.getElementById('lp-blend-pop');
+            attachExternalScroll(xsBlendPop, xsBlendPop, {
+                label: 'Desplazar modos de fusión',
+                inside: true,
+                clipTo: layersPanel,
+                isActive: panelOpen,
+                watch: [xsBlendPop.closest('[id^="panel-view"]')]
+            });
+            // Recuadro de ayuda del panel (capas y configuración)
+            const xsHelpPop = document.getElementById('lp-help-pop');
+            const xsHelpBody = xsHelpPop.querySelector('.lp-help-body');
+            attachExternalScroll(xsHelpBody, xsHelpBody, {
+                label: 'Desplazar ayuda',
+                inside: true,
+                isActive: panelOpen,
+                watch: [xsHelpPop]
+            });
+            // Selector de fuentes de la herramienta Texto (menú flotante)
+            const xsFontMenu = document.getElementById('tx-font-menu');
+            if (xsFontMenu) attachExternalScroll(xsFontMenu, xsFontMenu, {
+                label: 'Desplazar fuentes',
+                inside: true,
+                top: true,
+                isActive: () => homeScreen.classList.contains('hidden')
             });
 
             // Eventos de Importación y Transformación / Recorte
@@ -13911,7 +13955,7 @@
                     btns.forEach(x => x.classList.add('on'));
                 }));
                 pop.querySelector('.lp-help-x').addEventListener('click', close);
-                document.addEventListener('pointerdown', (e) => { if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('[data-lp-help]')) close(); }, true);
+                document.addEventListener('pointerdown', (e) => { if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('[data-lp-help]') && !e.target.closest('.xs-track')) close(); }, true);
                 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.classList.contains('hidden')) close(); });
                 // Se cierra al cambiar de vista, de herramienta o al cerrar el panel
                 new MutationObserver(close).observe(document.getElementById('panel-view-settings'), { attributes: true, attributeFilter: ['class'] });
