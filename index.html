@@ -426,6 +426,34 @@
         [data-theme="dark"] .ks-key.none { color: #71717a; }
         [data-theme="dark"] .ks-item.rec .ks-circle { border-color: #818cf8; background: rgba(99,102,241,.16); color: #c7d2fe; }
         [data-theme="dark"] .ks-item.rec .ks-key { border-color: #818cf8; color: #c7d2fe; }
+        /* Acciones de la selección: Mover ocupa toda la fila (5 botones) */
+        .sel-act[data-sel-act="move"] { grid-column: span 2; }
+        @container lpanel (max-width: 255px) { .sel-actions { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } .sel-act[data-sel-act="move"] { grid-column: auto; } }
+        /* Barra flotante de acciones justo encima de la selección */
+        .sel-floatbar { position: fixed; z-index: 35; display: none; align-items: center; gap: 2px; padding: 4px; background: rgba(255,255,255,.96); border: 1px solid #e4e4e7; border-radius: 13px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.35), 0 2px 6px -2px rgba(0,0,0,.1); backdrop-filter: blur(6px); animation: sfbIn .16s ease-out; }
+        .sel-floatbar.show { display: flex; }
+        @keyframes sfbIn { from { opacity: 0; transform: translateY(4px); } }
+        .sfb-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; border: 0; background: transparent; color: #3f3f46; transition: background .12s, color .12s; }
+        .sfb-btn svg { width: 17px; height: 17px; }
+        .sfb-btn:hover { background: #18181b; color: #fff; }
+        .sfb-btn[data-sfb="delete"]:hover { background: #dc2626; color: #fff; }
+        [data-theme="dark"] .sel-floatbar { background: rgba(28,28,32,.96); border-color: #2e2e34; box-shadow: 0 10px 24px -10px rgba(0,0,0,.7); }
+        [data-theme="dark"] .sfb-btn { color: #d4d4d8; }
+        [data-theme="dark"] .sfb-btn:hover { background: #f4f4f5; color: #18181b; }
+        [data-theme="dark"] .sfb-btn[data-sfb="delete"]:hover { background: #ef4444; color: #fff; }
+        @media (prefers-reduced-motion: reduce) { .sel-floatbar { animation: none; } }
+        /* Botón ↺ junto al valor de cada slider: vuelve al valor predeterminado */
+        .val-wrap { display: inline-flex; align-items: center; gap: 3px; flex: none; white-space: nowrap; }
+        .val-wrap > [data-editable-value] { white-space: nowrap; }
+        #transform-opacity-val, #layer-opacity-val { width: auto !important; min-width: 2.25rem; }
+        .val-reset { width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: #a1a1aa; cursor: pointer; transition: background .15s, color .15s; -webkit-tap-highlight-color: transparent; }
+        .val-reset svg { width: 11px; height: 11px; }
+        .val-reset:hover { background: #f4f4f5; color: #18181b; }
+        .val-reset.spin svg { animation: valSpin .45s cubic-bezier(.34,1.56,.64,1); }
+        @keyframes valSpin { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
+        [data-theme="dark"] .val-reset { color: #71717a; }
+        [data-theme="dark"] .val-reset:hover { background: #26262b; color: #f4f4f5; }
+        @media (prefers-reduced-motion: reduce) { .val-reset.spin svg { animation: none; } }
         #tbx-guide { position: fixed; z-index: 2100; pointer-events: none; display: flex; align-items: flex-start; gap: 2px; animation: tbxGuide 2.5s ease forwards; }
         #tbx-guide span { margin-top: 30px; font-size: 11px; font-weight: 600; color: #111; background: #fff; border: 1px solid #e4e4e7; border-radius: 999px; padding: 3px 9px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
         #tbx-guide svg { width: 54px; height: 46px; flex: none; overflow: visible; }
@@ -1125,7 +1153,7 @@
         [data-theme="dark"] .tour-skip:hover { color: #fff; }
         @media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; } .tour-card.pop { animation: none; } }
         /* Deja espacio para el asa en las barras inferiores del panel */
-        #panel-view-layers > div:last-child { padding-right: 34px; }
+        #lp-footer, #lp-filters-view > div:last-child { padding-right: 34px; }
         [data-theme="dark"] .lp-resize { background: #26262b; border-color: #3a3a41; color: #c4c4cc; }
         [data-theme="dark"] .lp-resize:hover, [data-theme="dark"] #layers-panel.lp-resizing .lp-resize { background: #6366f1; border-color: #6366f1; color: #fff; }
         #layers-panel { position: relative; }
@@ -1861,10 +1889,9 @@
                         <div class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3.5" id="flt-body">
                             <p id="flt-layer-name" class="text-[11px] text-zinc-400 truncate"></p>
                         </div>
-                        <div class="p-2.5 border-t border-zinc-100 bg-zinc-50/50 grid grid-cols-3 gap-2">
+                        <div class="p-2.5 border-t border-zinc-100 bg-zinc-50/50 grid grid-cols-2 gap-2">
                             <button id="flt-reset" type="button" class="py-1.5 px-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-600 text-xs font-medium transition-colors cursor-pointer" title="Poner todos los ajustes en cero">Reiniciar</button>
-                            <button id="flt-cancel" type="button" class="py-1.5 px-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-600 text-xs font-medium transition-colors cursor-pointer">Cancelar</button>
-                            <button id="flt-apply" type="button" class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors cursor-pointer">Aplicar</button>
+                            <button id="flt-cancel" type="button" class="py-1.5 px-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-600 text-xs font-medium transition-colors cursor-pointer" title="Descartar los ajustes de esta vez">Cancelar</button>
                         </div>
                     </div>
                 </div>
@@ -2183,6 +2210,7 @@
                                 <button type="button" data-sel-act="invert" class="sel-act" title="Invertir selección (Ctrl+Shift+I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none"/></svg><span>Invertir</span></button>
                                 <button type="button" data-sel-act="clear" class="sel-act" title="Deseleccionar (Ctrl+D / Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"><rect x="3" y="3" width="18" height="18" rx="2"/></svg><span>Deseleccionar</span></button>
                                 <button type="button" data-sel-act="delete" class="sel-act" title="Borrar contenido seleccionado (Supr)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Borrar contenido</span></button>
+                                <button type="button" data-sel-act="copy" class="sel-act" title="Copiar la selección en una capa nueva (Ctrl+C, Ctrl+V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar</span></button>
                                 <button type="button" data-sel-act="move" class="sel-act" title="Mover / Transformar el contenido seleccionado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg><span>Mover / Transformar</span></button>
                             </div>
                             <p id="sel-status" class="text-[11px] text-zinc-400 mt-2">Sin selección</p>
@@ -4707,6 +4735,8 @@
                     state.transform.selBase = null;
                     state.transform.selMaskImg = null;
                     state.transform.warp = null;
+                    state.transform.warpDragging = false;
+                    if (typeof warpDragEnd === 'function' && warpDragEnd) warpDragEnd(false);
                     state.transform.mode = 'transform';
                     warpRenderOverlay();
                     transformBox.classList.remove('hidden');
@@ -5978,6 +6008,8 @@
                 if (i <= 0) { showToast('No hay capa debajo para combinar'); return; }
                 const top = state.layers[i], below = state.layers[i - 1];
                 if (!top.visible || !below.visible) { showToast('Muestra ambas capas para combinarlas'); return; }
+                // Al combinar, los filtros quedan fijos en los píxeles: la configuración vuelve a la predeterminada
+                if (typeof fltRecs !== 'undefined') { fltRecs.delete(top.id); fltRecs.delete(below.id); }
                 const beforeSnap = captureLayersSnapshot();
                 const W = below.canvas.width, H = below.canvas.height;
                 const tmp = document.createElement('canvas');
@@ -6007,6 +6039,52 @@
                 renderLayersUI();
                 pushLayersHistorySnapshot(beforeSnap, [below]);
                 showToast(`"${top.name}" combinada con "${below.name}"`);
+            }
+
+            // Crea una capa nueva JUSTO ENCIMA de la seleccionada con los datos indicados (duplicar / pegar)
+            // src = { canvas, name, visible, opacity, blend, imageData, textData, wigglyStrokes, fltRec }
+            function insertLayerAboveActive(src, toast) {
+                if (txState) txCommit(true);
+                if (state.transform.active) finishImageTransform(true);
+                const beforeSnap = captureLayersSnapshot();
+                const selIdx = state.layers.findIndex(l => l.id === state.activeLayerId);
+                const nl = createLayer(src.name);
+                nl.ctx.save();
+                nl.ctx.globalCompositeOperation = 'copy';
+                nl.ctx.drawImage(src.canvas, src.x || 0, src.y || 0);
+                nl.ctx.restore();
+                nl.visible = src.visible !== false;
+                nl.opacity = src.opacity !== undefined ? src.opacity : 1;
+                nl.blend = sanitizeBlend(src.blend);
+                nl.imageData = src.imageData ? { ...src.imageData, crop: { ...src.imageData.crop } } : null;
+                nl.textData = src.textData ? { ...src.textData } : null;
+                nl.wigglyStrokes = (src.wigglyStrokes || []).slice();
+                if (src.fltRec && typeof fltRecs !== 'undefined') fltRecs.set(nl.id, { ...src.fltRec, vals: { ...src.fltRec.vals } });
+                state.layers.splice(state.layers.indexOf(nl), 1);
+                state.layers.splice(selIdx >= 0 ? selIdx + 1 : state.layers.length, 0, nl);
+                state.activeLayerId = nl.id;
+                syncCanvasDOMOrder();
+                renderLayersUI();
+                pushLayersHistorySnapshot(beforeSnap, [nl]);
+                if (toast) showToast(toast);
+                return nl;
+            }
+            // Foto de una capa en este momento (para duplicarla o copiarla)
+            function layerSnapshotForCopy(layer) {
+                const c = document.createElement('canvas');
+                c.width = layer.canvas.width; c.height = layer.canvas.height;
+                c.getContext('2d', cqContextOptions()).drawImage(layer.canvas, 0, 0);
+                return {
+                    canvas: c, name: `${layer.name} copia`, visible: layer.visible, opacity: layer.opacity, blend: layer.blend,
+                    imageData: layer.imageData, textData: layer.textData, wigglyStrokes: layer.wigglyStrokes,
+                    fltRec: typeof fltRecs !== 'undefined' ? fltRecs.get(layer.id) || null : null
+                };
+            }
+            function duplicateLayer(layerId) {
+                const layer = state.layers.find(l => l.id === layerId);
+                if (!layer) return;
+                if (state.activeLayerId !== layerId) state.activeLayerId = layerId;
+                insertLayerAboveActive(layerSnapshotForCopy(layer), `"${layer.name}" duplicada`);
             }
 
             function startLayerDrag(e, item, fromIndex, layer) {
@@ -6267,7 +6345,21 @@
                         if (canMerge) mergeLayerDown(layer.id);
                     });
 
-                    controls.append(mergeBtn, delBtn);
+                    // Duplicar (justo a la derecha de Combinar): la copia queda encima
+                    const dupBtn = document.createElement('button');
+                    dupBtn.type = 'button';
+                    dupBtn.title = `Duplicar "${layer.name}" (Ctrl+C, Ctrl+V)`;
+                    dupBtn.setAttribute('aria-label', 'Duplicar capa');
+                    dupBtn.className = `p-1 rounded transition-colors cursor-pointer ${
+                        isActive ? 'hover:bg-white/15 text-white/80 hover:text-white' : 'hover:bg-zinc-100 text-zinc-400 hover:text-zinc-900'
+                    }`;
+                    dupBtn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+                    dupBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        duplicateLayer(layer.id);
+                    });
+
+                    controls.append(mergeBtn, dupBtn, delBtn);
                     // Sin nombre visible: la miniatura lo muestra al pasar el ratón
                     item.title = layer.name;
                     thumbWrapper.title = layer.name;
@@ -11108,6 +11200,7 @@
                     setTimeout(() => {
                         placePull();
                         if (projectDragHintShown || !pull.classList.contains('show')) return;
+                        if (!document.getElementById('layers-panel').classList.contains('hidden')) return;   // con un panel abierto, la nota estorbaría
                         projectDragHintShown = true;
                         showGuide(pull); pull.classList.remove('nudge'); void pull.offsetWidth; pull.classList.add('nudge');
                     }, 80);
@@ -11358,21 +11451,17 @@
                 const PENDING = 'yoshisketch.tour.pending';
                 const vis = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return (r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth) ? r : null; };
                 const q = (sel) => () => [...document.querySelectorAll(sel)].find(e => vis(e)) || null;
+                // Recorrido corto: solo lo esencial y lo que no se descubre solo
                 const STEPS = [
-                    { title: '¡Bienvenido a YoshiSketch!', text: 'Un recorrido rápido por lo esencial. Puedes saltarlo cuando quieras y repetirlo desde el botón “?” del Inicio.' },
-                    { el: q('#color-palette'), title: 'Tus colores', text: 'Toca un círculo para dibujar con ese color (o usa las teclas 1–9). Doble clic para cambiarlo.' },
-                    { el: q('.ct-tab.show'), pad: 6, title: 'Teoría del color', text: 'Esta pestañita bajo el color activo te sugiere sombras, luces y colores que combinan. Tócala cuando no sepas qué color usar.' },
-                    { el: q('label[for="custom-color"]'), title: 'Editar color', text: 'Abre el selector para ajustar con precisión el color seleccionado.' },
-                    { el: q('#secondary-toolbar'), side: 'right', title: 'Barra de herramientas', text: 'Aquí están todas las herramientas. Con “+” agregas o quitas herramientas y puedes arrastrar botones fuera de la barra.' },
-                    { el: q('#tool-brush'), side: 'right', title: 'Pincel', text: 'Tócalo otra vez para abrir su configuración: biblioteca de pinceles, tamaño, dureza, opacidad y trazos con movimiento.' },
-                    { el: q('#tool-eraser'), side: 'right', title: 'Borrador', text: 'Borra en la capa actual. También tiene tamaño, dureza y opacidad propios.' },
-                    { el: q('#tool-eyedropper'), side: 'right', title: 'Cuentagotas y relleno', text: 'Toma un color del dibujo o rellena áreas cerradas con el cubo de pintura.' },
-                    { el: q('#btn-toggle-layers-popover'), side: 'right', title: 'Capas', text: 'Organiza tu dibujo en capas: créalas, ocúltalas, cambia su opacidad y arrástralas para reordenarlas.' },
-                    { el: q('#btn-undo'), side: 'right', title: 'Deshacer, zoom y mover', text: 'Deshaz y rehaz cambios, acerca el lienzo o muévelo con la mano (también con la barra espaciadora o dos dedos).' },
-                    { el: q('#btn-download'), title: 'Descargar', text: 'Exporta tu dibujo como imagen o proyecto. Si usas trazos con movimiento, también como GIF o video.' },
-                    { el: q('header [data-theme-toggle]'), title: 'Modo oscuro', text: 'Cambia entre tema claro y oscuro. El lienzo siempre se mantiene blanco.' },
-                    { el: q('#btn-go-home'), title: 'Guardado automático', text: 'Tu dibujo se guarda solo. Vuelve al Inicio para ver y abrir tus borradores.' },
-                    { title: '¡Listo para dibujar!', text: 'Eso es todo. Explora a tu ritmo: cada herramienta se configura tocándola dos veces.' }
+                    { title: '¡Bienvenido a YoshiSketch!', text: 'Un repaso rápido de lo esencial. Puedes saltarlo y repetirlo desde el botón “?” del Inicio.' },
+                    { el: q('#tool-brush'), side: 'right', title: 'Configura cada herramienta', text: 'Toca una herramienta para usarla. Tócala otra vez (⚙) para abrir su configuración: tamaño, opacidad, pinceles…' },
+                    { el: q('.tbx-pull.show'), side: 'right', pad: 6, title: 'Sácala al lienzo', text: 'Arrastra esta pestañita para dejar la herramienta flotando sobre el lienzo, a la mano. Con ↩ la devuelves a la barra.' },
+                    { el: q('#btn-toolbar-customize'), side: 'right', title: 'Más herramientas', text: 'Con “+” eliges qué herramientas aparecen en la barra.' },
+                    { el: q('#btn-toggle-secondary'), side: 'right', title: 'Oculta la barra', text: '¿Necesitas espacio? Pliega la barra con este botón y vuelve a mostrarla cuando quieras.' },
+                    { el: q('#color-palette'), title: 'Tus colores', text: 'Toca un color para dibujar (o teclas 1–9). Doble clic para cambiarlo. En el celular desliza para ver los 9.' },
+                    { el: q('.ct-tab.show'), pad: 6, title: 'Teoría del color', text: 'Esta pestañita bajo el color activo te sugiere sombras, luces y colores que combinan.' },
+                    { el: q('#btn-undo'), side: 'right', title: 'Lo básico', text: 'Deshaz y rehaz, organiza en capas y mueve el lienzo con dos dedos o la barra espaciadora. Tu dibujo se guarda solo.' },
+                    { title: '¡A dibujar!', text: 'Eso es todo. Lo demás lo descubres tocando dos veces cada herramienta.' }
                 ];
 
                 const root = document.createElement('div');
@@ -11932,6 +12021,7 @@
             }
 
             function selSyncUI() {
+                if (typeof selBarPlaceSoon === 'function') try { selBarPlaceSoon(); } catch (e) {}
                 const has = !!state.selection;
                 document.querySelectorAll('[data-sel-act]').forEach(b => {
                     b.disabled = b.dataset.selAct === 'invert' ? false : !has;
@@ -11948,9 +12038,139 @@
                 else if (a === 'clear') selClear();
                 else if (a === 'delete') selDeleteContent();
                 else if (a === 'move') selBeginTransform();
+                else if (a === 'copy') selCopyToNewLayer();
             }));
             // Nuevo proyecto / borrador abierto: sin selección
-            window.addEventListener('yoshi:project-open', () => { selClear(); selOverlay.style.display = 'none'; });
+            window.addEventListener('yoshi:project-open', () => { selClear(); selOverlay.style.display = 'none'; ysClip = null; });
+
+            // ===================== COPIAR / PEGAR (Ctrl+C · Ctrl+V) =====================
+            // Con selección: se copia lo seleccionado de la capa activa. Sin selección y con el panel de capas
+            // abierto: se copia la capa seleccionada. Pegar crea una capa nueva JUSTO ENCIMA de la seleccionada.
+            let ysClip = null;   // { type: 'sel', canvas, x, y } | { type: 'layer', snap }
+            function selFragment() {
+                const sel = state.selection;
+                if (!sel) return null;
+                const layer = selActiveDrawLayer();
+                if (!layer) return null;
+                const bw = sel.x1 - sel.x0, bh = sel.y1 - sel.y0;
+                const frag = document.createElement('canvas');
+                frag.width = bw; frag.height = bh;
+                const fctx = frag.getContext('2d');
+                fctx.drawImage(layer.canvas, sel.x0, sel.y0, bw, bh, 0, 0, bw, bh);
+                fctx.globalCompositeOperation = 'destination-in';
+                fctx.drawImage(sel.maskCanvas, sel.x0, sel.y0, bw, bh, 0, 0, bw, bh);
+                return { canvas: frag, x: sel.x0, y: sel.y0, from: layer };
+            }
+            function pasteSelectionClip(clip) {
+                const from = state.layers.find(l => l.id === clip.fromId);
+                return insertLayerAboveActive({
+                    canvas: clip.canvas, x: clip.x, y: clip.y,
+                    name: from ? `${from.name} (selección)` : null,
+                    opacity: 1, blend: 'source-over'
+                }, 'Selección pegada en una capa nueva');
+            }
+            function selCopyToNewLayer() {
+                if (state.transform.active) finishImageTransform(true);
+                const f = selFragment();
+                if (!f) { if (!state.selection) showToast('Primero haz una selección'); return; }
+                ysClip = { type: 'sel', canvas: f.canvas, x: f.x, y: f.y, fromId: f.from.id };
+                pasteSelectionClip(ysClip);
+            }
+            function ysCopy() {
+                if (state.transform.active) finishImageTransform(true);
+                if (state.selection) {
+                    const f = selFragment();
+                    if (!f) return;
+                    ysClip = { type: 'sel', canvas: f.canvas, x: f.x, y: f.y, fromId: f.from.id };
+                    showToast('Selección copiada · Ctrl+V para pegarla en una capa nueva');
+                    return;
+                }
+                if (state.panelOpen && state.panelView === 'layers') {
+                    const layer = getActiveLayer();
+                    if (!layer) return;
+                    ysClip = { type: 'layer', snap: layerSnapshotForCopy(layer) };
+                    showToast(`"${layer.name}" copiada · Ctrl+V para duplicarla`);
+                    return;
+                }
+                showToast('Haz una selección o abre el panel de capas para copiar');
+            }
+            function ysPaste() {
+                if (!ysClip) { showToast('No hay nada copiado'); return; }
+                if (ysClip.type === 'sel') pasteSelectionClip(ysClip);
+                else insertLayerAboveActive(ysClip.snap, `"${ysClip.snap.name}" pegada`);
+            }
+
+            // ===================== BARRA FLOTANTE DE ACCIONES SOBRE LA SELECCIÓN =====================
+            const selBar = document.createElement('div');
+            selBar.className = 'sel-floatbar';
+            selBar.setAttribute('role', 'toolbar');
+            selBar.setAttribute('aria-label', 'Acciones de la selección');
+            const SB_SVG = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+            [
+                ['copy', 'Copiar en una capa nueva', `<svg ${SB_SVG}><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`],
+                ['move', 'Mover / Transformar', `<svg ${SB_SVG}><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>`],
+                ['invert', 'Invertir selección', `<svg ${SB_SVG}><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none"/></svg>`],
+                ['delete', 'Borrar contenido', `<svg ${SB_SVG}><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`],
+                ['clear', 'Deseleccionar', `<svg ${SB_SVG} stroke-dasharray="3 3"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>`]
+            ].forEach(([act, title, icon]) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'sfb-btn';
+                b.dataset.sfb = act;
+                b.title = title;
+                b.setAttribute('aria-label', title);
+                b.innerHTML = icon;
+                b.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (act === 'copy') selCopyToNewLayer();
+                    else if (act === 'move') selBeginTransform();
+                    else if (act === 'invert') selInvert();
+                    else if (act === 'delete') selDeleteContent();
+                    else if (act === 'clear') selClear();
+                    selBarPlaceSoon();
+                });
+                selBar.appendChild(b);
+            });
+            document.body.appendChild(selBar);
+            ['pointerdown', 'pointerup', 'click'].forEach(t => selBar.addEventListener(t, (e) => e.stopPropagation()));
+            // Ancla invisible en coordenadas del lienzo: su caja en pantalla ya incluye zoom, desplazamiento y giro
+            const selAnchor = document.createElement('div');
+            selAnchor.style.cssText = 'position:absolute;pointer-events:none;visibility:hidden;';
+            let selBarRaf = 0, selBarBusy = false;
+            function selBarPlace() {
+                selBarRaf = 0;
+                const sel = state.selection;
+                const ok = sel && !state.transform.active && !selBarBusy && homeScreen.classList.contains('hidden');
+                if (!ok) { selBar.classList.remove('show'); return; }
+                const W = state.canvasWidth, H = state.canvasHeight;
+                if (selAnchor.parentElement !== canvasWrapper) canvasWrapper.appendChild(selAnchor);
+                selAnchor.style.left = `${sel.x0 / W * 100}%`;
+                selAnchor.style.top = `${sel.y0 / H * 100}%`;
+                selAnchor.style.width = `${(sel.x1 - sel.x0) / W * 100}%`;
+                selAnchor.style.height = `${(sel.y1 - sel.y0) / H * 100}%`;
+                const r = selAnchor.getBoundingClientRect();
+                selBar.classList.add('show');
+                const bw = selBar.offsetWidth, bh = selBar.offsetHeight;
+                const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+                const head = document.querySelector('body > header, header.z-20');
+                const minTop = (head ? head.getBoundingClientRect().bottom : 0) + 8;
+                let top = r.top - bh - 10;
+                if (top < minTop) top = r.bottom + 10;                          // sin espacio arriba: debajo
+                if (top + bh > vh - 8) top = Math.max(minTop, Math.min(vh - bh - 8, r.top + 10));   // selección enorme: dentro
+                const left = Math.min(Math.max(8, r.left + r.width / 2 - bw / 2), vw - bw - 8);
+                selBar.style.left = `${Math.round(left)}px`;
+                selBar.style.top = `${Math.round(top)}px`;
+            }
+            function selBarPlaceSoon() { if (!selBarRaf) selBarRaf = requestAnimationFrame(selBarPlace); }
+            // Mientras se dibuja o se selecciona en el lienzo, la barra se esconde para no estorbar
+            workspace.addEventListener('pointerdown', (e) => { if (!selBar.contains(e.target)) { selBarBusy = true; selBarPlaceSoon(); } }, true);
+            window.addEventListener('pointerup', () => { if (selBarBusy) { selBarBusy = false; setTimeout(selBarPlaceSoon, 30); } }, true);
+            window.addEventListener('pointercancel', () => { selBarBusy = false; selBarPlaceSoon(); }, true);
+            new MutationObserver(selBarPlaceSoon).observe(canvasWrapper, { attributes: true, attributeFilter: ['style', 'class'] });
+            new MutationObserver(selBarPlaceSoon).observe(homeScreen, { attributes: true, attributeFilter: ['class'] });
+            window.addEventListener('resize', selBarPlaceSoon);
+            window.addEventListener('wheel', selBarPlaceSoon, { passive: true });
+            setInterval(() => { if (state.selection || selBar.classList.contains('show')) selBarPlace(); }, 250);   // por si cambia el zoom/giro por otra vía
 
 
             // ===================== SIMETRÍA Y GUÍAS DE PERSPECTIVA =====================
@@ -12366,7 +12586,7 @@
                 { key: 'sat', label: 'Saturación', min: 0, max: 200, step: 1, def: 100, unit: '%' },
                 { key: 'bri', label: 'Luminosidad', min: 0, max: 200, step: 1, def: 100, unit: '%' },
                 { key: 'con', label: 'Contraste', min: 0, max: 200, step: 1, def: 100, unit: '%' },
-                { key: 'blur', label: 'Desenfoque gaussiano', min: 0, max: 40, step: 0.5, def: 0, unit: 'px' },
+                { key: 'blur', label: 'Desenfoque gaussiano', min: 0, max: 300, step: 0.5, def: 0, unit: 'px' },
                 { key: 'ab', label: 'Aberración cromática', min: 0, max: 30, step: 1, def: 0, unit: 'px' }
             ];
             const fltView = document.getElementById('lp-filters-view');
@@ -12431,29 +12651,94 @@
                 return out;
             }
             let flt = null;   // { layer, prev (canvas mostrado), scale, abCache }
+            // Filtros NO destructivos por capa: se recuerdan los píxeles originales y los valores elegidos,
+            // así al volver a abrir los filtros se puede regresar al original. Lo dibujado después de aplicar
+            // un filtro se conserva tal cual (capa "over"). Al combinar la capa, los filtros quedan fijos.
+            // rec = { base: píxeles sin filtro, over: lo pintado encima después, vals, out: resultado aplicado }
+            const fltRecs = new Map();
+            function fltCopyCanvas(src) {
+                const c = document.createElement('canvas');
+                c.width = src.width; c.height = src.height;
+                c.getContext('2d', cqContextOptions()).drawImage(src, 0, 0);
+                return c;
+            }
+            // Compara la capa con lo que se aplicó la última vez: lo que cambió desde entonces (trazos, borrador…)
+            // pasa a la capa "over" y se quita del original. Si cambió casi todo (deshacer, transformar…), se olvida.
+            function fltReconcile(layer, rec) {
+                const W = layer.canvas.width, H = layer.canvas.height;
+                if (!rec || rec.out.width !== W || rec.out.height !== H) return null;
+                const cur = layer.ctx.getImageData(0, 0, W, H).data;
+                const out = rec.out.getContext('2d').getImageData(0, 0, W, H).data;
+                // Solo cuenta lo que cambió SOBRE lo que ya estaba filtrado: si casi todo eso cambió
+                // (deshacer el filtro, transformar la capa…), el registro ya no sirve. Los trazos nuevos en zonas vacías no cuentan.
+                let changed = 0, changedOnOut = 0, outOpaque = 0;
+                const diff = new Uint8Array(W * H);
+                for (let i = 0, p = 0; p < diff.length; i += 4, p++) {
+                    const ca = cur[i + 3], oa = out[i + 3];
+                    if (oa) outOpaque++;
+                    if (!ca && !oa) continue;
+                    if (Math.abs(ca - oa) > 3 || Math.abs(cur[i] - out[i]) > 3 || Math.abs(cur[i + 1] - out[i + 1]) > 3 || Math.abs(cur[i + 2] - out[i + 2]) > 3) {
+                        diff[p] = 1; changed++;
+                        if (oa) changedOnOut++;
+                    }
+                }
+                if (!changed) return rec;
+                if (outOpaque && changedOnOut > outOpaque * 0.6) return null;
+                // Mismo perfil de color que la capa (Display P3 / sRGB): así los colores no se desplazan
+                const b2 = document.createElement('canvas'); b2.width = W; b2.height = H;
+                const o2 = document.createElement('canvas'); o2.width = W; o2.height = H;
+                const b2ctx = b2.getContext('2d', cqContextOptions()), o2ctx = o2.getContext('2d', cqContextOptions());
+                const bImg = rec.base.getContext('2d').getImageData(0, 0, W, H);
+                const oImg = rec.over ? rec.over.getContext('2d').getImageData(0, 0, W, H) : o2ctx.createImageData(W, H);
+                const bd = bImg.data, od = oImg.data;
+                for (let p = 0, i = 0; p < diff.length; p++, i += 4) {
+                    if (!diff[p]) continue;
+                    bd[i] = bd[i + 1] = bd[i + 2] = bd[i + 3] = 0;
+                    od[i] = cur[i]; od[i + 1] = cur[i + 1]; od[i + 2] = cur[i + 2]; od[i + 3] = cur[i + 3];
+                }
+                b2ctx.putImageData(bImg, 0, 0);
+                o2ctx.putImageData(oImg, 0, 0);
+                return { base: b2, over: o2, vals: rec.vals, out: rec.out };
+            }
             function fltOpen() {
                 const layer = getActiveLayer();
                 if (!layer) return;
                 if (!layer.visible) { showToast('Muestra la capa para ajustarla'); return; }
                 if (txState) txCommit(true);
                 if (state.transform.active) finishImageTransform(true);
-                FILTERS.forEach(f => { fltVals[f.key] = f.def; });
+                const rec = fltRecs.has(layer.id) ? fltReconcile(layer, fltRecs.get(layer.id)) : null;
+                if (!rec) fltRecs.delete(layer.id);
+                FILTERS.forEach(f => { fltVals[f.key] = rec ? rec.vals[f.key] : f.def; });
                 fltSyncOutputs();
+                const srcBase = rec ? rec.base : layer.canvas;
                 // Vista previa: copia reducida (máx. 1600 px) que sustituye a la capa mientras se ajusta
                 const scale = Math.min(1, 1600 / Math.max(layer.canvas.width, layer.canvas.height));
                 const pw = Math.max(1, Math.round(layer.canvas.width * scale)), ph = Math.max(1, Math.round(layer.canvas.height * scale));
                 const base = document.createElement('canvas');
                 base.width = pw; base.height = ph;
-                base.getContext('2d').drawImage(layer.canvas, 0, 0, pw, ph);
-                const prev = document.createElement('canvas');
-                prev.width = pw; prev.height = ph;
-                prev.className = layer.canvas.className;
-                prev.style.cssText = layer.canvas.style.cssText;
-                prev.style.pointerEvents = 'none';
+                base.getContext('2d').drawImage(srcBase, 0, 0, pw, ph);
+                const mkPrev = () => {
+                    const c = document.createElement('canvas');
+                    c.width = pw; c.height = ph;
+                    c.className = layer.canvas.className;
+                    c.style.cssText = layer.canvas.style.cssText;
+                    c.style.pointerEvents = 'none';
+                    return c;
+                };
+                const prev = mkPrev();
                 prev.getContext('2d').drawImage(base, 0, 0);
                 layer.canvas.after(prev);
+                // Lo pintado después de aplicar va encima y sin filtro
+                let prevOver = null;
+                if (rec && rec.over) {
+                    prevOver = mkPrev();
+                    prevOver.style.mixBlendMode = 'normal';
+                    prevOver.getContext('2d').drawImage(rec.over, 0, 0, pw, ph);
+                    prev.after(prevOver);
+                }
                 layer.canvas.style.visibility = 'hidden';
-                flt = { layer, prev, base, scale, abFor: -1 };
+                flt = { layer, prev, prevOver, base, scale, abFor: -1, rec };
+                if (rec) fltRenderPreview();
                 document.getElementById('flt-layer-name').textContent = `Capa: ${layer.name}`;
                 // La vista de capas se sustituye por la de ajustes
                 ['lp-actbar', 'lp-opacity-pop', 'lp-blend-pop', 'layers-list', 'lp-footer'].forEach(id => document.getElementById(id).classList.add('flt-hide'));
@@ -12490,6 +12775,7 @@
                 if (!flt) return;
                 clearTimeout(fltAbTimer);
                 flt.prev.remove();
+                if (flt.prevOver) flt.prevOver.remove();
                 flt.layer.canvas.style.visibility = '';
                 flt = null;
                 ['lp-actbar', 'layers-list', 'lp-footer'].forEach(id => document.getElementById(id).style.display = '');
@@ -12532,11 +12818,15 @@
             }
             function fltApply() {
                 if (!flt) return;
-                const layer = flt.layer;
-                if (fltIsIdentity()) { fltClose(); return; }
+                const layer = flt.layer, rec = flt.rec;
+                const identity = fltIsIdentity();
+                // Sin cambios respecto a lo que ya tenía: nada que hacer
+                if (identity && !rec) { fltClose(); return; }
+                if (rec && FILTERS.every(f => fltVals[f.key] === rec.vals[f.key]) && rec === fltRecs.get(layer.id)) { fltClose(); return; }
                 const W = layer.canvas.width, H = layer.canvas.height;
                 const before = captureLayersSnapshot();
-                let src = fltVals.ab > 0 ? chromaticAberration(layer.canvas, W, H, Math.round(fltVals.ab)) : layer.canvas;
+                const baseSrc = rec ? rec.base : fltCopyCanvas(layer.canvas);
+                let src = fltVals.ab > 0 ? chromaticAberration(baseSrc, W, H, Math.round(fltVals.ab)) : baseSrc;
                 const out = document.createElement('canvas');
                 out.width = W; out.height = H;
                 const octx = out.getContext('2d', cqContextOptions());
@@ -12548,6 +12838,10 @@
                     octx.drawImage(src, 0, 0);
                     fltSoftware(out);
                 }
+                if (rec && rec.over) octx.drawImage(rec.over, 0, 0);   // lo pintado después, sin filtro
+                // Valores en cero: la capa vuelve a su original y se olvida el registro
+                if (identity) fltRecs.delete(layer.id);
+                else fltRecs.set(layer.id, { base: baseSrc, over: rec ? rec.over : null, vals: { ...fltVals }, out });
                 layer.ctx.save();
                 layer.ctx.globalAlpha = 1;
                 layer.ctx.globalCompositeOperation = 'copy';
@@ -12561,12 +12855,26 @@
                 renderLayersUI({ reuseThumbs: true });
                 queueLayerThumb(layer.id);
                 scheduleAutoSave();
-                showToast('Ajustes aplicados');
+                showToast(identity ? 'Filtros quitados: la capa volvió a su original' : 'Ajustes aplicados');
             }
             document.getElementById('lp-btn-filters').addEventListener('click', fltOpen);
-            document.getElementById('flt-back').addEventListener('click', fltClose);
+            // Sin botón "Aplicar": los ajustes se guardan solos al salir de los filtros (Cancelar los descarta)
+            document.getElementById('flt-back').addEventListener('click', fltApply);
             document.getElementById('flt-cancel').addEventListener('click', fltClose);
-            document.getElementById('flt-apply').addEventListener('click', fltApply);
+            // Tocar cualquier cosa fuera del panel (lienzo, barras, Inicio, Descargar…) aplica primero los ajustes
+            document.addEventListener('pointerdown', (e) => {
+                if (flt && e.target instanceof Node && !layersPanel.contains(e.target)) fltApply();
+            }, true);
+            // Atajos de teclado (deshacer, cambiar herramienta…): primero se aplica lo ajustado
+            window.addEventListener('keydown', (e) => {
+                if (!flt || (e.target instanceof Element && e.target.closest('#lp-filters-view'))) return;
+                if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+                fltApply();
+            }, true);
+            // Si el panel se cierra o pasa a la configuración de una herramienta, también se aplica
+            new MutationObserver(() => {
+                if (flt && (layersPanel.classList.contains('hidden') || panelViewLayers.classList.contains('hidden'))) fltApply();
+            }).observe(layersPanel, { attributes: true, subtree: true, attributeFilter: ['class'] });
             document.getElementById('flt-reset').addEventListener('click', () => { FILTERS.forEach(f => { fltVals[f.key] = f.def; }); fltSyncOutputs(); fltSchedulePreview(); });
             window.addEventListener('yoshi:project-open', () => fltClose());
             window.__lpReady = true;
@@ -12744,6 +13052,7 @@
             }
             // Superficie suave que pasa por los nodos (Catmull-Rom en ambas direcciones)
             function warpSurface(w, M) {
+                if (!w || !w.nodes) return { R: 0, pts: [] };
                 const n = w.n, N = w.nodes;
                 const node = (i, j) => {
                     // fuera de la malla: extrapolación lineal (bordes naturales)
@@ -12797,6 +13106,7 @@
                 ctx.restore();
             }
             function drawWarped(ctx, img, w, alpha, M) {
+                if (!w || !img) return;
                 const { R, pts } = warpSurface(w, M);
                 const sw = img.width, sh = img.height;
                 ctx.save();
@@ -12814,14 +13124,67 @@
                 ctx.restore();
             }
             // Resultado de la transformación (normal o deformada). En vista previa la malla es más ligera.
+            // Mientras se arrastra un nodo, la vista previa se calcula a menor resolución (fluido incluso en
+            // lienzos grandes o celulares) y se escala; al soltar se vuelve a dibujar con calidad completa.
+            const WARP_FAST_PX = 900;
+            let warpFast = null;   // { src, small, off }
+            function drawWarpedFast(ctx, t, M) {
+                if (!t.warp || !t.img) return;
+                const W = state.canvasWidth, H = state.canvasHeight;
+                const sc = Math.min(1, WARP_FAST_PX / Math.max(W, H));
+                const alpha = t.opacity !== undefined ? t.opacity : 1;
+                if (sc >= 1) { drawWarped(ctx, t.img, t.warp, alpha, M); return; }
+                if (!warpFast || warpFast.src !== t.img || warpFast.sc !== sc) {
+                    const iw = Math.max(1, Math.round(t.img.width * sc)), ih = Math.max(1, Math.round(t.img.height * sc));
+                    const small = document.createElement('canvas');
+                    small.width = iw; small.height = ih;
+                    const sctx = small.getContext('2d');
+                    sctx.imageSmoothingQuality = 'high';
+                    sctx.drawImage(t.img, 0, 0, iw, ih);
+                    const off = document.createElement('canvas');
+                    off.width = Math.max(1, Math.round(W * sc)); off.height = Math.max(1, Math.round(H * sc));
+                    warpFast = { src: t.img, sc, small, off, octx: off.getContext('2d') };
+                }
+                const { off, octx, small } = warpFast;
+                octx.setTransform(1, 0, 0, 1, 0, 0);
+                octx.clearRect(0, 0, off.width, off.height);
+                octx.setTransform(off.width / W, 0, 0, off.height / H, 0, 0);
+                drawWarped(octx, small, t.warp, alpha, M);
+                ctx.save();
+                ctx.imageSmoothingEnabled = true;
+                ctx.drawImage(off, 0, 0, W, H);
+                ctx.restore();
+            }
             function drawTransformResult(ctx, t, preview) {
                 if (t.warp) {
-                    const M = preview ? (t.warpDragging ? 5 : 8) : 16;
+                    if (preview && t.warpDragging) { drawWarpedFast(ctx, t, 6); return; }
+                    const M = preview ? 8 : 16;
                     drawWarped(ctx, t.img, t.warp, t.opacity !== undefined ? t.opacity : 1, M);
                 } else drawTransformedImage(ctx, t);
             }
             // Malla y nodos (SVG en coordenadas del lienzo)
+            // Los puntos de la malla viven en un "escenario" fuera del lienzo (que recorta con overflow:hidden):
+            // copia su tamaño y transformación (zoom, desplazamiento, giro), así los nodos se ven aunque salgan del lienzo
+            const warpStage = document.createElement('div');
+            warpStage.id = 'warp-stage';
+            warpStage.style.cssText = 'position:absolute;pointer-events:none;overflow:visible;z-index:26;transform-origin:50% 50%;';
+            workspace.appendChild(warpStage);
+            warpStage.appendChild(warpSvg);
+            function warpSyncStage() {
+                warpStage.style.left = canvasWrapper.offsetLeft + 'px';
+                warpStage.style.top = canvasWrapper.offsetTop + 'px';
+                warpStage.style.width = canvasWrapper.offsetWidth + 'px';
+                warpStage.style.height = canvasWrapper.offsetHeight + 'px';
+                warpStage.style.transform = canvasWrapper.style.transform;
+                warpSvg.style.left = canvasWrapper.clientLeft + 'px';
+                warpSvg.style.top = canvasWrapper.clientTop + 'px';
+                warpSvg.style.width = canvasWrapper.clientWidth + 'px';
+                warpSvg.style.height = canvasWrapper.clientHeight + 'px';
+            }
+            new ResizeObserver(() => { if (warpSvg.style.display !== 'none') warpSyncStage(); }).observe(canvasWrapper);
+            new MutationObserver(() => { if (warpSvg.style.display !== 'none') warpSyncStage(); }).observe(canvasWrapper, { attributes: true, attributeFilter: ['style'] });
             function warpRenderOverlay() {
+                warpSyncStage();
                 const t = state.transform;
                 if (!t.active || !t.warp) { warpSvg.style.display = 'none'; warpSvg.replaceChildren(); return; }
                 const W = state.canvasWidth, H = state.canvasHeight;
@@ -12843,28 +13206,50 @@
                 });
                 document.querySelectorAll('.warp-n').forEach(b => b.classList.toggle('on', +b.dataset.warpN === t.warp.n));
             }
+            // Arrastre de un nodo. Se termina SIEMPRE: al soltar, al perder el puntero (soltar fuera de la
+            // ventana) o si la malla deja de existir (aplicar, cancelar, cambiar a Transformar/Recortar…).
+            let warpDragEnd = null;
             warpSvg.addEventListener('pointerdown', (e) => {
                 const t = state.transform;
                 const c = e.target.closest('circle');
                 if (!c || !t.warp) return;
                 e.preventDefault(); e.stopPropagation();
+                if (warpDragEnd) warpDragEnd(false);   // un arrastre anterior que quedó colgado
                 const idx = +c.dataset.idx;
+                const warp = t.warp;
+                if (!warp.nodes[idx]) return;
                 const start = getCanvasCoordinates(e);
-                const p0 = { ...t.warp.nodes[idx] };
-                warpSvg.setPointerCapture(e.pointerId);
+                const p0 = { ...warp.nodes[idx] };
+                const pid = e.pointerId;
+                try { warpSvg.setPointerCapture(pid); } catch (err) {}
                 t.warpDragging = true;
                 let raf = 0;
+                const alive = () => t.active && t.warp === warp;
                 const mv = (ev) => {
+                    if (ev.pointerId !== pid) return;
+                    if (!alive()) { end(false); return; }
                     const p = getCanvasCoordinates(ev);
-                    t.warp.nodes[idx] = { x: p0.x + p.x - start.x, y: p0.y + p.y - start.y };
-                    if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderTransformPreview(); warpRenderOverlay(); });
+                    warp.nodes[idx] = { x: p0.x + p.x - start.x, y: p0.y + p.y - start.y };
+                    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (alive()) { renderTransformPreview(); warpRenderOverlay(); } });
                 };
-                const up = () => {
+                const end = (redraw = true) => {
+                    if (warpDragEnd !== end) return;
+                    warpDragEnd = null;
+                    cancelAnimationFrame(raf); raf = 0;
                     t.warpDragging = false;
-                    warpSvg.removeEventListener('pointermove', mv); warpSvg.removeEventListener('pointerup', up); warpSvg.removeEventListener('pointercancel', up);
-                    renderTransformPreview(); warpRenderOverlay();
+                    warpSvg.removeEventListener('pointermove', mv);
+                    warpSvg.removeEventListener('pointerup', onUp);
+                    warpSvg.removeEventListener('pointercancel', onUp);
+                    warpSvg.removeEventListener('lostpointercapture', onUp);
+                    try { warpSvg.releasePointerCapture(pid); } catch (err) {}
+                    if (redraw && alive()) { renderTransformPreview(); warpRenderOverlay(); }
                 };
-                warpSvg.addEventListener('pointermove', mv); warpSvg.addEventListener('pointerup', up); warpSvg.addEventListener('pointercancel', up);
+                const onUp = (ev) => { if (ev.pointerId === pid) end(true); };
+                warpDragEnd = end;
+                warpSvg.addEventListener('pointermove', mv);
+                warpSvg.addEventListener('pointerup', onUp);
+                warpSvg.addEventListener('pointercancel', onUp);
+                warpSvg.addEventListener('lostpointercapture', onUp);
             });
             document.querySelectorAll('.warp-n').forEach(b => b.addEventListener('click', () => {
                 const t = state.transform;
@@ -13261,8 +13646,68 @@
             EXTRA_TOOLS.forEach(t => document.getElementById(`tool-${t}`).addEventListener('click', () => selectTool(t)));
 
             // --- EDICIÓN NUMÉRICA DIRECTA DE LOS VALORES DE LOS SLIDERS ---
-            function makeSliderValueEditable(labelEl, rangeEl, suffix) {
+            // --- VOLVER AL VALOR PREDETERMINADO (ícono ↺ junto al número de cada slider) ---
+            // Herramientas: el predeterminado es el de fábrica (pincel: el del pincel elegido en la biblioteca)
+            const TOOL_DEFAULTS = JSON.parse(JSON.stringify(state.toolConfigs));
+            const TOOL_SLIDER_IDS = new Set(['settings-size', 'settings-opacity', 'settings-stabilizer', 'settings-blur', 'settings-grain', 'settings-taper',
+                'settings-strength', 'settings-hardness', 'settings-load', 'settings-mix', 'settings-tolerance', 'settings-expand', 'settings-strokew', 'settings-fontsize']);
+            function toolDefaultCfg(tool) {
+                const base = TOOL_DEFAULTS[tool] ? { ...TOOL_DEFAULTS[tool] } : null;
+                if (tool === 'brush') {
+                    // Valores ORIGINALES del pincel elegido (los pinceles se actualizan en vivo al moverlos)
+                    const id = state.activeBrushId;
+                    const preset = (typeof DEFAULT_BRUSH_PRESETS !== 'undefined' && DEFAULT_BRUSH_PRESETS.find(p => p.id === id)) || PRESET_ORIGINALS.get(id);
+                    if (preset) Object.keys(state.toolConfigs.brush).forEach(k => { if (preset[k] !== undefined) (base || (base = {}))[k] = preset[k]; });
+                }
+                return base;
+            }
+            const PRESET_ORIGINALS = new Map(state.brushPresets.map(p => [p.id, JSON.parse(JSON.stringify(p))]));
+            // Lee qué valor mostraría el slider con la configuración predeterminada (misma conversión que usa el panel)
+            function sliderDefaultValue(rangeEl) {
+                if (!TOOL_SLIDER_IDS.has(rangeEl.id)) return rangeEl.defaultValue;
+                const cfg = getCurrentToolConfig(), def = toolDefaultCfg(state.tool);
+                if (!cfg || !def) return rangeEl.defaultValue;
+                const saved = { ...cfg };
+                Object.assign(cfg, def);
+                syncSettingsUI();
+                const v = rangeEl.value;
+                Object.keys(cfg).forEach(k => { if (!(k in saved)) delete cfg[k]; });
+                Object.assign(cfg, saved);
+                syncSettingsUI();
+                return v;
+            }
+            const RESET_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+            function addSliderReset(labelEl, rangeEl) {
+                if (!labelEl || !rangeEl || labelEl.previousElementSibling?.classList?.contains('val-reset')) return;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'val-reset';
+                b.title = 'Volver al valor predeterminado';
+                b.setAttribute('aria-label', 'Volver al valor predeterminado');
+                b.innerHTML = RESET_SVG;
+                b.addEventListener('pointerdown', (e) => e.stopPropagation());
+                b.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const v = sliderDefaultValue(rangeEl);
+                    if (String(rangeEl.value) === String(v)) return;
+                    rangeEl.value = v;
+                    rangeEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    rangeEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
+                });
+                // El número y el botón quedan juntos a la derecha (el diseño de la fila no cambia)
+                const wrap = document.createElement('span');
+                wrap.className = 'val-wrap';
+                labelEl.before(wrap);
+                wrap.append(b, labelEl);
+            }
+
+            function makeSliderValueEditable(labelEl, rangeEl, suffix, fmt) {
                 if (!labelEl || !rangeEl) return;
+                addSliderReset(labelEl, rangeEl);
+                labelEl.setAttribute('data-editable-value', '');
+                if (!labelEl.title) labelEl.title = 'Toca para escribir el valor';
+                const allowNeg = (parseFloat(rangeEl.min) || 0) < 0;   // p. ej. Tono: −180° a 180°
                 try { labelEl.contentEditable = 'plaintext-only'; } catch (err) {}
                 if (labelEl.contentEditable !== 'plaintext-only') labelEl.contentEditable = 'true';
                 labelEl.spellcheck = false;
@@ -13272,7 +13717,7 @@
                 labelEl.tabIndex = 0;
 
                 let cancelled = false;
-                const formatted = () => `${rangeEl.value}${suffix}`;
+                const formatted = () => fmt ? fmt(parseFloat(rangeEl.value)) : `${rangeEl.value}${suffix}`;
 
                 const selectAll = () => {
                     const range = document.createRange();
@@ -13287,9 +13732,10 @@
                     const min = parseFloat(rangeEl.min) || 0;
                     const max = parseFloat(rangeEl.max) || 100;
                     const step = parseFloat(rangeEl.step) || 1;
-                    let v = parseFloat(String(raw).replace(',', '.'));
+                    let v = parseFloat(String(raw).replace(',', '.').replace('−', '-'));
                     if (!isFinite(v)) return false;
-                    v = Math.max(min, Math.min(max, Math.round(v / step) * step));
+                    v = Math.max(min, Math.min(max, Math.round((v - min) / step) * step + min));
+                    v = parseFloat(v.toFixed(4));   // evita 2.5000000001 con pasos decimales
                     rangeEl.value = String(v);
                     rangeEl.dispatchEvent(new Event('input', { bubbles: true }));
                     return true;
@@ -13327,18 +13773,19 @@
                         applyValue(base + (e.key === 'ArrowUp' ? step : -step));
                         labelEl.textContent = String(rangeEl.value);
                         selectAll();
-                    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !/[0-9.,]/.test(e.key)) {
+                    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !(allowNeg ? /[0-9.,\-]/ : /[0-9.,]/).test(e.key)) {
                         e.preventDefault();
                     }
                 });
                 labelEl.addEventListener('paste', (e) => {
                     e.preventDefault();
-                    const txt = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/[^0-9.,]/g, '');
+                    const txt = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(allowNeg ? /[^0-9.,\-]/g : /[^0-9.,]/g, '');
                     document.execCommand('insertText', false, txt);
                 });
                 labelEl.addEventListener('pointerdown', (e) => e.stopPropagation());
             }
 
+            addSliderReset(layerOpacityVal, layerOpacityRange);
             makeSliderValueEditable(settingsSizeLabel, settingsSizeInput, 'px');
             makeSliderValueEditable(settingsOpacityLabel, settingsOpacityInput, '%');
             makeSliderValueEditable(settingsStabilizerLabel, settingsStabilizerInput, '%');
@@ -13353,6 +13800,12 @@
             makeSliderValueEditable(pxLabels.expand, pxInputs.expand, 'px');
             makeSliderValueEditable(pxLabels.strokew, pxInputs.strokew, 'px');
             makeSliderValueEditable(pxLabels.fontsize, pxInputs.fontsize, 'px');
+            makeSliderValueEditable(document.getElementById('sym-axes-label'), document.getElementById('sym-axes'), '');
+            makeSliderValueEditable(document.getElementById('persp-density-label'), document.getElementById('persp-density'), '');
+            makeSliderValueEditable(transformOpacityVal, transformOpacityRange, '%');
+            // Filtros rápidos de capa (el tono positivo lleva "+")
+            FILTERS.forEach(f => makeSliderValueEditable(document.getElementById(`flt-${f.key}-out`), fltInputs[f.key], f.unit,
+                v => `${f.key === 'hue' && v > 0 ? '+' : ''}${v}${f.unit}`));
 
             // Eventos del Modal de Nuevo Lienzo
             document.getElementById('close-size-modal').addEventListener('click', closeSizeModal);
@@ -14007,6 +14460,8 @@
                 { id: 'perspective', label: 'Perspectiva', tool: 'perspective', btn: 'tool-perspective', def: 'p' },
                 { id: 'reference', label: 'Referencia', btn: 'btn-reference', def: 'r' },
                 { id: 'resetview', label: 'Restablecer vista', btn: 'btn-reset-view', def: '0' },
+                { id: 'copy', label: 'Copiar', icon: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', def: 'ctrl+c' },
+                { id: 'paste', label: 'Pegar', icon: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11v6M9 14h6"/>', def: 'ctrl+v' },
                 { id: 'sizedown', label: 'Reducir tamaño', icon: KS_SIZE_DOWN, def: '[' },
                 { id: 'sizeup', label: 'Aumentar tamaño', icon: KS_SIZE_UP, def: ']' }
             ];
@@ -14073,6 +14528,8 @@
                     case 'zoomin': changeZoom(0.2); return;
                     case 'zoomout': changeZoom(-0.2); return;
                     case 'resetview': resetCanvasView(); return;
+                    case 'copy': ysCopy(); return;
+                    case 'paste': ysPaste(); return;
                     case 'sizedown': case 'sizeup': {
                         const cfg = getCurrentToolConfig();
                         if (!cfg || !Number.isFinite(cfg.size)) return;
