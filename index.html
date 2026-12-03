@@ -904,6 +904,18 @@
         [data-theme="dark"] .ct-txt span { color: #a1a1aa; }
         [data-theme="dark"] .ct-save:hover, [data-theme="dark"] .ct-close:hover { background: #f4f4f5; color: #18181b; }
         [data-theme="dark"] .ct-close { color: #a1a1aa; }
+        /* ===== Herramienta Selección ===== */
+        #sel-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 25; }
+        .sel-act { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 8px 9px; border-radius: 10px; border: 1px solid #e4e4e7; background: #fff; color: #3f3f46; font-size: 11.5px; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s, color .15s, border-color .15s, opacity .15s; }
+        .sel-act svg { width: 15px; height: 15px; flex: none; }
+        .sel-act span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sel-act:hover { background: #18181b; color: #fff; border-color: #18181b; }
+        .sel-act[data-sel-act="delete"]:hover { background: #dc2626; border-color: #dc2626; }
+        .sel-act:disabled { opacity: .4; pointer-events: none; }
+        [data-theme="dark"] .sel-act { background: #26262b; border-color: #3a3a41; color: #e4e4e7; }
+        [data-theme="dark"] .sel-act:hover { background: #f4f4f5; color: #18181b; border-color: #f4f4f5; }
+        [data-theme="dark"] .sel-act[data-sel-act="delete"]:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+        @container lpanel (max-width: 255px) { .sel-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sel-act { justify-content: center; padding: 8px 0; } .sel-act span { display: none; } }
         /* ===== Recorrido guiado para usuarios nuevos ===== */
         .tour-root { position: fixed; inset: 0; z-index: 70; pointer-events: auto; }
         .tour-root.hidden { display: none; }
@@ -1441,6 +1453,17 @@
                     </svg>
                 </button>
 
+                <!-- select -->
+                <button id="tool-select" type="button" title="Selección (L) • Lazo o Pluma mágica • Pulsa de nuevo para configurar" class="secondary-item p-2 rounded-xl transition-all text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer">
+                    <svg id="icon-select-tool" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 22a5 5 0 0 1-2-4"/><path d="M7 16.93c.96.43 1.96.74 2.99.91"/><path d="M3.34 14A6.8 6.8 0 0 1 2 10c0-4.42 4.48-8 10-8s10 3.58 10 8a7.19 7.19 0 0 1-.33 2"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M14.33 22h-.09a.35.35 0 0 1-.24-.32v-10a.34.34 0 0 1 .33-.34c.08 0 .15.03.21.08l7.34 6a.33.33 0 0 1-.21.59h-4.49l-2.57 3.85a.35.35 0 0 1-.28.14z"/>
+                    </svg>
+                    <svg id="icon-select-gear" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+
                 <div class="secondary-sep h-4 w-px bg-zinc-200 mx-0.5"></div>
 
                 <!-- smudge -->
@@ -1683,6 +1706,14 @@
                         </div>
 
                         <!-- Herramientas de píxeles: referencia / muestreo -->
+                        <div id="settings-sel-mode-group" class="hidden px-group px-seg" data-tool="select" data-key="mode">
+                            <span class="block text-xs font-medium text-zinc-700 mb-2">Modo de selección</span>
+                            <div class="grid grid-cols-2 gap-1 bg-zinc-100 p-1 rounded-xl border border-zinc-200/70">
+                                <button type="button" data-val="lasso" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22a5 5 0 0 1-2-4"/><path d="M3.34 14A6.8 6.8 0 0 1 2 10c0-4.42 4.48-8 10-8s10 3.58 10 8-4.48 8-10 8c-1 0-2-.1-2.9-.3"/><circle cx="5" cy="16" r="2"/></svg><span>Libre (Lazo)</span></button>
+                                <button type="button" data-val="wand" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg><span>Pluma mágica</span></button>
+                            </div>
+                        </div>
+
                         <div id="settings-ref-group" class="hidden">
                             <span id="settings-ref-title" class="block text-xs font-medium text-zinc-700 mb-2">Referencia</span>
                             <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-xl border border-zinc-200/70">
@@ -1792,6 +1823,17 @@
                                 <button type="button" data-val="fill" class="py-1.5 px-2 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">Relleno</button>
                                 <button type="button" data-val="both" class="py-1.5 px-2 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-zinc-900 transition-all cursor-pointer">Ambos</button>
                             </div>
+                        </div>
+
+                        <div id="settings-sel-actions-group" class="hidden px-group">
+                            <span class="block text-xs font-medium text-zinc-700 mb-2">Acciones</span>
+                            <div class="sel-actions grid grid-cols-2 gap-1.5">
+                                <button type="button" data-sel-act="invert" class="sel-act" title="Invertir selección (Ctrl+Shift+I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none"/></svg><span>Invertir</span></button>
+                                <button type="button" data-sel-act="clear" class="sel-act" title="Deseleccionar (Ctrl+D / Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"><rect x="3" y="3" width="18" height="18" rx="2"/></svg><span>Deseleccionar</span></button>
+                                <button type="button" data-sel-act="delete" class="sel-act" title="Borrar contenido seleccionado (Supr)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Borrar contenido</span></button>
+                                <button type="button" data-sel-act="move" class="sel-act" title="Mover / Transformar el contenido seleccionado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg><span>Mover / Transformar</span></button>
+                            </div>
+                            <p id="sel-status" class="text-[11px] text-zinc-400 mt-2">Sin selección</p>
                         </div>
 
                         <div id="settings-strokew-group" class="hidden px-group">
@@ -2013,6 +2055,7 @@
         <div id="workspace" class="flex-1 flex items-center justify-center p-3 sm:p-8 overflow-hidden relative bg-zinc-100/80 touch-none cursor-none">
             <div id="canvas-wrapper" style="touch-action: none;" class="relative checkerboard shadow-lg rounded-lg overflow-hidden border border-zinc-300/80 bg-white origin-center cursor-none shrink-0">
                 <canvas id="active-stroke-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+                <canvas id="sel-overlay"></canvas>
             </div>
 
             <!-- Capa interactiva para Transformar / Recortar Imagen o Capa -->
@@ -2488,7 +2531,7 @@
                 }
             };
 
-            const EXTRA_TOOLS = ['smudge', 'mixer', 'eyedropper', 'bucket', 'gradient', 'shapes', 'text'];
+            const EXTRA_TOOLS = ['smudge', 'mixer', 'eyedropper', 'bucket', 'gradient', 'shapes', 'text', 'select'];
             const COLOR_TOOLS = ['brush', 'mixer', 'bucket', 'eyedropper', 'gradient', 'shapes', 'text'];
             const isPixelTool = (t) => EXTRA_TOOLS.includes(t);
             let pxStroke = null;
@@ -2500,6 +2543,7 @@
                 bucket:     { ...PX_BASE, size: 10, opacity: 1, tolerance: 32, expand: 1, reference: 'layer' },
                 gradient:   { ...PX_BASE, size: 10, opacity: 1, type: 'linear', mode: 'transparent', color2: '#ffffff' },
                 shapes:     { ...PX_BASE, size: 10, opacity: 1, shape: 'rect', mode: 'stroke', strokeW: 6, color2: '#ffffff' },
+                select:     { ...PX_BASE, size: 10, opacity: 1, mode: 'lasso', tolerance: 32, reference: 'layer' },
                 text:       { ...PX_BASE, size: 10, opacity: 1, font: 'sans', fontSize: 48, bold: false, italic: false, underline: false, strike: false, align: 'left', tracking: 0, leading: 125 }
             });
 
@@ -3430,6 +3474,7 @@
                 strokeCtx.globalAlpha = 1;
                 strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
                 if (!state.transform.active) return;
+                if (state.transform.selBase) strokeCtx.drawImage(state.transform.selBase, 0, 0);   // resto de la capa (sin lo seleccionado)
                 drawTransformedImage(strokeCtx, state.transform);
                 updateTransformOverlayDOM();
             }
@@ -3513,6 +3558,11 @@
                 scheduleAutoSave();
             }
             function pushHistoryEntry(layerId, x, y, beforeData, extra = null) {
+                // Máscara activa: todo lo que cambió FUERA de la selección se devuelve a su estado anterior
+                if (state.selection && beforeData) {
+                    const sl = state.layers.find(l => l.id === layerId);
+                    if (sl) selRestoreOutside(sl, x, y, beforeData);
+                }
                 // Solo se guarda el rectángulo afectado; "after" se captura al deshacer
                 state.undoStack.push({ type: 'stroke', layerId, x, y, before: beforeData, after: null, ...(extra || {}) });
                 if (state.undoStack.length > MAX_HISTORY_STEPS) state.undoStack.shift();
@@ -3718,6 +3768,7 @@
 
             function openActiveLayerTransform() {
                 if (txState) { txSetFree(!txState.free); return; }
+                if (state.selection && !state.transform.active) { selBeginTransform(); return; }
                 const tl = getActiveLayer();
                 if (tl && tl.textData && !state.transform.active) { txReopen(tl, { free: true }); return; }
                 if (state.transform.active) {
@@ -3772,6 +3823,7 @@
                         const tmp = document.createElement('canvas');
                         tmp.width = state.canvasWidth;
                         tmp.height = state.canvasHeight;
+                        if (t.selBase) tmp.getContext('2d').drawImage(t.selBase, 0, 0);
                         drawTransformedImage(tmp.getContext('2d'), t);
 
                         if (!layer) {
@@ -3797,6 +3849,12 @@
                             crop: { ...t.crop }
                         };
                         if (layer.textData) txSyncFromTransform(layer, t);
+                        if (t.selBase) {
+                            // Fragmento de selección: la capa sigue siendo de dibujo y la selección viaja con los píxeles
+                            layer.imageData = null;
+                            layer.textData = null;
+                            selAfterTransform(t);
+                        }
 
                         renderLayersUI();
                         pushLayersHistorySnapshot(beforeLayersSnap);
@@ -3812,9 +3870,12 @@
                     state.transform.targetLayerId = null;
                     state.transform.dragAction = null;
                     state.transform.isText = false;
+                    state.transform.selBase = null;
+                    state.transform.selMaskImg = null;
                     btnModeCrop.classList.remove('hidden');
                     transformOverlay.classList.add('hidden');
                     txBarSync();
+                    if (state.selection) { selUpdateStrokeMask(); selStartAnts(); }
                 }
             }
 
@@ -4574,7 +4635,7 @@
                 if (!extra) return false;
 
                 const cfg = state.toolConfigs[t];
-                const titles = { smudge: 'Difuminar', mixer: 'Mezclar', eyedropper: 'Cuentagotas', bucket: 'Cubo de pintura', gradient: 'Degradado', shapes: 'Formas', text: 'Texto' };
+                const titles = { smudge: 'Difuminar', mixer: 'Mezclar', eyedropper: 'Cuentagotas', bucket: 'Cubo de pintura', gradient: 'Degradado', shapes: 'Formas', text: 'Texto', select: 'Selección' };
                 settingsToolTitle.textContent = titles[t];
                 settingsOpacityTitle.textContent = 'Opacidad';
                 [settingsStyleGroup, settingsBlurGroup, settingsGrainGroup, settingsTaperGroup, settingsTipGroup, settingsStabilizerGroup, settingsWigglyGroup].forEach(g => show(g, false));
@@ -4613,6 +4674,33 @@
                         setRange('tolerance', cfg.tolerance, '');
                         setRange('expand', cfg.expand, 'px');
                     }
+                }
+                if (t === 'select') {
+                    const seg = document.getElementById('settings-sel-mode-group');
+                    show(seg, true);
+                    seg.querySelectorAll('button').forEach(btn => {
+                        const on = cfg.mode === btn.dataset.val;
+                        btn.classList.toggle('bg-white', on);
+                        btn.classList.toggle('text-zinc-900', on);
+                        btn.classList.toggle('shadow-2xs', on);
+                        btn.classList.toggle('text-zinc-500', !on);
+                    });
+                    const wand = cfg.mode === 'wand';
+                    show(pxGroups.tolerance, wand);
+                    show(pxGroups.ref, wand);
+                    if (wand) {
+                        setRange('tolerance', cfg.tolerance, '');
+                        settingsRefTitle.textContent = 'Origen de muestreo';
+                        [[settingsRefLayerBtn, 'layer'], [settingsRefAllBtn, 'all']].forEach(([btn, val]) => {
+                            const on = cfg.reference === val;
+                            btn.classList.toggle('bg-white', on);
+                            btn.classList.toggle('text-zinc-900', on);
+                            btn.classList.toggle('shadow-2xs', on);
+                            btn.classList.toggle('text-zinc-500', !on);
+                        });
+                    }
+                    show(document.getElementById('settings-sel-actions-group'), true);
+                    selSyncUI();
                 }
                 if (t === 'gradient' || t === 'shapes' || t === 'text') {
                     syncGenToolsUI(t, cfg);
@@ -7341,6 +7429,7 @@
             function pixelToolDown(e) {
                 const tool = state.tool;
                 const cfg = state.toolConfigs[tool];
+                if (tool === 'select') { selPointerDown(e, cfg); return; }
                 const layer = getActiveLayer();
                 if (!(tool === 'eyedropper' && cfg.sample === 'all') && tool !== 'text') {
                     if (!layer) return;
@@ -7430,7 +7519,14 @@
                 sc.drawImage(s.mask, 0, 0);
                 sc.globalCompositeOperation = 'source-over';
                 L.globalAlpha = s.paintAlpha;
-                L.drawImage(s.stamp, sx, sy);
+                if (state.selection) {
+                    L.save();
+                    L.clip(state.selection.clipPath);   // solo dentro de la selección, también en vivo
+                    L.drawImage(s.stamp, sx, sy);
+                    L.restore();
+                } else {
+                    L.drawImage(s.stamp, sx, sy);
+                }
                 L.globalAlpha = 1;
 
                 // 4) Difuminar: el buffer recoge (con decaimiento) lo que había debajo
@@ -7502,6 +7598,7 @@
 
             function pixelToolMove(e) {
                 const s = pxStroke;
+                if (s.kind === 'select') { selPointerMove(e, s); return; }
                 if (s.kind === 'gradient' || s.kind === 'shapes') { genMove(e, s); return; }
                 const events = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
                 if (s.kind === 'eyedropper') {
@@ -7518,6 +7615,7 @@
                 const s = pxStroke;
                 pxStroke = null;
                 if (!s) return;
+                if (s.kind === 'select') { selPointerUp(e, s); return; }
                 if (s.kind === 'gradient' || s.kind === 'shapes') { genUp(e, s); return; }
                 if (s.kind === 'eyedropper') {
                     eyeRing.classList.remove('on');
@@ -9088,7 +9186,7 @@
 
                 let diameter = CURSOR_UI_SIZE;
                 const homeVisible = !homeScreen.classList.contains('hidden');
-                if (!homeVisible && state.tool !== 'pan' && !state.spacePanTemp && !state.isPanning && !state.transform.active) {
+                if (!homeVisible && state.tool !== 'pan' && state.tool !== 'select' && !state.spacePanTemp && !state.isPanning && !state.transform.active) {
                     const rect = canvasWrapper.getBoundingClientRect();
                     const inside = (
                         e.clientX >= rect.left && e.clientX <= rect.right &&
@@ -9552,6 +9650,7 @@
                     { id: 'tool-eraser', label: 'Borrador', icon: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>' },
                     { id: 'tool-eyedropper', label: 'Cuentagotas', icon: '<path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>' },
                     { id: 'tool-bucket', label: 'Cubo', icon: '<path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/>' },
+                    { id: 'tool-select', label: 'Selección', icon: '<path d="M7 22a5 5 0 0 1-2-4"/><path d="M7 16.93c.96.43 1.96.74 2.99.91"/><path d="M3.34 14A6.8 6.8 0 0 1 2 10c0-4.42 4.48-8 10-8s10 3.58 10 8a7.19 7.19 0 0 1-.33 2"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M14.33 22h-.09a.35.35 0 0 1-.24-.32v-10a.34.34 0 0 1 .33-.34c.08 0 .15.03.21.08l7.34 6a.33.33 0 0 1-.21.59h-4.49l-2.57 3.85a.35.35 0 0 1-.28.14z"/>' },
                     { id: 'tool-smudge', label: 'Difuminar', icon: '<path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 14c3-3 6 3 9 0s6 3 9 0"/><path d="M3 20c3-3 6 3 9 0"/>' },
                     { id: 'tool-mixer', label: 'Mezclar', icon: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>' },
                     { id: 'tool-gradient', label: 'Degradado', icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l6-6"/><path d="M3 15 15 3"/><path d="M3 21 21 3"/><path d="m9 21 12-12"/><path d="m15 21 6-6"/>' },
@@ -10076,6 +10175,435 @@
                 });
                 window.yoshiStartTour = start;
             })();
+
+
+            // ===================== HERRAMIENTA SELECCIÓN (Lazo / Pluma mágica) =====================
+            // state.selection = { mask: Uint8Array(W*H), x0, y0, x1, y1 (caja, x1/y1 exclusivos), maskCanvas, path }
+            state.selection = null;
+            const selOverlay = document.getElementById('sel-overlay');
+            const selOverlayCtx = selOverlay.getContext('2d');
+            let selAntsTimer = 0, selDashOffset = 0, selLassoPts = null;
+
+            function selEnsureOverlay() {
+                if (selOverlay.width !== state.canvasWidth || selOverlay.height !== state.canvasHeight) {
+                    selOverlay.width = state.canvasWidth;
+                    selOverlay.height = state.canvasHeight;
+                }
+                if (selOverlay.parentElement !== canvasWrapper) canvasWrapper.appendChild(selOverlay);
+            }
+            const selDisplayScale = () => Math.max(0.0001, (canvasWrapper.clientWidth / Math.max(1, state.canvasWidth)) * (state.zoom || 1));
+
+            // Contorno de la máscara: segmentos sobre los bordes de píxel, unidos en tramos largos
+            function selBuildPath(mask, W, x0, y0, x1, y1) {
+                const path = new Path2D();
+                const at = (x, y) => (x >= x0 && x < x1 && y >= y0 && y < y1) ? mask[y * W + x] : 0;
+                for (let y = y0; y <= y1; y++) {                       // bordes horizontales
+                    let run = -1;
+                    for (let x = x0; x <= x1; x++) {
+                        const edge = x < x1 && at(x, y) !== at(x, y - 1);
+                        if (edge && run < 0) run = x;
+                        else if (!edge && run >= 0) { path.moveTo(run, y); path.lineTo(x, y); run = -1; }
+                    }
+                }
+                for (let x = x0; x <= x1; x++) {                       // bordes verticales
+                    let run = -1;
+                    for (let y = y0; y <= y1; y++) {
+                        const edge = y < y1 && at(x, y) !== at(x - 1, y);
+                        if (edge && run < 0) run = y;
+                        else if (!edge && run >= 0) { path.moveTo(x, run); path.lineTo(x, y); run = -1; }
+                    }
+                }
+                return path;
+            }
+
+            // Región de recorte (ctx.clip): rectángulos por tramos de fila, fusionados entre filas iguales
+            function selBuildClip(mask, W, x0, y0, x1, y1) {
+                const path = new Path2D();
+                let open = new Map();                                   // "lx,rx" → fila inicial
+                const flush = (key, yStart, yEnd) => { const [lx, rx] = key.split(',').map(Number); path.rect(lx, yStart, rx - lx, yEnd - yStart); };
+                for (let y = y0; y <= y1; y++) {
+                    const cur = new Map();
+                    if (y < y1) {
+                        const row = y * W;
+                        let x = x0;
+                        while (x < x1) {
+                            while (x < x1 && !mask[row + x]) x++;
+                            if (x >= x1) break;
+                            const lx = x;
+                            while (x < x1 && mask[row + x]) x++;
+                            const key = lx + ',' + x;
+                            cur.set(key, open.has(key) ? open.get(key) : y);
+                        }
+                    }
+                    open.forEach((ys, key) => { if (!cur.has(key)) flush(key, ys, y); });
+                    open = cur;
+                }
+                return path;
+            }
+
+            function selSet(mask) {
+                const W = state.canvasWidth, H = state.canvasHeight;
+                let x0 = W, y0 = H, x1 = -1, y1 = -1;
+                for (let y = 0; y < H; y++) {
+                    const row = y * W;
+                    let first = -1, last = -1;
+                    for (let x = 0; x < W; x++) if (mask[row + x]) { if (first < 0) first = x; last = x; }
+                    if (first >= 0) { if (first < x0) x0 = first; if (last > x1) x1 = last; if (y < y0) y0 = y; y1 = y; }
+                }
+                if (x1 < 0) { selClear(); return; }
+                x1++; y1++;
+                const mc = document.createElement('canvas');
+                mc.width = W; mc.height = H;
+                const mctx = mc.getContext('2d');
+                const bw = x1 - x0, bh = y1 - y0;
+                const img = mctx.createImageData(bw, bh);
+                const d32 = new Uint32Array(img.data.buffer);
+                for (let y = 0; y < bh; y++) {
+                    const row = (y + y0) * W + x0, o = y * bw;
+                    for (let x = 0; x < bw; x++) if (mask[row + x]) d32[o + x] = 0xFFFFFFFF;
+                }
+                mctx.putImageData(img, x0, y0);
+                state.selection = { mask, x0, y0, x1, y1, maskCanvas: mc, path: selBuildPath(mask, W, x0, y0, x1, y1), clipPath: selBuildClip(mask, W, x0, y0, x1, y1) };
+                selUpdateStrokeMask();
+                selStartAnts();
+                selSyncUI();
+            }
+
+            function selClear() {
+                if (!state.selection && !selLassoPts) return;
+                state.selection = null;
+                selLassoPts = null;
+                selUpdateStrokeMask();
+                clearInterval(selAntsTimer); selAntsTimer = 0;
+                selOverlayCtx.clearRect(0, 0, selOverlay.width, selOverlay.height);
+                selSyncUI();
+            }
+
+            function selSelectAll() {
+                const W = state.canvasWidth, H = state.canvasHeight;
+                if (!W || !H) return;
+                selSet(new Uint8Array(W * H).fill(1));
+                showToast('Todo seleccionado');
+            }
+
+            function selInvert() {
+                const W = state.canvasWidth, H = state.canvasHeight;
+                if (!W || !H) return;
+                const n = W * H, inv = new Uint8Array(n);
+                const cur = state.selection ? state.selection.mask : null;
+                for (let i = 0; i < n; i++) inv[i] = cur && cur[i] ? 0 : 1;
+                selSet(inv);
+                if (!state.selection) showToast('Selección vacía');
+            }
+
+            // Recorte EN VIVO del trazo: clip directo en el lienzo del trazo (sin máscara CSS,
+            // que en Safari/iPad no se repintaba hasta soltar el lápiz)
+            let strokeClipped = false;
+            function selUpdateStrokeMask() {
+                if (strokeClipped) { strokeCtx.restore(); strokeClipped = false; }
+                strokeCanvas.style.webkitMaskImage = strokeCanvas.style.maskImage = '';
+                const sel = state.selection;
+                if (sel && !state.transform.active) {
+                    strokeCtx.save();
+                    strokeCtx.clip(sel.clipPath);
+                    strokeClipped = true;
+                }
+            }
+
+            // Hormigas marchando: blanco continuo + negro discontinuo animado (grosor constante en pantalla)
+            function selDrawAnts() {
+                const sel = state.selection;
+                const ctx = selOverlayCtx;
+                if (!sel || state.transform.active) { ctx.clearRect(0, 0, selOverlay.width, selOverlay.height); return; }
+                selEnsureOverlay();
+                const k = 1 / selDisplayScale();
+                ctx.clearRect(0, 0, selOverlay.width, selOverlay.height);
+                ctx.save();
+                ctx.lineCap = 'butt';
+                ctx.lineWidth = 1.5 * k;
+                ctx.strokeStyle = '#ffffff';
+                ctx.setLineDash([]);
+                ctx.stroke(sel.path);
+                ctx.strokeStyle = '#111111';
+                ctx.setLineDash([4 * k, 4 * k]);
+                ctx.lineDashOffset = -selDashOffset * k;
+                ctx.stroke(sel.path);
+                ctx.restore();
+            }
+            function selStartAnts() {
+                selEnsureOverlay();
+                selDrawAnts();
+                if (selAntsTimer) return;
+                selAntsTimer = setInterval(() => {
+                    if (!state.selection) { clearInterval(selAntsTimer); selAntsTimer = 0; return; }
+                    if (document.hidden) return;
+                    selDashOffset = (selDashOffset + 1) % 8;
+                    selDrawAnts();
+                }, 90);
+            }
+
+            function selDrawLasso() {
+                const ctx = selOverlayCtx, pts = selLassoPts;
+                selEnsureOverlay();
+                ctx.clearRect(0, 0, selOverlay.width, selOverlay.height);
+                if (state.selection) selDrawAnts();
+                if (!pts || pts.length < 2) return;
+                const k = 1 / selDisplayScale();
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+                ctx.lineWidth = 1.5 * k;
+                ctx.strokeStyle = '#ffffff'; ctx.setLineDash([]); ctx.stroke();
+                ctx.strokeStyle = '#111111'; ctx.setLineDash([4 * k, 4 * k]); ctx.stroke();
+                ctx.restore();
+            }
+
+            function selPointerDown(e, cfg) {
+                const pos = getCanvasCoordinates(e);
+                if (cfg.mode === 'wand') {
+                    // Tocar de nuevo dentro de la selección la quita (como interruptor)
+                    const sel = state.selection, px = Math.floor(pos.x), py = Math.floor(pos.y);
+                    if (sel && px >= 0 && py >= 0 && px < state.canvasWidth && py < state.canvasHeight && sel.mask[py * state.canvasWidth + px]) {
+                        selClear();
+                        return;
+                    }
+                    selMagicWand(pos, cfg);
+                    return;
+                }
+                state.isDrawing = true;
+                if (canvasWrapper.setPointerCapture) { try { canvasWrapper.setPointerCapture(e.pointerId); } catch (err) {} }
+                selLassoPts = [{ x: pos.x, y: pos.y }];
+                pxStroke = { kind: 'select', cfg };
+                selDrawLasso();
+            }
+            function selPointerMove(e, s) {
+                if (!selLassoPts) return;
+                const events = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+                const minD = 1.5 / selDisplayScale();
+                for (const ev of events) {
+                    const p = getCanvasCoordinates(ev);
+                    const last = selLassoPts[selLassoPts.length - 1];
+                    if (Math.hypot(p.x - last.x, p.y - last.y) >= minD) selLassoPts.push({ x: p.x, y: p.y });
+                }
+                selDrawLasso();
+            }
+            function selPointerUp(e, s) {
+                const pts = selLassoPts;
+                selLassoPts = null;
+                if (!pts || pts.length < 3) {                 // un clic sin arrastrar: deselecciona
+                    selClear();
+                    return;
+                }
+                const W = state.canvasWidth, H = state.canvasHeight;
+                // Polígono cerrado rasterizado → máscara binaria (Uint8Array W*H)
+                const c = document.createElement('canvas');
+                c.width = W; c.height = H;
+                const ctx = c.getContext('2d');
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+                ctx.closePath();
+                ctx.fillStyle = '#000';
+                ctx.fill('evenodd');
+                let x0 = W, y0 = H, x1 = 0, y1 = 0;
+                pts.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+                x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+                x1 = Math.min(W, Math.ceil(x1) + 1); y1 = Math.min(H, Math.ceil(y1) + 1);
+                const mask = new Uint8Array(W * H);
+                if (x1 > x0 && y1 > y0) {
+                    const d = ctx.getImageData(x0, y0, x1 - x0, y1 - y0).data, bw = x1 - x0;
+                    for (let y = y0; y < y1; y++) {
+                        const o = (y - y0) * bw, row = y * W;
+                        for (let x = x0; x < x1; x++) if (d[((o + x - x0) << 2) + 3] >= 128) mask[row + x] = 1;
+                    }
+                }
+                selSet(mask);
+                if (!state.selection) selDrawLasso();
+            }
+
+            // Pluma mágica: scanline flood fill no recursivo (pila Int32Array + vista Uint32Array)
+            function selMagicWand(pos, cfg) {
+                const W = state.canvasWidth, H = state.canvasHeight;
+                const x = Math.floor(pos.x), y = Math.floor(pos.y);
+                if (x < 0 || y < 0 || x >= W || y >= H) { selClear(); return; }
+                let ref;
+                if (cfg.reference === 'all') {
+                    const c = pxCanvas('comp', W, H);
+                    c.ctx.clearRect(0, 0, W, H);
+                    state.layers.forEach(l => {
+                        if (!l.visible) return;
+                        c.ctx.globalAlpha = l.opacity !== undefined ? l.opacity : 1;
+                        c.ctx.drawImage(l.canvas, 0, 0);
+                    });
+                    c.ctx.globalAlpha = 1;
+                    ref = c.ctx.getImageData(0, 0, W, H);
+                } else {
+                    const layer = getActiveLayer();
+                    if (!layer) return;
+                    ref = layer.ctx.getImageData(0, 0, W, H);
+                }
+                const px8 = ref.data, px32 = new Uint32Array(px8.buffer);
+                const seed = px32[y * W + x];
+                const si = (y * W + x) * 4;
+                const sr = px8[si], sg = px8[si + 1], sb = px8[si + 2], sa = px8[si + 3];
+                const tol = Math.max(0, Math.min(255, cfg.tolerance | 0));
+                const match = (i) => {
+                    const v = px32[i];
+                    if (v === seed) return true;
+                    if (tol === 0) return false;
+                    const o = i << 2;
+                    return Math.abs(px8[o] - sr) <= tol && Math.abs(px8[o + 1] - sg) <= tol &&
+                           Math.abs(px8[o + 2] - sb) <= tol && Math.abs(px8[o + 3] - sa) <= tol;
+                };
+                const mask = new Uint8Array(W * H);
+                let stack = new Int32Array(1 << 16), sp = 0;
+                const push = (v) => {
+                    if (sp === stack.length) { const ns = new Int32Array(stack.length * 2); ns.set(stack); stack = ns; }
+                    stack[sp++] = v;
+                };
+                push(y * W + x);
+                while (sp > 0) {
+                    const idx = stack[--sp];
+                    const cy = (idx / W) | 0, row = cy * W, cx = idx - row;
+                    if (mask[idx] || !match(idx)) continue;
+                    let lx = cx;
+                    while (lx > 0 && !mask[row + lx - 1] && match(row + lx - 1)) lx--;
+                    let rx = cx;
+                    while (rx < W - 1 && !mask[row + rx + 1] && match(row + rx + 1)) rx++;
+                    mask.fill(1, row + lx, row + rx + 1);
+                    for (let dir = -1; dir <= 1; dir += 2) {
+                        const ny = cy + dir;
+                        if (ny < 0 || ny >= H) continue;
+                        const nrow = ny * W;
+                        let inSpan = false;
+                        for (let i = lx; i <= rx; i++) {
+                            const ok = !mask[nrow + i] && match(nrow + i);
+                            if (ok && !inSpan) { push(nrow + i); inSpan = true; }
+                            else if (!ok) inSpan = false;
+                        }
+                    }
+                }
+                selSet(mask);
+            }
+
+            // Devuelve a su estado anterior los píxeles del parche que quedan fuera de la selección
+            function selRestoreOutside(layer, x, y, before) {
+                const sel = state.selection;
+                const W = state.canvasWidth;
+                const w = before.width, h = before.height;
+                if (!sel || w <= 0 || h <= 0) return;
+                const after = layer.ctx.getImageData(x, y, w, h);
+                const a32 = new Uint32Array(after.data.buffer), b32 = new Uint32Array(before.data.buffer);
+                const m = sel.mask;
+                let changed = false;
+                for (let yy = 0; yy < h; yy++) {
+                    const row = (y + yy) * W + x, o = yy * w;
+                    for (let xx = 0; xx < w; xx++) {
+                        if (!m[row + xx] && a32[o + xx] !== b32[o + xx]) { a32[o + xx] = b32[o + xx]; changed = true; }
+                    }
+                }
+                if (changed) layer.ctx.putImageData(after, x, y);
+            }
+
+            function selActiveDrawLayer() {
+                const layer = getActiveLayer();
+                if (!layer) return null;
+                if (!layer.visible) { showToast('La capa activa está oculta'); return null; }
+                return layer;
+            }
+
+            function selDeleteContent() {
+                const sel = state.selection;
+                if (!sel) { showToast('No hay selección'); return; }
+                const layer = selActiveDrawLayer();
+                if (!layer) return;
+                const w = sel.x1 - sel.x0, h = sel.y1 - sel.y0;
+                const before = layer.ctx.getImageData(sel.x0, sel.y0, w, h);
+                layer.ctx.save();
+                layer.ctx.globalCompositeOperation = 'destination-out';
+                layer.ctx.drawImage(sel.maskCanvas, sel.x0, sel.y0, w, h, sel.x0, sel.y0, w, h);
+                layer.ctx.restore();
+                layer.imageData = null;
+                layer.textData = null;
+                pushHistoryEntry(layer.id, sel.x0, sel.y0, before);
+                refreshActiveLayerThumbnail();
+                showToast('Contenido borrado');
+            }
+
+            // Mover / Transformar: el fragmento recortado se edita con las asas de transformación
+            function selBeginTransform() {
+                const sel = state.selection;
+                if (!sel) { showToast('Primero haz una selección'); return; }
+                const layer = selActiveDrawLayer();
+                if (!layer) return;
+                if (state.transform.active) finishImageTransform(true);
+                const W = state.canvasWidth, H = state.canvasHeight;
+                const bw = sel.x1 - sel.x0, bh = sel.y1 - sel.y0;
+                const frag = document.createElement('canvas');
+                frag.width = bw; frag.height = bh;
+                const fctx = frag.getContext('2d');
+                fctx.drawImage(layer.canvas, sel.x0, sel.y0, bw, bh, 0, 0, bw, bh);
+                fctx.globalCompositeOperation = 'destination-in';
+                fctx.drawImage(sel.maskCanvas, sel.x0, sel.y0, bw, bh, 0, 0, bw, bh);
+                const base = document.createElement('canvas');
+                base.width = W; base.height = H;
+                const bctx = base.getContext('2d');
+                bctx.drawImage(layer.canvas, 0, 0);
+                bctx.globalCompositeOperation = 'destination-out';
+                bctx.drawImage(sel.maskCanvas, 0, 0);
+                const maskImg = document.createElement('canvas');
+                maskImg.width = bw; maskImg.height = bh;
+                maskImg.getContext('2d').drawImage(sel.maskCanvas, sel.x0, sel.y0, bw, bh, 0, 0, bw, bh);
+                const data = {
+                    img: frag, naturalW: bw, naturalH: bh,
+                    x: sel.x0, y: sel.y0, width: bw, height: bh,
+                    rotation: 0, flipH: false, opacity: 1,
+                    crop: { sx: 0, sy: 0, sw: bw, sh: bh }
+                };
+                beginImageTransform(frag, layer, data);
+                state.transform.selBase = base;
+                state.transform.selMaskImg = maskImg;
+                btnModeCrop.classList.add('hidden');
+                selUpdateStrokeMask();
+                selDrawAnts();
+                renderTransformPreview();
+                showToast('Arrastra para mover · asas para escalar o girar · Enter para aplicar');
+            }
+
+            // Tras aplicar: la selección se mueve/escala igual que los píxeles
+            function selAfterTransform(t) {
+                const W = state.canvasWidth, H = state.canvasHeight;
+                if (!t.selMaskImg) return;
+                const c = document.createElement('canvas');
+                c.width = W; c.height = H;
+                drawTransformedImage(c.getContext('2d'), { ...t, img: t.selMaskImg, opacity: 1 });
+                const d = c.getContext('2d').getImageData(0, 0, W, H).data;
+                const mask = new Uint8Array(W * H);
+                for (let i = 0, j = 3; i < mask.length; i++, j += 4) if (d[j] >= 128) mask[i] = 1;
+                setTimeout(() => selSet(mask), 0);
+            }
+
+            function selSyncUI() {
+                const has = !!state.selection;
+                document.querySelectorAll('[data-sel-act]').forEach(b => {
+                    b.disabled = b.dataset.selAct === 'invert' ? false : !has;
+                });
+                const st = document.getElementById('sel-status');
+                if (st) st.textContent = has
+                    ? `Selección activa · ${state.selection.x1 - state.selection.x0}×${state.selection.y1 - state.selection.y0}px · las herramientas solo pintan dentro`
+                    : 'Sin selección';
+            }
+
+            document.querySelectorAll('[data-sel-act]').forEach(b => b.addEventListener('click', () => {
+                const a = b.dataset.selAct;
+                if (a === 'invert') selInvert();
+                else if (a === 'clear') selClear();
+                else if (a === 'delete') selDeleteContent();
+                else if (a === 'move') selBeginTransform();
+            }));
+            // Nuevo proyecto / borrador abierto: sin selección
+            window.addEventListener('yoshi:project-open', () => { selClear(); selEnsureOverlay(); });
 
             // Eventos de Importación y Transformación / Recorte
             inputImportImage.addEventListener('change', (e) => {
@@ -11138,6 +11666,16 @@
                     }
                 }
 
+                // Selección: Ctrl+D / Esc deseleccionar · Ctrl+A todo · Ctrl+Shift+I invertir · Supr borrar contenido
+                if (homeScreen.classList.contains('hidden') && !txState) {
+                    const k = e.key.toLowerCase();
+                    if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); selClear(); return; }
+                    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && k === 'a') { e.preventDefault(); selSelectAll(); return; }
+                    if ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'i') { e.preventDefault(); selInvert(); return; }
+                    if (state.selection && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); selDeleteContent(); return; }
+                    if (state.selection && e.key === 'Escape' && canvasSizeModal.classList.contains('hidden')) { e.preventDefault(); selClear(); return; }
+                }
+
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
                     e.preventDefault();
                     if (e.shiftKey) performRedo();
@@ -11165,7 +11703,7 @@
                 if (e.key.toLowerCase() === 'e') selectTool('eraser', false);
                 if (!e.ctrlKey && !e.metaKey && !e.altKey) {
                     const k = e.key.toLowerCase();
-                    const map = { s: 'smudge', m: 'mixer', i: 'eyedropper', g: 'bucket', d: 'gradient', u: 'shapes', t: 'text' };
+                    const map = { s: 'smudge', m: 'mixer', i: 'eyedropper', g: 'bucket', d: 'gradient', u: 'shapes', t: 'text', l: 'select' };
                     if (map[k] && !document.getElementById(`tool-${map[k]}`).classList.contains('tbx-off')) selectTool(map[k], false);
                 }
                 if (e.key === '[') {
