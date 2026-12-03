@@ -2872,31 +2872,61 @@
             const DB_NAME = 'LienzoMinimalistaDB';
             const STORE_NAME = 'drafts';
 
+            // v2: 'drafts' (proyecto sin time-lapse) · 'meta' (tarjetas del Inicio, ligero) · 'frames' (time-lapse, 1 registro por fotograma)
+            // Así el Inicio no carga proyectos completos y el autoguardado solo escribe lo nuevo.
+            const META_STORE = 'meta', FRAMES_STORE = 'frames';
+            let draftsDBPromise = null;
+            const draftMetaOf = (d) => ({ id: d.id, title: d.title, width: d.width, height: d.height, updatedAt: d.updatedAt || 0, thumbnail: d.thumbnail || '' });
+            const frameKey = (id, i) => `${id}|${String(i).padStart(6, '0')}`;
+            const frameRange = (id) => IDBKeyRange.bound(`${id}|`, `${id}|￿`);
+
             function openDraftsDB() {
-                return new Promise((resolve, reject) => {
+                if (draftsDBPromise) return draftsDBPromise;
+                draftsDBPromise = new Promise((resolve, reject) => {
                     if (!window.indexedDB) {
                         reject(new Error('IndexedDB no soportado'));
                         return;
                     }
-                    const req = indexedDB.open(DB_NAME, 1);
+                    const req = indexedDB.open(DB_NAME, 2);
                     req.onupgradeneeded = (e) => {
                         const db = e.target.result;
-                        if (!db.objectStoreNames.contains(STORE_NAME)) {
-                            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                        const tx = e.target.transaction;
+                        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                        if (!db.objectStoreNames.contains(META_STORE)) db.createObjectStore(META_STORE, { keyPath: 'id' });
+                        if (!db.objectStoreNames.contains(FRAMES_STORE)) db.createObjectStore(FRAMES_STORE, { keyPath: 'k' });
+                        // Migración: los borradores antiguos guardaban el time-lapse dentro del proyecto
+                        if (e.oldVersion < 2) {
+                            const drafts = tx.objectStore(STORE_NAME), meta = tx.objectStore(META_STORE), frames = tx.objectStore(FRAMES_STORE);
+                            drafts.openCursor().onsuccess = (ev) => {
+                                const cur = ev.target.result;
+                                if (!cur) return;
+                                const rec = cur.value;
+                                const list = Array.isArray(rec.timelapseFrames) ? rec.timelapseFrames : [];
+                                list.forEach((data, i) => frames.put({ k: frameKey(rec.id, i), d: rec.id, i, data }));
+                                delete rec.timelapseFrames;
+                                rec.timelapseCount = list.length;
+                                meta.put(draftMetaOf(rec));
+                                cur.update(rec);
+                                cur.continue();
+                            };
                         }
                     };
-                    req.onsuccess = () => resolve(req.result);
-                    req.onerror = () => reject(req.error);
+                    req.onsuccess = () => {
+                        const db = req.result;
+                        db.onversionchange = () => { db.close(); draftsDBPromise = null; };
+                        resolve(db);
+                    };
+                    req.onerror = () => { draftsDBPromise = null; reject(req.error); };
                 });
+                return draftsDBPromise;
             }
 
+            // Lista ligera para el Inicio (solo metadatos + miniatura)
             async function getAllDrafts() {
                 try {
                     const db = await openDraftsDB();
                     return new Promise((resolve) => {
-                        const tx = db.transaction(STORE_NAME, 'readonly');
-                        const store = tx.objectStore(STORE_NAME);
-                        const req = store.getAll();
+                        const req = db.transaction(META_STORE, 'readonly').objectStore(META_STORE).getAll();
                         req.onsuccess = () => {
                             const list = req.result || [];
                             list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
@@ -2909,13 +2939,54 @@
                 }
             }
 
-            async function saveDraftToDB(draftObj) {
+            // Proyecto completo (opcionalmente con su time-lapse)
+            async function getDraft(id, withFrames = false) {
                 try {
                     const db = await openDraftsDB();
                     return new Promise((resolve) => {
-                        const tx = db.transaction(STORE_NAME, 'readwrite');
-                        const store = tx.objectStore(STORE_NAME);
-                        store.put(draftObj);
+                        const tx = db.transaction([STORE_NAME, FRAMES_STORE], 'readonly');
+                        let draft = null, frames = null;
+                        const r1 = tx.objectStore(STORE_NAME).get(id);
+                        r1.onsuccess = () => { draft = r1.result || null; };
+                        if (withFrames) {
+                            const r2 = tx.objectStore(FRAMES_STORE).getAll(frameRange(id));
+                            r2.onsuccess = () => { frames = (r2.result || []).sort((a, b) => a.i - b.i).map(f => f.data); };
+                        }
+                        tx.oncomplete = () => {
+                            if (draft && withFrames) {
+                                draft.timelapseFrames = frames && frames.length ? frames
+                                    : (Array.isArray(draft.timelapseFrames) ? draft.timelapseFrames : []);
+                            }
+                            resolve(draft);
+                        };
+                        tx.onerror = () => resolve(null);
+                    });
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            // Guarda el proyecto + su tarjeta. `frames`: { replace: bool, from: n, list: [...] } (opcional)
+            async function saveDraftToDB(draftObj, frames = null) {
+                try {
+                    const db = await openDraftsDB();
+                    return new Promise((resolve) => {
+                        const tx = db.transaction([STORE_NAME, META_STORE, FRAMES_STORE], 'readwrite');
+                        const rec = { ...draftObj };
+                        let inline = null;
+                        if (Array.isArray(rec.timelapseFrames)) { inline = rec.timelapseFrames; delete rec.timelapseFrames; }
+                        if (inline && !frames) frames = { replace: true, from: 0, list: inline };
+                        if (frames) rec.timelapseCount = frames.from + frames.list.length;
+                        tx.objectStore(STORE_NAME).put(rec);
+                        tx.objectStore(META_STORE).put(draftMetaOf(rec));
+                        if (frames) {
+                            const fs = tx.objectStore(FRAMES_STORE);
+                            if (frames.replace) fs.delete(frameRange(rec.id));
+                            frames.list.forEach((data, n) => {
+                                const i = frames.from + n;
+                                fs.put({ k: frameKey(rec.id, i), d: rec.id, i, data });
+                            });
+                        }
                         tx.oncomplete = () => resolve(true);
                         tx.onerror = () => resolve(false);
                     });
@@ -2924,13 +2995,34 @@
                 }
             }
 
+            async function getDraftFrames(id) {
+                try {
+                    const db = await openDraftsDB();
+                    return new Promise((resolve) => {
+                        const req = db.transaction(FRAMES_STORE, 'readonly').objectStore(FRAMES_STORE).getAll(frameRange(id));
+                        req.onsuccess = () => resolve((req.result || []).sort((a, b) => a.i - b.i).map(f => f.data));
+                        req.onerror = () => resolve([]);
+                    });
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            async function renameDraftInDB(id, title) {
+                const d = await getDraft(id, false);
+                if (!d) return false;
+                d.title = title;
+                return saveDraftToDB(d);
+            }
+
             async function deleteDraftFromDB(id) {
                 try {
                     const db = await openDraftsDB();
                     return new Promise((resolve) => {
-                        const tx = db.transaction(STORE_NAME, 'readwrite');
-                        const store = tx.objectStore(STORE_NAME);
-                        store.delete(id);
+                        const tx = db.transaction([STORE_NAME, META_STORE, FRAMES_STORE], 'readwrite');
+                        tx.objectStore(STORE_NAME).delete(id);
+                        tx.objectStore(META_STORE).delete(id);
+                        tx.objectStore(FRAMES_STORE).delete(frameRange(id));
                         tx.oncomplete = () => resolve(true);
                         tx.onerror = () => resolve(false);
                     });
@@ -2968,6 +3060,11 @@
                 const tCtx = thumbCanvas.getContext('2d');
                 tCtx.fillStyle = '#ffffff';
                 tCtx.fillRect(0, 0, thumbCanvas.width, thumbCanvas.height);
+                // El último fotograma del time-lapse ya es la imagen compuesta actual: se reutiliza (barato)
+                if (lastFrameCanvas && lastFrameRev === contentRev && !state.layers.some(l => l.wigglyStrokes && l.wigglyStrokes.length)) {
+                    tCtx.drawImage(lastFrameCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+                    return canvasToDataURLAsync(thumbCanvas, 'image/jpeg', 0.82);
+                }
 
                 state.layers.forEach(layer => {
                     if (layer.visible) {
@@ -2986,32 +3083,91 @@
 
             function updateTimelapseBadge() {
                 if (!timelapseFramesBadge) return;
-                const strokesCount = Math.max(0, state.timelapseFrames.length - 1);
+                const strokesCount = Math.max(0, tlTotal() - 1);
                 timelapseFramesBadge.textContent = `${strokesCount} ${strokesCount === 1 ? 'trazo' : 'trazos'}`;
             }
 
             let timelapseQueue = Promise.resolve();
+            // Time-lapse incremental: se mantiene una composición reducida persistente y tras cada trazo
+            // solo se recompone el rectángulo que cambió (antes se reducían todas las capas completas).
+            let tlComp = null, tlDirty = 'all';
+            let lastFrameCanvas = null, lastFrameRev = -1;
+            function tlMarkDirty(rect) {
+                if (tlDirty === 'all') return;
+                if (!rect) { tlDirty = 'all'; return; }
+                tlDirty = tlDirty
+                    ? { x0: Math.min(tlDirty.x0, rect.x0), y0: Math.min(tlDirty.y0, rect.y0), x1: Math.max(tlDirty.x1, rect.x1), y1: Math.max(tlDirty.y1, rect.y1) }
+                    : rect;
+            }
+            // Se agenda en un momento libre (entre trazos) para no frenar el lápiz; varios trazos seguidos
+            // se agrupan en una sola recomposición.
+            let tlPending = false, tlIdleId = 0;
+            const tlIdle = window.requestIdleCallback ? (cb) => requestIdleCallback(cb, { timeout: 1200 }) : (cb) => setTimeout(cb, 250);
             function captureTimelapseFrame() {
                 if (!state.currentDraftId || state.layers.length === 0) return timelapseQueue;
-                const frameCanvas = document.createElement('canvas');
+                tlPending = true;
+                if (!tlIdleId) {
+                    const run = () => {
+                        tlIdleId = 0;
+                        if (!tlPending) return;
+                        if (state.isDrawing) { tlIdleId = tlIdle(run) || 1; return; }   // nunca a mitad de un trazo
+                        tlPending = false;
+                        captureTimelapseFrameNow();
+                    };
+                    tlIdleId = tlIdle(run) || 1;
+                }
+                return timelapseQueue;
+            }
+            function flushTimelapseCapture() {
+                if (tlPending) { tlPending = false; captureTimelapseFrameNow(); }
+                return timelapseQueue;
+            }
+            function captureTimelapseFrameNow() {
+                if (!state.currentDraftId || state.layers.length === 0) return timelapseQueue;
                 const maxDim = 960;
                 const scale = Math.min(1, maxDim / Math.max(state.canvasWidth, state.canvasHeight));
-                frameCanvas.width = Math.max(64, Math.round(state.canvasWidth * scale));
-                frameCanvas.height = Math.max(64, Math.round(state.canvasHeight * scale));
+                const fw = Math.max(64, Math.round(state.canvasWidth * scale));
+                const fh = Math.max(64, Math.round(state.canvasHeight * scale));
+                if (!tlComp || tlComp.width !== fw || tlComp.height !== fh || tlComp._sw !== state.canvasWidth || tlComp._sh !== state.canvasHeight) {
+                    tlComp = document.createElement('canvas');
+                    tlComp.width = fw; tlComp.height = fh;
+                    tlComp._ctx = tlComp.getContext('2d', cqContextOptions());   // mismo espacio de color que las capas: sin conversión
+                    tlComp._sw = state.canvasWidth; tlComp._sh = state.canvasHeight;
+                    tlDirty = 'all';
+                }
+                const hasWiggly = state.layers.some(l => l.wigglyStrokes && l.wigglyStrokes.length);
+                if (hasWiggly) tlDirty = 'all';
+                const cctx = tlComp._ctx;
+                const kx = fw / state.canvasWidth, ky = fh / state.canvasHeight;
+                const recompose = (fx, fy, frw, frh) => {
+                    cctx.save();
+                    cctx.beginPath(); cctx.rect(fx, fy, frw, frh); cctx.clip();
+                    cctx.globalAlpha = 1;
+                    cctx.fillStyle = '#ffffff';
+                    cctx.fillRect(fx, fy, frw, frh);
+                    const sx = fx / kx, sy = fy / ky, sw = frw / kx, sh = frh / ky;
+                    state.layers.forEach(layer => {
+                        if (!layer.visible) return;
+                        cctx.globalAlpha = layer.opacity !== undefined ? layer.opacity : 1;
+                        cctx.drawImage(layer.canvas, sx, sy, sw, sh, fx, fy, frw, frh);
+                        if (hasWiggly) wgDrawLayerOn(cctx, layer, fw, fh, 0);
+                    });
+                    cctx.restore();
+                };
+                if (tlDirty === 'all') recompose(0, 0, fw, fh);
+                else if (tlDirty) {
+                    const fx = Math.max(0, Math.floor(tlDirty.x0 * kx) - 1), fy = Math.max(0, Math.floor(tlDirty.y0 * ky) - 1);
+                    const fx1 = Math.min(fw, Math.ceil(tlDirty.x1 * kx) + 1), fy1 = Math.min(fh, Math.ceil(tlDirty.y1 * ky) + 1);
+                    if (fx1 > fx && fy1 > fy) recompose(fx, fy, fx1 - fx, fy1 - fy);
+                }
+                tlDirty = null;
 
-                const fCtx = frameCanvas.getContext('2d');
-                fCtx.fillStyle = '#ffffff';
-                fCtx.fillRect(0, 0, frameCanvas.width, frameCanvas.height);
-
-                state.layers.forEach(layer => {
-                    if (layer.visible) {
-                        fCtx.save();
-                        fCtx.globalAlpha = layer.opacity !== undefined ? layer.opacity : 1;
-                        fCtx.drawImage(layer.canvas, 0, 0, frameCanvas.width, frameCanvas.height);
-                        wgDrawLayerOn(fCtx, layer, frameCanvas.width, frameCanvas.height, 0);
-                        fCtx.restore();
-                    }
-                });
+                const frameCanvas = document.createElement('canvas');
+                frameCanvas.width = fw;
+                frameCanvas.height = fh;
+                frameCanvas.getContext('2d').drawImage(tlComp, 0, 0);
+                lastFrameCanvas = frameCanvas;
+                lastFrameRev = contentRev;
 
                 const draftId = state.currentDraftId;
                 timelapseQueue = timelapseQueue.then(async () => {
@@ -3022,13 +3178,16 @@
                     }
 
                     state.timelapseFrames.push(dataURL);
-                    if (state.timelapseFrames.length > MAX_TIMELAPSE_FRAMES) {
+                    if (tlTotal() > MAX_TIMELAPSE_FRAMES) {
+                        await tlEnsureLoaded();
+                        if (state.currentDraftId !== draftId) return;
                         const compacted = [state.timelapseFrames[0]];
                         for (let i = 1; i < state.timelapseFrames.length - 1; i += 2) {
                             compacted.push(state.timelapseFrames[i]);
                         }
                         compacted.push(state.timelapseFrames[state.timelapseFrames.length - 1]);
                         state.timelapseFrames = compacted;
+                        tlSaved.replace = true;
                     }
                     updateTimelapseBadge();
                 }).catch(() => {});
@@ -3050,6 +3209,46 @@
                 autoSaveTimer = setTimeout(run, 900);
             }
 
+            // Caché de PNG por capa: solo se recodifican las capas que cambiaron desde el último guardado
+            let contentRev = 0;                 // sube con cada cambio de píxeles (miniatura/time-lapse)
+            let persistCount = 0;
+            const tlSaved = { id: null, count: 0, replace: true };   // fotogramas ya escritos en IndexedDB
+            // Carga diferida del time-lapse: al abrir un borrador sus fotogramas se quedan en IndexedDB
+            // (state.tlOffset = cuántos hay guardados antes de los que están en memoria) y solo se leen
+            // cuando hacen falta (ver/exportar el time-lapse o compactarlo).
+            state.tlOffset = 0;
+            const tlTotal = () => state.tlOffset + state.timelapseFrames.length;
+            let tlLoading = null;
+            function tlEnsureLoaded() {
+                if (!state.tlOffset) return Promise.resolve();
+                if (tlLoading) return tlLoading;
+                const id = state.currentDraftId, n = state.tlOffset;
+                tlLoading = getDraftFrames(id).then(all => {
+                    tlLoading = null;
+                    if (state.currentDraftId !== id || state.tlOffset !== n) return;
+                    state.timelapseFrames = all.slice(0, n).concat(state.timelapseFrames);
+                    state.tlOffset = 0;
+                });
+                return tlLoading;
+            }
+            function markLayerDirty(layerOrId, rect = null) {
+                const l = typeof layerOrId === 'string' ? state.layers.find(x => x.id === layerOrId) : layerOrId;
+                if (l) l._pngCache = null;
+                contentRev++;
+                tlMarkDirty(rect);
+            }
+            function markAllLayersDirty() {
+                state.layers.forEach(l => { l._pngCache = null; });
+                contentRev++;
+                tlMarkDirty(null);
+            }
+            function layerPNG(l) {
+                if (l._pngCache) return Promise.resolve(l._pngCache);
+                const p = canvasToDataURLAsync(l.canvas, 'image/png').then(url => { l._pngCache = url; return url; });
+                l._pngCache = null;
+                return p;
+            }
+
             let persistChain = Promise.resolve();
             function persistCurrentDraft() {
                 const run = persistChain.then(doPersistCurrentDraft);
@@ -3059,8 +3258,9 @@
 
             async function doPersistCurrentDraft() {
                 if (!state.currentDraftId) return;
-                await timelapseQueue;
+                await flushTimelapseCapture();
                 if (!state.currentDraftId) return;
+                if (++persistCount % 15 === 0) state.layers.forEach(l => { l._pngCache = null; });   // red de seguridad
 
                 // Instantánea síncrona del estado; la codificación PNG es asíncrona
                 const layerJobs = state.layers.map(l => {
@@ -3098,7 +3298,7 @@
                             textData: l.textData ? { ...l.textData } : null,
                             wigglyStrokes: l.wigglyStrokes && l.wigglyStrokes.length ? l.wigglyStrokes.slice() : []
                         },
-                        png: canvasToDataURLAsync(l.canvas, 'image/png')
+                        png: layerPNG(l)
                     };
                 });
                 const thumbPromise = buildThumbnailDataURL();
@@ -3109,9 +3309,18 @@
                     height: state.canvasHeight,
                     activeLayerId: state.activeLayerId,
                     layerCounter: state.layerCounter,
-                    canvasQuality: { ...state.canvasQuality },
-                    timelapseFrames: [...state.timelapseFrames]
+                    canvasQuality: { ...state.canvasQuality }
                 };
+                // Time-lapse: solo los fotogramas nuevos (o todos si se compactó / cambió de borrador)
+                let framesJob;
+                const needReplace = () => tlSaved.id !== state.currentDraftId || tlSaved.replace || tlSaved.count > tlTotal() || tlSaved.count < state.tlOffset;
+                if (needReplace() && state.tlOffset) await tlEnsureLoaded();
+                const frames = state.timelapseFrames, off = state.tlOffset;
+                if (needReplace()) {
+                    framesJob = { replace: true, from: 0, list: frames.slice() };
+                } else {
+                    framesJob = { replace: false, from: tlSaved.count, list: frames.slice(tlSaved.count - off) };
+                }
 
                 const serializedLayers = await Promise.all(layerJobs.map(async j => ({
                     ...j.meta,
@@ -3119,12 +3328,17 @@
                 })));
                 const thumbnail = await thumbPromise;
 
-                await saveDraftToDB({
+                const ok = await saveDraftToDB({
                     ...head,
                     thumbnail,
                     layers: serializedLayers,
                     updatedAt: Date.now()
-                });
+                }, framesJob);
+                if (ok && state.currentDraftId === head.id) {
+                    tlSaved.id = head.id;
+                    tlSaved.count = framesJob.from + framesJob.list.length;
+                    tlSaved.replace = false;
+                }
             }
 
             function formatRelativeDate(ts) {
@@ -3196,7 +3410,7 @@
                             const val = input.value.trim();
                             if (val) {
                                 draft.title = val;
-                                await saveDraftToDB(draft);
+                                await renameDraftInDB(draft.id, val);
                             }
                             renderHomeScreen();
                         };
@@ -3215,7 +3429,13 @@
                         renderHomeScreen();
                     });
 
-                    card.addEventListener('click', () => openDraft(draft));
+                    card.addEventListener('click', async () => {
+                        if (card.dataset.opening) return;
+                        card.dataset.opening = '1';
+                        const full = await getDraft(draft.id, false);
+                        delete card.dataset.opening;
+                        if (full) openDraft(full); else showToast('No se pudo abrir el borrador');
+                    });
                     draftsGrid.appendChild(card);
                 });
             }
@@ -3233,6 +3453,8 @@
                 state.undoStack = [];
                 state.redoStack = [];
                 state.timelapseFrames = [];
+                state.tlOffset = 0;
+                tlSaved.id = null; tlSaved.count = 0; tlSaved.replace = true; tlDirty = 'all';
                 updateHistoryButtons();
 
                 state.canvasQuality = sanitizeCanvasQuality(quality);
@@ -3310,7 +3532,12 @@
                 state.layers = [];
                 state.undoStack = [];
                 state.redoStack = [];
-                state.timelapseFrames = Array.isArray(draft.timelapseFrames) ? [...draft.timelapseFrames] : [];
+                // Borrador de la base de datos: el time-lapse se queda guardado y se carga solo si se necesita
+                const inlineFrames = Array.isArray(draft.timelapseFrames);
+                state.timelapseFrames = inlineFrames ? [...draft.timelapseFrames] : [];
+                const fromDB = !inlineFrames && Number.isFinite(draft.timelapseCount);
+                state.tlOffset = fromDB ? draft.timelapseCount : 0;
+                tlSaved.id = fromDB ? draft.id : null; tlSaved.count = fromDB ? draft.timelapseCount : 0; tlSaved.replace = !fromDB; tlDirty = 'all';
                 updateHistoryButtons();
 
                 state.currentDraftId = draft.id;
@@ -3358,6 +3585,7 @@
                             img.onload = () => {
                                 layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
                                 layer.ctx.drawImage(img, 0, 0, layer.canvas.width, layer.canvas.height);
+                                layer._pngCache = lData.dataURL;     // ya codificada: no hace falta volver a hacerlo
                                 resolve();
                             };
                             img.onerror = () => resolve();
@@ -3381,7 +3609,7 @@
                 homeScreen.classList.add('hidden');
                 window.dispatchEvent(new Event('yoshi:project-open'));
                 fitCanvasToScreen();
-                if (state.timelapseFrames.length === 0) {
+                if (tlTotal() === 0) {
                     captureTimelapseFrame();
                 } else {
                     updateTimelapseBadge();
@@ -3393,6 +3621,7 @@
                 if (state.transform.active) {
                     finishImageTransform(true);
                 }
+                state.layers.forEach(l => { l._pngCache = null; });   // al salir se guarda todo, sin caché
                 await persistCurrentDraft();
                 homeScreen.classList.remove('hidden');
                 txBarSync();
@@ -3506,6 +3735,7 @@
 
             function restoreLayersSnapshot(snapshot) {
                 if (!snapshot) return;
+                markAllLayersDirty();
                 // Reutiliza los canvas existentes (sin recrear DOM ni buffers) y solo vuelca píxeles
                 const existing = new Map(state.layers.map(l => [l.id, l]));
                 const keep = new Set(snapshot.layers.map(i => i.id));
@@ -3550,6 +3780,7 @@
 
             function pushLayersHistorySnapshot(snapshot) {
                 if (!snapshot) return;
+                markAllLayersDirty();
                 state.undoStack.push({ type: 'layers_state', snapshot });
                 if (state.undoStack.length > MAX_HISTORY_STEPS) state.undoStack.shift();
                 state.redoStack = [];
@@ -3558,6 +3789,7 @@
                 scheduleAutoSave();
             }
             function pushHistoryEntry(layerId, x, y, beforeData, extra = null) {
+                markLayerDirty(layerId, beforeData ? { x0: x, y0: y, x1: x + beforeData.width, y1: y + beforeData.height } : null);
                 // Máscara activa: todo lo que cambió FUERA de la selección se devuelve a su estado anterior
                 if (state.selection && beforeData) {
                     const sl = state.layers.find(l => l.id === layerId);
@@ -3636,6 +3868,7 @@
                 if (layer) {
                     entry.after = layer.ctx.getImageData(entry.x, entry.y, entry.before.width, entry.before.height);
                     layer.ctx.putImageData(entry.before, entry.x, entry.y);
+                    markLayerDirty(layer, { x0: entry.x, y0: entry.y, x1: entry.x + entry.before.width, y1: entry.y + entry.before.height });
                     if (entry.wgBefore) { layer.wigglyStrokes = entry.wgBefore.slice(); wgSync(); }
                     layer.imageData = null; // los píxeles son la fuente de verdad
                     state.redoStack.push(entry);
@@ -3686,6 +3919,7 @@
                 const layer = state.layers.find(l => l.id === entry.layerId);
                 if (layer) {
                     layer.ctx.putImageData(entry.after, entry.x, entry.y);
+                    markLayerDirty(layer, { x0: entry.x, y0: entry.y, x1: entry.x + entry.after.width, y1: entry.y + entry.after.height });
                     if (entry.wgAfter) { layer.wigglyStrokes = entry.wgAfter.slice(); wgSync(); }
                     layer.imageData = null;
                     state.undoStack.push(entry);
@@ -5157,6 +5391,8 @@
             }
 
             function renderLayersUI(opts = {}) {
+                contentRev++;   // visibilidad/opacidad/orden pueden cambiar la imagen compuesta
+                if (typeof tlMarkDirty === 'function') tlMarkDirty(null);
                 // Reutiliza las miniaturas existentes (copiar 72×72 px) en vez de redibujar cada capa completa
                 const oldThumbs = new Map();
                 if (opts.reuseThumbs) layersList.querySelectorAll('canvas[data-thumb-layer-id]').forEach(c => { if (c._layer) oldThumbs.set(c._layer, c); });
@@ -7027,16 +7263,19 @@
 
             // Bucle: requestAnimationFrame limitado a ~9 FPS (aspecto de animación tradicional cuadro a cuadro)
             let wgLast = 0;
-            function wgLoop(t) {
-                requestAnimationFrame(wgLoop);
-                if (t - wgLast < WG_INTERVAL) return;
-                wgLast = t;
-                if (!homeScreen.classList.contains('hidden')) return;
-                if (!state.layers.some(l => l.wigglyStrokes && l.wigglyStrokes.length) && !canvasWrapper.querySelector('canvas[data-wg]')) return;
+            // Temporizador a ~9 FPS (antes un requestAnimationFrame a 60 FPS permanente)
+            let wgHasFrames = false;
+            function wgLoop() {
+                if (document.hidden || !homeScreen.classList.contains('hidden')) return;
+                if (!state.layers.some(l => l.wigglyStrokes && l.wigglyStrokes.length)) {
+                    if (wgHasFrames) { wgHasFrames = !!canvasWrapper.querySelector('canvas[data-wg]'); if (wgHasFrames) wgSync(); }
+                    return;
+                }
+                wgHasFrames = true;
                 wgFrame = (wgFrame + 1) % WG_FRAMES;
                 wgSync();
             }
-            requestAnimationFrame(wgLoop);
+            setInterval(wgLoop, WG_INTERVAL);
 
             // Dibuja el fotograma animado de una capa en otro contexto (exportar PNG, miniaturas, time-lapse)
             function wgDrawLayerOn(ctx, layer, w, h, frame = wgFrame) {
@@ -10182,7 +10421,7 @@
             state.selection = null;
             const selOverlay = document.getElementById('sel-overlay');
             const selOverlayCtx = selOverlay.getContext('2d');
-            let selAntsTimer = 0, selDashOffset = 0, selLassoPts = null;
+            let selAntsTimer = 0, selDashOffset = 0, selLassoPts = null, selAntsFull = true;
 
             function selEnsureOverlay() {
                 if (selOverlay.width !== state.canvasWidth || selOverlay.height !== state.canvasHeight) {
@@ -10264,6 +10503,7 @@
                 }
                 mctx.putImageData(img, x0, y0);
                 state.selection = { mask, x0, y0, x1, y1, maskCanvas: mc, path: selBuildPath(mask, W, x0, y0, x1, y1), clipPath: selBuildClip(mask, W, x0, y0, x1, y1) };
+                selAntsFull = true;
                 selUpdateStrokeMask();
                 selStartAnts();
                 selSyncUI();
@@ -10317,7 +10557,10 @@
                 if (!sel || state.transform.active) { ctx.clearRect(0, 0, selOverlay.width, selOverlay.height); return; }
                 selEnsureOverlay();
                 const k = 1 / selDisplayScale();
-                ctx.clearRect(0, 0, selOverlay.width, selOverlay.height);
+                // Solo se limpia/redibuja la caja de la selección (no todo el lienzo) en cada paso de la animación
+                const pad = Math.ceil(4 * k) + 2;
+                ctx.clearRect(sel.x0 - pad, sel.y0 - pad, sel.x1 - sel.x0 + pad * 2, sel.y1 - sel.y0 + pad * 2);
+                if (selAntsFull) { ctx.clearRect(0, 0, selOverlay.width, selOverlay.height); selAntsFull = false; }
                 ctx.save();
                 ctx.lineCap = 'butt';
                 ctx.lineWidth = 1.5 * k;
@@ -11322,7 +11565,7 @@
                 try {
                     if (state.transform.active) finishImageTransform(true);
                     await persistCurrentDraft();
-                    const draft = (await getAllDrafts()).find(d => d.id === state.currentDraftId);
+                    const draft = await getDraft(state.currentDraftId, false);
                     if (!draft) throw new Error('draft');
                     const project = {
                         format: YOSHI_FORMAT,
@@ -11486,7 +11729,9 @@
             async function openTimelapseModal() {
                 closeDownloadDropdown();
                 if (state.transform.active) finishImageTransform(true);
-                await captureTimelapseFrame();
+                captureTimelapseFrame();
+                await flushTimelapseCapture();
+                await tlEnsureLoaded();
 
                 const frames = state.timelapseFrames;
                 if (frames.length < 2) {
