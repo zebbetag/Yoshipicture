@@ -10,6 +10,23 @@
     <meta name="theme-color" content="#18181b">
     <meta property="og:title" content="YoshiSketch - Estudio de Dibujo">
     <meta property="og:site_name" content="YoshiSketch">
+    <!-- PWA instalable -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <!-- Tema: se aplica antes de pintar para evitar parpadeo -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('yoshi_theme');
+                if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+        })();
+    </script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Cpath d='M21 7a2.4 2.4 0 0 1 3.4 3.4L12 22.8l-4.6 1.2 1.2-4.6Z' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -494,6 +511,259 @@
             .cs-form-preview { width: 100%; height: 96px; }
             .cs-form-hint { display: none; }
         }
+        /* ===== Interruptor de tema (sol / luna) ===== */
+        .theme-toggle { position: relative; flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid #e4e4e7; background: #fafafa; color: #3f3f46; overflow: hidden; transition: background .15s, border-color .15s, color .15s; }
+        .theme-toggle:hover { background: #f4f4f5; color: #18181b; }
+        .theme-toggle svg { position: absolute; width: 17px; height: 17px; transition: transform .45s cubic-bezier(.34,1.4,.64,1), opacity .25s ease; }
+        .theme-toggle .tt-moon { transform: translateY(0) rotate(0); opacity: 1; }
+        .theme-toggle .tt-sun { transform: translateY(140%) rotate(-90deg); opacity: 0; }
+        [data-theme="dark"] .theme-toggle .tt-moon { transform: translateY(-140%) rotate(90deg); opacity: 0; }
+        [data-theme="dark"] .theme-toggle .tt-sun { transform: translateY(0) rotate(0); opacity: 1; }
+        .theme-toggle.tt-sm { width: 34px; height: 34px; border-radius: 11px; }
+
+        /* ===== Botón "Instalar App" con brillo sutil ===== */
+        .install-btn { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 8px; border-radius: 12px; border: 1px solid #e4e4e7; background: #fff; color: #18181b; font-size: 12px; font-weight: 600; overflow: hidden; isolation: isolate; transition: background .15s, border-color .15s, transform .15s; }
+        .install-btn[hidden] { display: none !important; }
+        .install-btn:hover { border-color: #a1a1aa; transform: translateY(-1px); }
+        .install-btn::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(99,102,241,.16) 45%, rgba(219,39,119,.14) 55%, transparent 70%); transform: translateX(-120%); animation: installShine 4.2s ease-in-out 1.2s infinite; }
+        .install-ic { width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, #4f46e5, #db2777); box-shadow: 0 0 0 0 rgba(99,102,241,.45); animation: installPulse 2.8s ease-out infinite; }
+        .install-ic svg { width: 14px; height: 14px; animation: installNudge 2.8s ease-in-out infinite; }
+        @keyframes installShine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+        @keyframes installPulse { 0% { box-shadow: 0 0 0 0 rgba(99,102,241,.45); } 70%, 100% { box-shadow: 0 0 0 8px rgba(99,102,241,0); } }
+        @keyframes installNudge { 0%, 60%, 100% { transform: translateY(0); } 75% { transform: translateY(2px); } }
+        @media (prefers-reduced-motion: reduce) { .install-btn::after, .install-ic, .install-ic svg { animation: none; } }
+
+        /* ===== Mini-modal de instalación en iOS ===== */
+        .ios-dialog { max-width: 400px; }
+        .ios-app-ic { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+        .ios-steps { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 18px; }
+        .ios-step { position: relative; display: grid; grid-template-columns: 1fr; gap: 10px; padding: 14px; border: 1px solid #f4f4f5; border-radius: 16px; background: #fafafa; }
+        .ios-step p { font-size: 12.5px; color: #3f3f46; line-height: 1.45; }
+        .ios-step b { color: #18181b; font-weight: 600; }
+        .ios-num { position: absolute; top: -8px; left: -8px; width: 24px; height: 24px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: #18181b; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+        .ios-art { display: flex; justify-content: center; padding: 10px 0 4px; }
+        .ios-bar { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 280px; padding: 10px 16px; border-radius: 14px; background: rgba(244,244,245,.9); border: 1px solid #e4e4e7; }
+        .ios-bar span { display: inline-flex; }
+        .ios-bar svg { width: 20px; height: 20px; }
+        .ios-dim { color: #a1a1aa; }
+        .ios-hl { color: #2563eb; position: relative; }
+        .ios-hl::after { content: ''; position: absolute; inset: -7px; border-radius: 999px; border: 2px solid rgba(37,99,235,.45); animation: iosRing 1.8s ease-out infinite; }
+        @keyframes iosRing { 0% { transform: scale(.7); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+        .ios-menu { width: 100%; max-width: 280px; border-radius: 14px; background: #fff; border: 1px solid #e4e4e7; overflow: hidden; }
+        .ios-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; font-size: 13px; color: #18181b; }
+        .ios-row svg { width: 18px; height: 18px; }
+        .ios-dim-row { color: #a1a1aa; border-bottom: 1px solid #f4f4f5; }
+        .ios-hl-row { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+
+        /* ==========================================================================
+           MODO OSCURO — interfaz oscura; el lienzo y las vistas previas de hoja siguen en #ffffff
+           ========================================================================== */
+        [data-theme="dark"] { color-scheme: dark; }
+        [data-theme="dark"] body { background-color: #0b0b0d; color: #e4e4e7; }
+        [data-theme="dark"] #home-screen { background-color: #0b0b0d; }
+        [data-theme="dark"] #workspace { background-color: #0f0f12; }
+
+        /* Superficies */
+        [data-theme="dark"] .bg-white { background-color: #18181b; }
+        [data-theme="dark"] .bg-white\/95 { background-color: rgba(24,24,27,.95); }
+        [data-theme="dark"] .bg-white\/90 { background-color: rgba(24,24,27,.9); }
+        [data-theme="dark"] .bg-white\/70 { background-color: rgba(24,24,27,.7); }
+        [data-theme="dark"] .bg-zinc-50 { background-color: #1e1e22; }
+        [data-theme="dark"] .bg-zinc-50\/90 { background-color: rgba(30,30,34,.9); }
+        [data-theme="dark"] .bg-zinc-50\/60 { background-color: rgba(30,30,34,.6); }
+        [data-theme="dark"] .bg-zinc-50\/50 { background-color: rgba(30,30,34,.5); }
+        [data-theme="dark"] .bg-zinc-100 { background-color: #26262b; }
+        [data-theme="dark"] .bg-zinc-100\/80 { background-color: rgba(38,38,43,.8); }
+        [data-theme="dark"] .bg-zinc-200 { background-color: #34343a; }
+        [data-theme="dark"] .hover\:bg-white:hover { background-color: #26262b; }
+        [data-theme="dark"] .hover\:bg-zinc-50:hover { background-color: #232328; }
+        [data-theme="dark"] .hover\:bg-zinc-100:hover, [data-theme="dark"] .hover\:bg-zinc-100\/80:hover { background-color: #2c2c32; }
+        [data-theme="dark"] .hover\:bg-zinc-200\/80:hover, [data-theme="dark"] .hover\:bg-zinc-200\/70:hover { background-color: #3a3a41; }
+        [data-theme="dark"] .hover\:bg-red-50:hover { background-color: rgba(220,38,38,.14); }
+        [data-theme="dark"] .hover\:bg-amber-50:hover { background-color: rgba(245,158,11,.14); }
+
+        /* Acento principal (botones negros → claros en oscuro) */
+        [data-theme="dark"] .bg-zinc-900 { background-color: #f4f4f5; }
+        [data-theme="dark"] .hover\:bg-zinc-800:hover { background-color: #d4d4d8; }
+        [data-theme="dark"] .hover\:bg-zinc-900:hover, [data-theme="dark"] .group:hover .group-hover\:bg-zinc-900 { background-color: #f4f4f5; }
+        [data-theme="dark"] .bg-zinc-900.text-white, [data-theme="dark"] .bg-zinc-900 .text-white,
+        [data-theme="dark"] .hover\:bg-zinc-900.hover\:text-white:hover, [data-theme="dark"] .group:hover .group-hover\:text-white { color: #18181b; }
+        [data-theme="dark"] .bg-zinc-900 .text-white\/80 { color: rgba(24,24,27,.72); }
+        [data-theme="dark"] .bg-zinc-900 .text-zinc-300, [data-theme="dark"] .bg-zinc-900 .text-zinc-400 { color: #52525b; }
+        [data-theme="dark"] .bg-zinc-900 .hover\:bg-white\/15:hover { background-color: rgba(0,0,0,.08); }
+        [data-theme="dark"] .border-zinc-900 { border-color: #f4f4f5; }
+        [data-theme="dark"] .hover\:border-zinc-900:hover { border-color: #e4e4e7; }
+        [data-theme="dark"] .ring-zinc-900 { --tw-ring-color: #f4f4f5; }
+        [data-theme="dark"] .ring-offset-2 { --tw-ring-offset-color: #18181b; }
+        /* Fondos translúcidos de superposición: siguen oscuros */
+        [data-theme="dark"] .bg-zinc-900\/30 { background-color: rgba(0,0,0,.55); }
+        [data-theme="dark"] .bg-zinc-900\/75 { background-color: rgba(0,0,0,.75); }
+
+        /* Texto */
+        [data-theme="dark"] .text-zinc-900 { color: #f4f4f5; }
+        [data-theme="dark"] .text-zinc-800 { color: #e4e4e7; }
+        [data-theme="dark"] .text-zinc-700 { color: #d4d4d8; }
+        [data-theme="dark"] .text-zinc-600 { color: #b4b4bb; }
+        [data-theme="dark"] .text-zinc-500 { color: #a1a1aa; }
+        [data-theme="dark"] .text-zinc-400 { color: #8a8a93; }
+        [data-theme="dark"] .text-zinc-300 { color: #63636b; }
+        [data-theme="dark"] .hover\:text-zinc-900:hover, [data-theme="dark"] .hover\:text-zinc-800:hover { color: #fafafa; }
+        [data-theme="dark"] .hover\:text-zinc-700:hover, [data-theme="dark"] .group:hover .group-hover\:text-zinc-500 { color: #d4d4d8; }
+        [data-theme="dark"] .text-indigo-600 { color: #818cf8; }
+        [data-theme="dark"] .text-emerald-600 { color: #34d399; }
+
+        /* Bordes */
+        [data-theme="dark"] .border-zinc-100 { border-color: #232328; }
+        [data-theme="dark"] .border-zinc-200, [data-theme="dark"] .border-zinc-200\/70, [data-theme="dark"] .border-zinc-200\/80, [data-theme="dark"] .border-zinc-200\/90 { border-color: #2e2e34; }
+        [data-theme="dark"] .border-zinc-300, [data-theme="dark"] .border-zinc-300\/80 { border-color: #3a3a41; }
+        [data-theme="dark"] .hover\:border-zinc-400:hover { border-color: #52525b; }
+        [data-theme="dark"] .hover\:border-red-200:hover { border-color: rgba(248,113,113,.4); }
+        [data-theme="dark"] .border-black\/15, [data-theme="dark"] .border-black\/20 { border-color: rgba(255,255,255,.2); }
+
+        /* Controles nativos */
+        [data-theme="dark"] input[type="range"]::-webkit-slider-runnable-track { background: #3a3a41; }
+        [data-theme="dark"] input[type="range"]::-webkit-slider-thumb { background: #f4f4f5; }
+        [data-theme="dark"] input[type="range"]::-moz-range-track { background: #3a3a41; }
+        [data-theme="dark"] input[type="range"]::-moz-range-thumb { background: #f4f4f5; border: 0; }
+        [data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3f3f46; }
+        [data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+        [data-theme="dark"] .shadow-xl, [data-theme="dark"] .shadow-lg, [data-theme="dark"] .shadow-md { --tw-shadow-color: rgba(0,0,0,.6); }
+
+        /* ---- LIENZO Y VISTAS PREVIAS DE HOJA: SIEMPRE BLANCO PURO (sin filtros) ---- */
+        [data-theme="dark"] #canvas-wrapper { background-color: #ffffff; border-color: #3a3a41; filter: none; }
+        [data-theme="dark"] #canvas-wrapper canvas, [data-theme="dark"] #tx-stage { filter: none; }
+        [data-theme="dark"] #settings-preview-group > div:first-child,
+        [data-theme="dark"] #settings-shape-preview-group > div,
+        [data-theme="dark"] #settings-text-preview-group > div { background-color: #ffffff; border-color: #3a3a41; }
+        [data-theme="dark"] #settings-preview-group #active-brush-badge { background-color: rgba(255,255,255,.92); color: #71717a; border-color: #e4e4e7; }
+        [data-theme="dark"] #settings-preview-group #btn-toggle-brush-library { background-color: #fff; color: #3f3f46; border-color: #e4e4e7; }
+        [data-theme="dark"] #settings-preview-group #btn-toggle-brush-library:hover { background-color: #18181b; color: #fff; }
+        /* Marco de transformar imagen sobre el lienzo blanco: conserva sus colores */
+        [data-theme="dark"] #transform-box { border-color: #18181b; }
+        [data-theme="dark"] #transform-box .transform-handle, [data-theme="dark"] #handle-rotate { background-color: #fff; border-color: #18181b; }
+        [data-theme="dark"] #handle-rotate > div, [data-theme="dark"] #handle-rotate-line { background-color: #18181b; }
+
+        /* ---- Componentes propios ---- */
+        [data-theme="dark"] .theme-toggle, [data-theme="dark"] .install-btn { background: #1e1e22; border-color: #2e2e34; color: #e4e4e7; }
+        [data-theme="dark"] .theme-toggle:hover { background: #2c2c32; color: #fff; }
+        [data-theme="dark"] .install-btn:hover { border-color: #52525b; }
+
+        [data-theme="dark"] #splash-screen { background: radial-gradient(circle at 50% 42%, #1c1c20 0%, #121215 55%, #0b0b0d 100%); }
+        [data-theme="dark"] #splashGrad stop:nth-child(1), [data-theme="dark"] #splashGrad stop:nth-child(2) { stop-color: #fafafa; }
+        [data-theme="dark"] .splash-sub { fill: #a1a1aa; }
+
+        [data-theme="dark"] .tbx-float-wrap { background: rgba(24,24,27,.95); border-color: rgba(46,46,52,.95); }
+        [data-theme="dark"] .tbx-return, [data-theme="dark"] .tbx-unlink { background: #26262b; border-color: #3a3a41; color: #a1a1aa; }
+        [data-theme="dark"] .tbx-card { background: #18181b; border-color: #2e2e34; }
+        [data-theme="dark"] .tbx-head, [data-theme="dark"] .tbx-foot { border-color: #232328; }
+        [data-theme="dark"] .tbx-item { color: #a1a1aa; }
+        [data-theme="dark"] .tbx-circle { color: #d4d4d8; }
+        [data-theme="dark"] .tbx-item.tbx-yes .tbx-circle { background: rgba(134,217,168,.1); }
+        [data-theme="dark"] .tbx-item.tbx-no .tbx-circle { background: rgba(242,163,163,.08); color: #71717a; }
+        [data-theme="dark"] .tbx-badge { background: #18181b; }
+        [data-theme="dark"] .tbx-btn { background: #26262b; color: #e4e4e7; }
+        [data-theme="dark"] .tbx-btn:hover { background: #34343a; }
+        [data-theme="dark"] .tbx-btn.tbx-dark { background: #f4f4f5; color: #18181b; }
+        [data-theme="dark"] #tbx-guide span { background: #26262b; color: #f4f4f5; border-color: #3a3a41; }
+        [data-theme="dark"] #tbx-guide svg path { stroke: #e4e4e7; }
+        [data-theme="dark"] .yoshi-brand-btn { background-image: linear-gradient(120deg, #fafafa 0%, #e4e4e7 35%, #a5b4fc 55%, #f472b6 78%, #fb923c 100%); }
+
+        /* Selector de dimensiones */
+        [data-theme="dark"] .cs-dialog { background: #18181b; border-color: #2e2e34; }
+        [data-theme="dark"] .cs-header, [data-theme="dark"] .cs-footer { border-color: #232328; }
+        [data-theme="dark"] .cs-footer { background: #141417; }
+        [data-theme="dark"] .cs-icon-btn:hover { background: #26262b; color: #f4f4f5; }
+        [data-theme="dark"] .cs-count { background: #26262b; color: #a1a1aa; }
+        [data-theme="dark"] .cs-add-btn { background: #18181b; border-color: #52525b; color: #e4e4e7; }
+        [data-theme="dark"] .cs-add-btn:hover { background: #26262b; border-color: #e4e4e7; }
+        [data-theme="dark"] .cs-arrow { background: rgba(38,38,43,.95); border-color: #3a3a41; color: #e4e4e7; }
+        [data-theme="dark"] .cs-item { background: #1c1c20; border-color: #2e2e34; }
+        [data-theme="dark"] .cs-item:hover { border-color: #3f3f46; }
+        [data-theme="dark"] .cs-item.on { border-color: #f4f4f5; box-shadow: 0 0 0 1px #f4f4f5, 0 10px 22px -10px rgba(0,0,0,.7); }
+        [data-theme="dark"] .cs-prev { background-color: #26262b; background-image: radial-gradient(#34343a 1px, transparent 1px); }
+        [data-theme="dark"] .cs-item.on .cs-prev { background-color: #3a3a41; background-image: radial-gradient(#4a4a52 1px, transparent 1px); }
+        [data-theme="dark"] .cs-shape, [data-theme="dark"] .cs-item.on .cs-shape { background: #ffffff; border-color: #d4d4d8; color: #52525b; }
+        [data-theme="dark"] .cs-item.on .cs-shape { border-color: #ffffff; color: #18181b; box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 6px 14px -4px rgba(0,0,0,.6); }
+        [data-theme="dark"] .cs-name { color: #f4f4f5; }
+        [data-theme="dark"] .cs-dims { color: #a1a1aa; }
+        [data-theme="dark"] .cs-chip { background: #26262b; color: #c4c4cc; }
+        [data-theme="dark"] .cs-chip.cs-chip-custom { background: rgba(99,102,241,.18); color: #a5b4fc; }
+        [data-theme="dark"] .cs-use { color: #71717a; }
+        [data-theme="dark"] .cs-check { background: #f4f4f5; }
+        [data-theme="dark"] .cs-del { background: #26262b; border-color: #3a3a41; color: #a1a1aa; }
+        [data-theme="dark"] .cs-del:hover { background: rgba(220,38,38,.2); color: #fca5a5; border-color: rgba(248,113,113,.4); }
+        [data-theme="dark"] .cs-dots span { background: #3f3f46; }
+        [data-theme="dark"] .cs-dots span.on { background: #f4f4f5; }
+        [data-theme="dark"] .cs-summary-value { color: #e4e4e7; }
+        [data-theme="dark"] .cs-btn { background: #1e1e22; border-color: #2e2e34; color: #e4e4e7; }
+        [data-theme="dark"] .cs-btn:hover { background: #2c2c32; }
+        [data-theme="dark"] .cs-btn-dark { background: #f4f4f5; border-color: #f4f4f5; color: #18181b; }
+        [data-theme="dark"] .cs-btn-dark:hover { background: #d4d4d8; }
+        [data-theme="dark"] .cs-custom-layer { background: rgba(11,11,13,.72); }
+        [data-theme="dark"] .cs-form { background: #18181b; border-color: #2e2e34; }
+        [data-theme="dark"] .cs-form-preview { background-color: #26262b; background-image: radial-gradient(#34343a 1px, transparent 1px); }
+        [data-theme="dark"] .cs-form-shape { background: #ffffff; border-color: #d4d4d8; color: #3f3f46; }
+        [data-theme="dark"] .cs-field { background: #1e1e22; border-color: #2e2e34; }
+        [data-theme="dark"] .cs-field:focus-within { background: #18181b; border-color: #e4e4e7; }
+        [data-theme="dark"] .cs-field.cs-bad { background: rgba(220,38,38,.12); border-color: #f87171; }
+        [data-theme="dark"] .cs-field input { color: #f4f4f5; }
+        [data-theme="dark"] .cs-form-error { color: #fca5a5; }
+        [data-theme="dark"] .cs-adv-toggle { color: #c4c4cc; }
+        [data-theme="dark"] .cs-adv-toggle:hover { background: #26262b; color: #fff; }
+        [data-theme="dark"] .cs-switch { background: #3f3f46; }
+        [data-theme="dark"] input:checked + .cs-switch { background: #f4f4f5; }
+        [data-theme="dark"] input:checked + .cs-switch::after { background: #18181b; }
+        [data-theme="dark"] .cs-adv-inner { background: #141417; border-color: #232328; }
+        [data-theme="dark"] .cs-adv-reset { color: #a1a1aa; }
+        [data-theme="dark"] .cs-adv-reset:hover { background: #26262b; color: #fff; }
+        [data-theme="dark"] .cs-adv-label span { color: #e4e4e7; }
+        [data-theme="dark"] .cs-adv-seg { background: #26262b; border-color: #2e2e34; }
+        [data-theme="dark"] .cs-adv-seg button { color: #a1a1aa; }
+        [data-theme="dark"] .cs-adv-seg button:hover { color: #fff; }
+        [data-theme="dark"] .cs-adv-seg button.on { background: #3a3a41; color: #fff; box-shadow: none; }
+
+        /* Opciones de texto (panel) y selector de fuentes */
+        [data-theme="dark"] .txp-title { color: #d4d4d8; }
+        [data-theme="dark"] .txp-seg { background: #26262b; border-color: #2e2e34; }
+        [data-theme="dark"] .txb-btn { color: #a1a1aa; }
+        [data-theme="dark"] .txb-btn:hover { color: #fff; }
+        [data-theme="dark"] .txp-seg .txb-btn.on { background: #3a3a41; color: #fff; box-shadow: none; }
+        [data-theme="dark"] .txb-field { background: #1e1e22; border-color: #2e2e34; }
+        [data-theme="dark"] .txb-field:focus-within { background: #18181b; border-color: #e4e4e7; }
+        [data-theme="dark"] .txb-lbl { color: #8a8a93; }
+        [data-theme="dark"] .txb-lbl[data-scrub]:hover { color: #fff; }
+        [data-theme="dark"] .txb-field input { color: #f4f4f5; }
+        [data-theme="dark"] .txb-color { background: #1e1e22; border-color: #2e2e34; }
+        [data-theme="dark"] .txb-ref { background: #1e1e22; border-color: #2e2e34; }
+        [data-theme="dark"] .txb-ref button { background: #26262b; border-color: #52525b; }
+        [data-theme="dark"] .txb-ref button:hover { border-color: #e4e4e7; }
+        [data-theme="dark"] .txb-ref button.on { background: #818cf8; border-color: #818cf8; }
+        [data-theme="dark"] .txb-link.on { background: rgba(99,102,241,.18); color: #a5b4fc; }
+        [data-theme="dark"] .txp-section { border-color: #232328; }
+        [data-theme="dark"] .txp-action { background: #1e1e22; border-color: #2e2e34; color: #e4e4e7; }
+        [data-theme="dark"] .txp-cancel:hover { background: rgba(220,38,38,.16); color: #fca5a5; border-color: rgba(248,113,113,.4); }
+        [data-theme="dark"] .txp-apply { background: #f4f4f5; border-color: #f4f4f5; color: #18181b; }
+        [data-theme="dark"] .txp-apply:hover { background: #d4d4d8; }
+        [data-theme="dark"] .txp-fontbtn { background: #26262b; border-color: #2e2e34; color: #f4f4f5; }
+        [data-theme="dark"] .txp-fontbtn:hover { background: #2c2c32; border-color: #3f3f46; }
+        [data-theme="dark"] .txp-fontbtn.open { background: #18181b; border-color: #e4e4e7; }
+        [data-theme="dark"] #tx-font-menu { background: rgba(24,24,27,.98); border-color: #2e2e34; }
+        [data-theme="dark"] .txf-item { color: #e4e4e7; }
+        [data-theme="dark"] .txf-item:hover, [data-theme="dark"] .txf-item.kb { background: #26262b; }
+        [data-theme="dark"] .txf-item.on { background: #f4f4f5; color: #18181b; }
+        [data-theme="dark"] .txf-item.on .txf-sample { color: #71717a; }
+
+        /* Modal iOS */
+        [data-theme="dark"] .ios-step { background: #141417; border-color: #232328; }
+        [data-theme="dark"] .ios-step p { color: #c4c4cc; }
+        [data-theme="dark"] .ios-step b { color: #fff; }
+        [data-theme="dark"] .ios-num { background: #f4f4f5; color: #18181b; }
+        [data-theme="dark"] .ios-bar { background: rgba(38,38,43,.9); border-color: #3a3a41; }
+        [data-theme="dark"] .ios-menu { background: #1e1e22; border-color: #3a3a41; }
+        [data-theme="dark"] .ios-row { color: #e4e4e7; }
+        [data-theme="dark"] .ios-dim-row { color: #71717a; border-color: #2e2e34; }
+        [data-theme="dark"] .ios-hl-row { background: rgba(37,99,235,.18); color: #93c5fd; }
+        [data-theme="dark"] .ios-hl { color: #60a5fa; }
     </style>
 </head>
 <body class="bg-zinc-100 text-zinc-800 h-screen w-screen overflow-hidden flex flex-col">
@@ -590,7 +860,15 @@
                     <p class="text-xs text-zinc-500">Tus borradores guardados localmente</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+                <button id="btn-install-app" type="button" class="install-btn" title="Instalar YoshiSketch como aplicación" hidden>
+                    <span class="install-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+                    <span>Instalar App</span>
+                </button>
+                <button type="button" data-theme-toggle class="theme-toggle" title="Modo oscuro" aria-label="Cambiar modo oscuro" aria-pressed="false">
+                    <svg class="tt-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                    <svg class="tt-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+                </button>
                 <button id="btn-home-import-yoshi" type="button" title="Importar proyecto .yoshi" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-200 text-xs sm:text-sm font-medium transition-colors shadow-xs cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -646,6 +924,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" data-theme-toggle class="theme-toggle tt-sm" title="Modo oscuro" aria-label="Cambiar modo oscuro" aria-pressed="false">
+                    <svg class="tt-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                    <svg class="tt-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+                </button>
             <label for="input-import-image" title="Importar imagen al lienzo" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-700 text-xs font-medium transition-colors cursor-pointer">
                 <svg class="w-3.5 h-3.5 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
@@ -1448,6 +1730,50 @@
     <!-- Notificación Flotante Minimalista (Toast) -->
     <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-zinc-900 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
         <span id="toast-msg">Mensaje</span>
+    </div>
+
+    <!-- Mini-modal: instalar en iPhone / iPad (Safari) -->
+    <div id="ios-install-modal" class="fixed inset-0 bg-zinc-900/30 backdrop-blur-[2px] hidden items-center justify-center p-4" style="z-index:70">
+        <div class="cs-dialog ios-dialog" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+            <div class="cs-header">
+                <div class="flex items-center gap-3">
+                    <img src="icons/icon-192.png" alt="" class="ios-app-ic">
+                    <div>
+                        <h3 id="ios-install-title" class="text-sm font-semibold text-zinc-900">Instalar YoshiSketch</h3>
+                        <p class="text-xs text-zinc-500 mt-0.5">Úsala a pantalla completa y sin conexión</p>
+                    </div>
+                </div>
+                <button type="button" class="cs-icon-btn" data-ios-close title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+            <div class="ios-steps">
+                <div class="ios-step">
+                    <span class="ios-num">1</span>
+                    <div class="ios-art">
+                        <div class="ios-bar">
+                            <span class="ios-dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span>
+                            <span class="ios-dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+                            <span class="ios-hl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg></span>
+                            <span class="ios-dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+                            <span class="ios-dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg></span>
+                        </div>
+                    </div>
+                    <p>Toca <b>Compartir</b> en la barra de Safari.</p>
+                </div>
+                <div class="ios-step">
+                    <span class="ios-num">2</span>
+                    <div class="ios-art">
+                        <div class="ios-menu">
+                            <div class="ios-row ios-dim-row"><span>Copiar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></div>
+                            <div class="ios-row ios-hl-row"><span>Agregar a pantalla de inicio</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></div>
+                        </div>
+                    </div>
+                    <p>Elige <b>Agregar a pantalla de inicio</b> y confirma con <b>Agregar</b>.</p>
+                </div>
+            </div>
+            <div class="cs-footer" style="justify-content:flex-end">
+                <button type="button" class="cs-btn cs-btn-dark" data-ios-close>Entendido</button>
+            </div>
+        </div>
     </div>
 
     <!-- Modal de Tamaño de Lienzo: carrusel de formatos + dimensiones personalizadas -->
@@ -9750,6 +10076,84 @@
             window.addEventListener('resize', () => {
                 fitCanvasToScreen();
             });
+
+            // ===================== MODO OSCURO =====================
+            const THEME_KEY = 'yoshi_theme';
+            const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+            function applyTheme(theme) {
+                const t = theme === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', t);
+                if (metaThemeColor) metaThemeColor.setAttribute('content', t === 'dark' ? '#0b0b0d' : '#18181b');
+                document.querySelectorAll('[data-theme-toggle]').forEach(b => {
+                    b.setAttribute('aria-pressed', String(t === 'dark'));
+                    b.title = t === 'dark' ? 'Modo claro' : 'Modo oscuro';
+                });
+            }
+            document.querySelectorAll('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
+                const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+                applyTheme(next);
+            }));
+            applyTheme(document.documentElement.getAttribute('data-theme'));
+            // Sin preferencia guardada: sigue al sistema
+            if (window.matchMedia) {
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                const onSys = (e) => { let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch (err) {} if (!saved) applyTheme(e.matches ? 'dark' : 'light'); };
+                if (mq.addEventListener) mq.addEventListener('change', onSys); else if (mq.addListener) mq.addListener(onSys);
+            }
+
+            // ===================== PWA: INSTALACIÓN =====================
+            const btnInstallApp = document.getElementById('btn-install-app');
+            const iosInstallModal = document.getElementById('ios-install-modal');
+            let deferredInstallPrompt = null;
+            const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+            const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isIOSSafari = () => isIOS() && /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios|opios/i.test(navigator.userAgent);
+            function updateInstallButton() {
+                const show = !isStandalone() && (!!deferredInstallPrompt || isIOSSafari());
+                btnInstallApp.hidden = !show;
+            }
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();               // mostramos nuestro propio botón
+                deferredInstallPrompt = e;
+                updateInstallButton();
+            });
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                updateInstallButton();
+                showToast('YoshiSketch instalada');
+            });
+            if (window.matchMedia) {
+                const dm = window.matchMedia('(display-mode: standalone)');
+                if (dm.addEventListener) dm.addEventListener('change', updateInstallButton);
+            }
+            function openIOSInstall() { iosInstallModal.classList.remove('hidden'); iosInstallModal.classList.add('flex'); }
+            function closeIOSInstall() { iosInstallModal.classList.add('hidden'); iosInstallModal.classList.remove('flex'); }
+            btnInstallApp.addEventListener('click', async () => {
+                if (deferredInstallPrompt) {
+                    const ev = deferredInstallPrompt;
+                    deferredInstallPrompt = null;
+                    ev.prompt();
+                    try {
+                        const choice = await ev.userChoice;
+                        if (choice && choice.outcome === 'accepted') showToast('Instalando YoshiSketch…');
+                    } catch (err) {}
+                    updateInstallButton();
+                } else if (isIOS()) {
+                    openIOSInstall();
+                }
+            });
+            iosInstallModal.querySelectorAll('[data-ios-close]').forEach(b => b.addEventListener('click', closeIOSInstall));
+            iosInstallModal.addEventListener('click', (e) => { if (e.target === iosInstallModal) closeIOSInstall(); });
+            window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !iosInstallModal.classList.contains('hidden')) closeIOSInstall(); });
+            updateInstallButton();
+
+            // Service Worker (solo en http/https; no funciona abriendo el archivo directamente)
+            if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+                window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+            }
+            // Acceso directo "Nuevo dibujo" del manifest
+            if (new URLSearchParams(location.search).get('action') === 'new') setTimeout(() => { try { openSizeModal(); } catch (e) {} }, 400);
 
             // --- INICIALIZACIÓN ---
             renderColorPalette();
