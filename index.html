@@ -2055,7 +2055,7 @@
         <div id="workspace" class="flex-1 flex items-center justify-center p-3 sm:p-8 overflow-hidden relative bg-zinc-100/80 touch-none cursor-none">
             <div id="canvas-wrapper" style="touch-action: none;" class="relative checkerboard shadow-lg rounded-lg overflow-hidden border border-zinc-300/80 bg-white origin-center cursor-none shrink-0">
                 <canvas id="active-stroke-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
-                <canvas id="sel-overlay"></canvas>
+                <canvas id="sel-overlay" style="display:none"></canvas>
             </div>
 
             <!-- Capa interactiva para Transformar / Recortar Imagen o Capa -->
@@ -2874,7 +2874,10 @@
 
             // v2: 'drafts' (proyecto sin time-lapse) · 'meta' (tarjetas del Inicio, ligero) · 'frames' (time-lapse, 1 registro por fotograma)
             // Así el Inicio no carga proyectos completos y el autoguardado solo escribe lo nuevo.
-            const META_STORE = 'meta', FRAMES_STORE = 'frames';
+            // v3: 'layerpx' guarda el PNG de cada capa por separado: el autoguardado solo reescribe las capas que cambiaron
+            const META_STORE = 'meta', FRAMES_STORE = 'frames', LAYERPX_STORE = 'layerpx';
+            const pxKey = (draftId, layerId) => `${draftId}|${layerId}`;
+            const pxSavedRefs = new Map();   // clave → dataURL ya escrito (misma referencia = sin cambios)
             let draftsDBPromise = null;
             const draftMetaOf = (d) => ({ id: d.id, title: d.title, width: d.width, height: d.height, updatedAt: d.updatedAt || 0, thumbnail: d.thumbnail || '' });
             const frameKey = (id, i) => `${id}|${String(i).padStart(6, '0')}`;
@@ -2887,24 +2890,33 @@
                         reject(new Error('IndexedDB no soportado'));
                         return;
                     }
-                    const req = indexedDB.open(DB_NAME, 2);
+                    const req = indexedDB.open(DB_NAME, 3);
                     req.onupgradeneeded = (e) => {
                         const db = e.target.result;
                         const tx = e.target.transaction;
                         if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
                         if (!db.objectStoreNames.contains(META_STORE)) db.createObjectStore(META_STORE, { keyPath: 'id' });
                         if (!db.objectStoreNames.contains(FRAMES_STORE)) db.createObjectStore(FRAMES_STORE, { keyPath: 'k' });
+                        if (!db.objectStoreNames.contains(LAYERPX_STORE)) db.createObjectStore(LAYERPX_STORE, { keyPath: 'k' });
                         // Migración: los borradores antiguos guardaban el time-lapse dentro del proyecto
-                        if (e.oldVersion < 2) {
-                            const drafts = tx.objectStore(STORE_NAME), meta = tx.objectStore(META_STORE), frames = tx.objectStore(FRAMES_STORE);
+                        if (e.oldVersion < 3) {
+                            const drafts = tx.objectStore(STORE_NAME), meta = tx.objectStore(META_STORE), frames = tx.objectStore(FRAMES_STORE), lpx = tx.objectStore(LAYERPX_STORE);
                             drafts.openCursor().onsuccess = (ev) => {
                                 const cur = ev.target.result;
                                 if (!cur) return;
                                 const rec = cur.value;
-                                const list = Array.isArray(rec.timelapseFrames) ? rec.timelapseFrames : [];
-                                list.forEach((data, i) => frames.put({ k: frameKey(rec.id, i), d: rec.id, i, data }));
-                                delete rec.timelapseFrames;
-                                rec.timelapseCount = list.length;
+                                if (Array.isArray(rec.timelapseFrames)) {
+                                    rec.timelapseFrames.forEach((data, i) => frames.put({ k: frameKey(rec.id, i), d: rec.id, i, data }));
+                                    rec.timelapseCount = rec.timelapseFrames.length;
+                                    delete rec.timelapseFrames;
+                                }
+                                (rec.layers || []).forEach(l => {
+                                    if (typeof l.dataURL === 'string') {
+                                        lpx.put({ k: pxKey(rec.id, l.id), d: rec.id, data: l.dataURL });
+                                        delete l.dataURL;
+                                        l.px = true;
+                                    }
+                                });
                                 meta.put(draftMetaOf(rec));
                                 cur.update(rec);
                                 cur.continue();
@@ -2944,15 +2956,27 @@
                 try {
                     const db = await openDraftsDB();
                     return new Promise((resolve) => {
-                        const tx = db.transaction([STORE_NAME, FRAMES_STORE], 'readonly');
-                        let draft = null, frames = null;
+                        const tx = db.transaction([STORE_NAME, FRAMES_STORE, LAYERPX_STORE], 'readonly');
+                        let draft = null, frames = null, pxs = [];
                         const r1 = tx.objectStore(STORE_NAME).get(id);
                         r1.onsuccess = () => { draft = r1.result || null; };
+                        const r3 = tx.objectStore(LAYERPX_STORE).getAll(frameRange(id));
+                        r3.onsuccess = () => { pxs = r3.result || []; };
                         if (withFrames) {
                             const r2 = tx.objectStore(FRAMES_STORE).getAll(frameRange(id));
                             r2.onsuccess = () => { frames = (r2.result || []).sort((a, b) => a.i - b.i).map(f => f.data); };
                         }
                         tx.oncomplete = () => {
+                            if (draft) {
+                                const byKey = new Map(pxs.map(r => [r.k, r.data]));
+                                (draft.layers || []).forEach(l => {
+                                    if (typeof l.dataURL !== 'string') {
+                                        const k = pxKey(draft.id, l.id);
+                                        l.dataURL = byKey.get(k) || '';
+                                        if (l.dataURL) pxSavedRefs.set(k, l.dataURL);
+                                    }
+                                });
+                            }
                             if (draft && withFrames) {
                                 draft.timelapseFrames = frames && frames.length ? frames
                                     : (Array.isArray(draft.timelapseFrames) ? draft.timelapseFrames : []);
@@ -2971,8 +2995,26 @@
                 try {
                     const db = await openDraftsDB();
                     return new Promise((resolve) => {
-                        const tx = db.transaction([STORE_NAME, META_STORE, FRAMES_STORE], 'readwrite');
+                        const tx = db.transaction([STORE_NAME, META_STORE, FRAMES_STORE, LAYERPX_STORE], 'readwrite');
                         const rec = { ...draftObj };
+                        // Píxeles de cada capa en su propio registro; solo se escriben los que cambiaron
+                        if (Array.isArray(rec.layers)) {
+                            const lpx = tx.objectStore(LAYERPX_STORE);
+                            const keep = new Set();
+                            rec.layers = rec.layers.map(l => {
+                                const k = pxKey(rec.id, l.id);
+                                keep.add(k);
+                                if (typeof l.dataURL !== 'string') return l;
+                                if (pxSavedRefs.get(k) !== l.dataURL) {
+                                    lpx.put({ k, d: rec.id, data: l.dataURL });
+                                    pxSavedRefs.set(k, l.dataURL);
+                                }
+                                const { dataURL, ...rest } = l;
+                                return { ...rest, px: true };
+                            });
+                            const kr = lpx.getAllKeys(frameRange(rec.id));
+                            kr.onsuccess = () => (kr.result || []).forEach(k => { if (!keep.has(k)) { lpx.delete(k); pxSavedRefs.delete(k); } });
+                        }
                         let inline = null;
                         if (Array.isArray(rec.timelapseFrames)) { inline = rec.timelapseFrames; delete rec.timelapseFrames; }
                         if (inline && !frames) frames = { replace: true, from: 0, list: inline };
@@ -3009,20 +3051,36 @@
             }
 
             async function renameDraftInDB(id, title) {
-                const d = await getDraft(id, false);
-                if (!d) return false;
-                d.title = title;
-                return saveDraftToDB(d);
+                try {
+                    const db = await openDraftsDB();
+                    return new Promise((resolve) => {
+                        const tx = db.transaction([STORE_NAME, META_STORE], 'readwrite');
+                        const st = tx.objectStore(STORE_NAME);
+                        const g = st.get(id);
+                        g.onsuccess = () => {
+                            const rec = g.result;
+                            if (!rec) return;
+                            rec.title = title;
+                            st.put(rec);
+                            tx.objectStore(META_STORE).put(draftMetaOf(rec));
+                        };
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    });
+                } catch (e) {
+                    return false;
+                }
             }
 
             async function deleteDraftFromDB(id) {
                 try {
                     const db = await openDraftsDB();
                     return new Promise((resolve) => {
-                        const tx = db.transaction([STORE_NAME, META_STORE, FRAMES_STORE], 'readwrite');
+                        const tx = db.transaction([STORE_NAME, META_STORE, FRAMES_STORE, LAYERPX_STORE], 'readwrite');
                         tx.objectStore(STORE_NAME).delete(id);
                         tx.objectStore(META_STORE).delete(id);
                         tx.objectStore(FRAMES_STORE).delete(frameRange(id));
+                        tx.objectStore(LAYERPX_STORE).delete(frameRange(id));
                         tx.oncomplete = () => resolve(true);
                         tx.onerror = () => resolve(false);
                     });
@@ -3099,31 +3157,39 @@
                     ? { x0: Math.min(tlDirty.x0, rect.x0), y0: Math.min(tlDirty.y0, rect.y0), x1: Math.max(tlDirty.x1, rect.x1), y1: Math.max(tlDirty.y1, rect.y1) }
                     : rect;
             }
-            // Se agenda en un momento libre (entre trazos) para no frenar el lápiz; varios trazos seguidos
-            // se agrupan en una sola recomposición.
-            let tlPending = false, tlIdleId = 0;
-            const tlIdle = window.requestIdleCallback ? (cb) => requestIdleCallback(cb, { timeout: 1200 }) : (cb) => setTimeout(cb, 250);
+            // Se agenda en momentos libres (entre trazos) y se reparte en porciones pequeñas (una capa por
+            // porción) para que nunca bloquee el lápiz; varios trazos seguidos se agrupan en una sola recomposición.
+            let tlPending = false, tlIdleId = 0, tlJob = null;
+            const tlIdle = window.requestIdleCallback ? (cb) => requestIdleCallback(cb, { timeout: 1500 }) : (cb) => setTimeout(() => cb({ timeRemaining: () => 12 }), 250);
+            function tlSchedule() {
+                if (tlIdleId) return;
+                const run = (deadline) => {
+                    tlIdleId = 0;
+                    if (state.isDrawing) { tlSchedule(); return; }          // nunca a mitad de un trazo
+                    if (!tlJob && tlPending) { tlPending = false; tlStartJob(); }
+                    if (tlJob) tlStepJob(deadline);
+                    if (tlJob || tlPending) tlSchedule();
+                };
+                tlIdleId = tlIdle(run) || 1;
+            }
             function captureTimelapseFrame() {
                 if (!state.currentDraftId || state.layers.length === 0) return timelapseQueue;
                 tlPending = true;
-                if (!tlIdleId) {
-                    const run = () => {
-                        tlIdleId = 0;
-                        if (!tlPending) return;
-                        if (state.isDrawing) { tlIdleId = tlIdle(run) || 1; return; }   // nunca a mitad de un trazo
-                        tlPending = false;
-                        captureTimelapseFrameNow();
-                    };
-                    tlIdleId = tlIdle(run) || 1;
-                }
+                tlSchedule();
                 return timelapseQueue;
             }
+            // Termina YA lo pendiente (antes de guardar o de abrir el time-lapse)
             function flushTimelapseCapture() {
-                if (tlPending) { tlPending = false; captureTimelapseFrameNow(); }
+                if (tlJob) tlStepJob(null);
+                if (tlPending) { tlPending = false; tlStartJob(); if (tlJob) tlStepJob(null); }
                 return timelapseQueue;
             }
             function captureTimelapseFrameNow() {
-                if (!state.currentDraftId || state.layers.length === 0) return timelapseQueue;
+                tlPending = true;
+                return flushTimelapseCapture();
+            }
+            function tlStartJob() {
+                if (!state.currentDraftId || state.layers.length === 0) return;
                 const maxDim = 960;
                 const scale = Math.min(1, maxDim / Math.max(state.canvasWidth, state.canvasHeight));
                 const fw = Math.max(64, Math.round(state.canvasWidth * scale));
@@ -3137,31 +3203,50 @@
                 }
                 const hasWiggly = state.layers.some(l => l.wigglyStrokes && l.wigglyStrokes.length);
                 if (hasWiggly) tlDirty = 'all';
-                const cctx = tlComp._ctx;
                 const kx = fw / state.canvasWidth, ky = fh / state.canvasHeight;
-                const recompose = (fx, fy, frw, frh) => {
-                    cctx.save();
-                    cctx.beginPath(); cctx.rect(fx, fy, frw, frh); cctx.clip();
-                    cctx.globalAlpha = 1;
-                    cctx.fillStyle = '#ffffff';
-                    cctx.fillRect(fx, fy, frw, frh);
-                    const sx = fx / kx, sy = fy / ky, sw = frw / kx, sh = frh / ky;
-                    state.layers.forEach(layer => {
-                        if (!layer.visible) return;
-                        cctx.globalAlpha = layer.opacity !== undefined ? layer.opacity : 1;
-                        cctx.drawImage(layer.canvas, sx, sy, sw, sh, fx, fy, frw, frh);
-                        if (hasWiggly) wgDrawLayerOn(cctx, layer, fw, fh, 0);
-                    });
-                    cctx.restore();
-                };
-                if (tlDirty === 'all') recompose(0, 0, fw, fh);
-                else if (tlDirty) {
-                    const fx = Math.max(0, Math.floor(tlDirty.x0 * kx) - 1), fy = Math.max(0, Math.floor(tlDirty.y0 * ky) - 1);
-                    const fx1 = Math.min(fw, Math.ceil(tlDirty.x1 * kx) + 1), fy1 = Math.min(fh, Math.ceil(tlDirty.y1 * ky) + 1);
-                    if (fx1 > fx && fy1 > fy) recompose(fx, fy, fx1 - fx, fy1 - fy);
+                let fx = 0, fy = 0, fx1 = fw, fy1 = fh;
+                if (tlDirty && tlDirty !== 'all') {
+                    fx = Math.max(0, Math.floor(tlDirty.x0 * kx) - 1); fy = Math.max(0, Math.floor(tlDirty.y0 * ky) - 1);
+                    fx1 = Math.min(fw, Math.ceil(tlDirty.x1 * kx) + 1); fy1 = Math.min(fh, Math.ceil(tlDirty.y1 * ky) + 1);
                 }
+                const changed = !!tlDirty && fx1 > fx && fy1 > fy;
                 tlDirty = null;
-
+                const job = { draftId: state.currentDraftId, fw, fh, kx, ky, fx, fy, w: fx1 - fx, h: fy1 - fy, hasWiggly, changed,
+                    layers: state.layers.filter(l => l.visible), i: 0, work: null };
+                if (changed) {
+                    job.work = document.createElement('canvas');
+                    job.work.width = job.w; job.work.height = job.h;
+                    job.wctx = job.work.getContext('2d', cqContextOptions());
+                    job.wctx.fillStyle = '#ffffff';
+                    job.wctx.fillRect(0, 0, job.w, job.h);
+                }
+                tlJob = job;
+            }
+            function tlStepJob(deadline) {
+                const job = tlJob;
+                if (!job) return;
+                if (job.draftId !== state.currentDraftId) { tlJob = null; return; }
+                if (job.changed) {
+                    const sx = job.fx / job.kx, sy = job.fy / job.ky, sw = job.w / job.kx, sh = job.h / job.ky;
+                    while (job.i < job.layers.length) {
+                        const layer = job.layers[job.i++];
+                        job.wctx.globalAlpha = layer.opacity !== undefined ? layer.opacity : 1;
+                        job.wctx.drawImage(layer.canvas, sx, sy, sw, sh, 0, 0, job.w, job.h);
+                        if (job.hasWiggly) { job.wctx.save(); job.wctx.translate(-job.fx, -job.fy); wgDrawLayerOn(job.wctx, layer, job.fw, job.fh, 0); job.wctx.restore(); }
+                        if (deadline && job.i < job.layers.length && deadline.timeRemaining() < 10) return;   // sigue en la próxima pausa
+                    }
+                    const cctx = tlComp._ctx;
+                    cctx.save();
+                    cctx.globalAlpha = 1;
+                    cctx.globalCompositeOperation = 'copy';
+                    cctx.beginPath(); cctx.rect(job.fx, job.fy, job.w, job.h); cctx.clip();
+                    cctx.drawImage(job.work, job.fx, job.fy);
+                    cctx.restore();
+                }
+                tlJob = null;
+                tlEmitFrame(job.fw, job.fh);
+            }
+            function tlEmitFrame(fw, fh) {
                 const frameCanvas = document.createElement('canvas');
                 frameCanvas.width = fw;
                 frameCanvas.height = fh;
@@ -3206,7 +3291,9 @@
                     }
                     persistCurrentDraft();
                 };
-                autoSaveTimer = setTimeout(run, 900);
+                // Lienzos grandes: se espera un poco más de calma antes de guardar (la codificación es más pesada)
+                const mp = (state.canvasWidth * state.canvasHeight) / 1e6;
+                autoSaveTimer = setTimeout(run, mp > 4 ? 1800 : 900);
             }
 
             // Caché de PNG por capa: solo se recodifican las capas que cambiaron desde el último guardado
@@ -3233,12 +3320,19 @@
             }
             function markLayerDirty(layerOrId, rect = null) {
                 const l = typeof layerOrId === 'string' ? state.layers.find(x => x.id === layerOrId) : layerOrId;
-                if (l) l._pngCache = null;
+                if (l) {
+                    l._pngCache = null; l._snapCopy = null;
+                    // zona a refrescar en la miniatura de la capa
+                    if (!rect || l._thumbDirty === 'all') l._thumbDirty = 'all';
+                    else l._thumbDirty = l._thumbDirty
+                        ? { x0: Math.min(l._thumbDirty.x0, rect.x0), y0: Math.min(l._thumbDirty.y0, rect.y0), x1: Math.max(l._thumbDirty.x1, rect.x1), y1: Math.max(l._thumbDirty.y1, rect.y1) }
+                        : rect;
+                }
                 contentRev++;
                 tlMarkDirty(rect);
             }
             function markAllLayersDirty() {
-                state.layers.forEach(l => { l._pngCache = null; });
+                state.layers.forEach(l => { l._pngCache = null; l._snapCopy = null; l._thumbDirty = 'all'; });
                 contentRev++;
                 tlMarkDirty(null);
             }
@@ -3717,6 +3811,56 @@
                 btnRedo.setAttribute('aria-disabled', String(redoEmpty));
             }
 
+            // ===== Parches de historial en GPU =====
+            // Antes se copiaban los píxeles con getImageData (lectura GPU→CPU, lenta en lienzos grandes y
+            // con muchas capas). Ahora el estado previo se copia a un canvas con drawImage (copia en GPU).
+            function capturePatch(src, x, y, w, h) {
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, w); c.height = Math.max(1, h);
+                const cx = c.getContext('2d', cqContextOptions());
+                cx.drawImage(src, x, y, w, h, 0, 0, w, h);
+                return { isPatch: true, canvas: c, width: w, height: h };
+            }
+            function putPatch(ctx, patch, x, y) {
+                if (!patch) return;
+                if (!patch.isPatch) { ctx.putImageData(patch, x, y); return; }   // compatibilidad (ImageData)
+                ctx.save();
+                ctx.globalAlpha = 1;
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.clearRect(x, y, patch.width, patch.height);
+                ctx.drawImage(patch.canvas, x, y);
+                ctx.restore();
+            }
+            function copyLayerCanvas(l) {
+                const c = document.createElement('canvas');
+                c.width = l.canvas.width; c.height = l.canvas.height;
+                c.getContext('2d', cqContextOptions()).drawImage(l.canvas, 0, 0);
+                return c;
+            }
+            // Límite de memoria del historial (según la RAM del equipo): si se pasa, se descartan los pasos más viejos
+            const HISTORY_BUDGET = Math.max(256, Math.min(1024, (navigator.deviceMemory || 4) * 96)) * 1024 * 1024;
+            function historyEntryObjects(entry, out) {
+                if (!entry) return;
+                if (entry.type === 'stroke') { if (entry.before) out.add(entry.before.isPatch ? entry.before.canvas : entry.before); if (entry.after) out.add(entry.after.isPatch ? entry.after.canvas : entry.after); }
+                else if (entry.type === 'layers_state' && entry.snapshot) entry.snapshot.layers.forEach(i => out.add(i.pixels));
+            }
+            const objBytes = (o) => o ? (o.width * o.height * 4) : 0;
+            function trimHistory() {
+                const seen = new Set();
+                state.redoStack.forEach(e => historyEntryObjects(e, seen));
+                state.undoStack.forEach(e => historyEntryObjects(e, seen));
+                let total = 0;
+                seen.forEach(o => { total += objBytes(o); });
+                while (total > HISTORY_BUDGET && state.undoStack.length > 1) {
+                    const old = state.undoStack.shift();
+                    const objs = new Set(); historyEntryObjects(old, objs);
+                    const still = new Set();
+                    state.redoStack.forEach(e => historyEntryObjects(e, still));
+                    state.undoStack.forEach(e => historyEntryObjects(e, still));
+                    objs.forEach(o => { if (!still.has(o)) total -= objBytes(o); });
+                }
+            }
+
             function captureLayersSnapshot() {
                 return {
                     activeLayerId: state.activeLayerId,
@@ -3728,14 +3872,16 @@
                         imageData: l.imageData ? { ...l.imageData, crop: { ...l.imageData.crop } } : null,
                         textData: l.textData ? { ...l.textData } : null,
                         wigglyStrokes: (l.wigglyStrokes || []).slice(),
-                        pixels: l.ctx.getImageData(0, 0, l.canvas.width, l.canvas.height)
+                        // Copia en GPU, y reutilizada si la capa no cambió desde la última instantánea
+                        pixels: l._snapCopy || (l._snapCopy = copyLayerCanvas(l))
                     }))
                 };
             }
 
             function restoreLayersSnapshot(snapshot) {
                 if (!snapshot) return;
-                markAllLayersDirty();
+                contentRev++;
+                tlMarkDirty(null);
                 // Reutiliza los canvas existentes (sin recrear DOM ni buffers) y solo vuelca píxeles
                 const existing = new Map(state.layers.map(l => [l.id, l]));
                 const keep = new Set(snapshot.layers.map(i => i.id));
@@ -3748,18 +3894,30 @@
                         layer.canvas.remove();
                         layer = null;
                     }
+                    const drawPixels = (ctx) => {
+                        if (item.pixels instanceof ImageData) { ctx.putImageData(item.pixels, 0, 0); return; }
+                        ctx.save();
+                        ctx.globalAlpha = 1;
+                        ctx.globalCompositeOperation = 'copy';
+                        ctx.drawImage(item.pixels, 0, 0);
+                        ctx.restore();
+                    };
                     if (layer) {
-                        layer.ctx.putImageData(item.pixels, 0, 0);
+                        // Si la capa ya tiene exactamente esos píxeles (misma copia), no se toca: sin redibujar ni recodificar
+                        if (layer._snapCopy !== item.pixels) {
+                            drawPixels(layer.ctx);
+                            layer._pngCache = null;
+                        }
                     } else {
                         const canvas = document.createElement('canvas');
                         canvas.width = state.canvasWidth;
                         canvas.height = state.canvasHeight;
                         canvas.dataset.layerId = item.id;
                         canvas.className = 'absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-150';
-                        const ctx = cqApplyToCtx(canvas.getContext('2d', cqContextOptions({ willReadFrequently: true })));
+                        const ctx = cqApplyToCtx(canvas.getContext('2d', cqContextOptions()));
                         ctx.lineCap = 'round';
                         ctx.lineJoin = 'round';
-                        ctx.putImageData(item.pixels, 0, 0);
+                        drawPixels(ctx);
                         layer = { id: item.id, canvas, ctx };
                     }
                     layer.name = item.name;
@@ -3768,6 +3926,7 @@
                     layer.imageData = item.imageData ? { ...item.imageData, crop: { ...item.imageData.crop } } : null;
                     layer.textData = item.textData ? { ...item.textData } : null;
                     layer.wigglyStrokes = (item.wigglyStrokes || []).slice();
+                    if (!(item.pixels instanceof ImageData)) layer._snapCopy = item.pixels;
                     next.push(layer);
                 });
                 state.layers = next;
@@ -3778,12 +3937,15 @@
                 renderLayersUI();
             }
 
-            function pushLayersHistorySnapshot(snapshot) {
+            // changed: capas cuyos PÍXELES cambiaron (undefined = todas, por seguridad; [] = ninguna, p. ej. añadir/borrar capa)
+            function pushLayersHistorySnapshot(snapshot, changed) {
                 if (!snapshot) return;
-                markAllLayersDirty();
+                if (changed === undefined) markAllLayersDirty();
+                else { changed.forEach(l => l && markLayerDirty(l)); contentRev++; tlMarkDirty(null); }
                 state.undoStack.push({ type: 'layers_state', snapshot });
                 if (state.undoStack.length > MAX_HISTORY_STEPS) state.undoStack.shift();
                 state.redoStack = [];
+                trimHistory();
                 updateHistoryButtons();
                 captureTimelapseFrame();
                 scheduleAutoSave();
@@ -3799,6 +3961,7 @@
                 state.undoStack.push({ type: 'stroke', layerId, x, y, before: beforeData, after: null, ...(extra || {}) });
                 if (state.undoStack.length > MAX_HISTORY_STEPS) state.undoStack.shift();
                 state.redoStack = [];
+                trimHistory();
                 updateHistoryButtons();
                 captureTimelapseFrame();
                 scheduleAutoSave();
@@ -3866,8 +4029,8 @@
 
                 const layer = state.layers.find(l => l.id === entry.layerId);
                 if (layer) {
-                    entry.after = layer.ctx.getImageData(entry.x, entry.y, entry.before.width, entry.before.height);
-                    layer.ctx.putImageData(entry.before, entry.x, entry.y);
+                    entry.after = capturePatch(layer.canvas, entry.x, entry.y, entry.before.width, entry.before.height);
+                    putPatch(layer.ctx, entry.before, entry.x, entry.y);
                     markLayerDirty(layer, { x0: entry.x, y0: entry.y, x1: entry.x + entry.before.width, y1: entry.y + entry.before.height });
                     if (entry.wgBefore) { layer.wigglyStrokes = entry.wgBefore.slice(); wgSync(); }
                     layer.imageData = null; // los píxeles son la fuente de verdad
@@ -3918,7 +4081,7 @@
 
                 const layer = state.layers.find(l => l.id === entry.layerId);
                 if (layer) {
-                    layer.ctx.putImageData(entry.after, entry.x, entry.y);
+                    putPatch(layer.ctx, entry.after, entry.x, entry.y);
                     markLayerDirty(layer, { x0: entry.x, y0: entry.y, x1: entry.x + entry.after.width, y1: entry.y + entry.after.height });
                     if (entry.wgAfter) { layer.wigglyStrokes = entry.wgAfter.slice(); wgSync(); }
                     layer.imageData = null;
@@ -4091,7 +4254,7 @@
                         }
 
                         renderLayersUI();
-                        pushLayersHistorySnapshot(beforeLayersSnap);
+                        pushLayersHistorySnapshot(beforeLayersSnap, layer ? [layer] : undefined);
                         showToast('Transformación aplicada');
                         }
                     }
@@ -5190,7 +5353,8 @@
                 canvas.dataset.layerId = id;
                 canvas.className = 'absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-150';
 
-                const ctx = cqApplyToCtx(canvas.getContext('2d', cqContextOptions({ willReadFrequently: true })));
+                // Capa acelerada por GPU (antes willReadFrequently forzaba la CPU: lento al componer muchas capas grandes)
+                const ctx = cqApplyToCtx(canvas.getContext('2d', cqContextOptions()));
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
 
@@ -5244,6 +5408,7 @@
 
             function updateLayerThumbnail(layer, thumbCanvas) {
                 if (!layer || !thumbCanvas) return;
+                layer._thumbDirty = null;
                 const tCtx = thumbCanvas.getContext('2d');
                 tCtx.clearRect(0, 0, thumbCanvas.width, thumbCanvas.height);
                 tCtx.save();
@@ -5253,13 +5418,44 @@
                 tCtx.restore();
             }
 
+            // Miniatura tras un trazo: en un momento libre y solo la zona que cambió
+            // (antes se reducía la capa completa en cada trazo: muy lento en lienzos 4K)
+            let thumbIdleId = 0;
+            const thumbPending = new Set();
+            const thumbIdle = window.requestIdleCallback ? (cb) => requestIdleCallback(cb, { timeout: 800 }) : (cb) => setTimeout(cb, 120);
+            function updateLayerThumbnailRegion(layer, thumbEl) {
+                const r = layer._thumbDirty;
+                layer._thumbDirty = null;
+                const hasWg = layer.wigglyStrokes && layer.wigglyStrokes.length;
+                if (!r || r === 'all' || hasWg) { updateLayerThumbnail(layer, thumbEl); return; }
+                const tw = thumbEl.width, th = thumbEl.height;
+                const kx = tw / layer.canvas.width, ky = th / layer.canvas.height;
+                const fx = Math.max(0, Math.floor(r.x0 * kx) - 1), fy = Math.max(0, Math.floor(r.y0 * ky) - 1);
+                const fx1 = Math.min(tw, Math.ceil(r.x1 * kx) + 1), fy1 = Math.min(th, Math.ceil(r.y1 * ky) + 1);
+                if (fx1 <= fx || fy1 <= fy) return;
+                const tCtx = thumbEl.getContext('2d');
+                tCtx.save();
+                tCtx.clearRect(fx, fy, fx1 - fx, fy1 - fy);
+                tCtx.globalAlpha = layer.opacity !== undefined ? layer.opacity : 1;
+                tCtx.drawImage(layer.canvas, fx / kx, fy / ky, (fx1 - fx) / kx, (fy1 - fy) / ky, fx, fy, fx1 - fx, fy1 - fy);
+                tCtx.restore();
+            }
             function refreshActiveLayerThumbnail() {
                 const layer = getActiveLayer();
                 if (!layer) return;
-                const thumbEl = layersList.querySelector(`canvas[data-thumb-layer-id="${layer.id}"]`);
-                if (thumbEl) {
-                    updateLayerThumbnail(layer, thumbEl);
-                }
+                thumbPending.add(layer.id);
+                if (thumbIdleId) return;
+                const run = () => {
+                    thumbIdleId = 0;
+                    if (state.isDrawing) { thumbIdleId = thumbIdle(run) || 1; return; }
+                    thumbPending.forEach(id => {
+                        const l = state.layers.find(x => x.id === id);
+                        const thumbEl = l && layersList.querySelector(`canvas[data-thumb-layer-id="${id}"]`);
+                        if (thumbEl) updateLayerThumbnailRegion(l, thumbEl);
+                    });
+                    thumbPending.clear();
+                };
+                thumbIdleId = thumbIdle(run) || 1;
             }
 
             let draggedLayerIndex = null;
@@ -5503,7 +5699,7 @@
                         }
                         syncCanvasDOMOrder();
                         renderLayersUI();
-                        pushLayersHistorySnapshot(beforeSnap);
+                        pushLayersHistorySnapshot(beforeSnap, []);
                         showToast(`"${layer.name}" eliminada`);
                     });
 
@@ -7075,7 +7271,7 @@
                     const isEraser = state.tool === 'eraser';
                     const r = rect || { x: 0, y: 0, w: 1, h: 1 };
                     const ctx = layer.ctx;
-                    const before = ctx.getImageData(r.x, r.y, r.w, r.h);
+                    const before = capturePatch(layer.canvas, r.x, r.y, r.w, r.h);
                     ctx.save();
                     ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
                     if (isEraser || (cfg.engine === 'classic' && (cfg.style || 'solid') === 'solid')) {
@@ -7629,11 +7825,12 @@
             // Difuminar · Mezclar · Cuentagotas · Cubo de pintura
             // Buffers offscreen reutilizables (del tamaño del pincel): nunca se lee el lienzo completo por pointermove.
             const pxCanvases = {};
-            function pxCanvas(name, w, h) {
+            function pxCanvas(name, w, h, readback = true) {
                 let c = pxCanvases[name];
                 if (!c) {
                     c = pxCanvases[name] = document.createElement('canvas');
-                    c.ctx = c.getContext('2d', { willReadFrequently: true });
+                    // readback=false: buffer en GPU (solo se dibuja), sin lecturas de píxeles
+                    c.ctx = c.getContext('2d', readback ? { willReadFrequently: true } : cqContextOptions());
                 }
                 if (c.width !== w || c.height !== h) { c.width = w; c.height = h; c.maskKey = ''; }
                 return c;
@@ -7702,11 +7899,11 @@
 
                 const W = state.canvasWidth, H = state.canvasHeight;
                 const d = Math.max(2, Math.round(cfg.size));
-                const buf = pxCanvas('buf', d, d), tmp = pxCanvas('tmp', d, d), stamp = pxCanvas('stamp', d, d);
+                const buf = pxCanvas('buf', d, d, false), tmp = pxCanvas('tmp', d, d, false), stamp = pxCanvas('stamp', d, d, false);   // en GPU, igual que las capas
                 const mask = pxBrushMask(d, tool === 'smudge' ? cfg.hardness : 0.6);
 
                 // Instantánea de la capa: permite guardar solo el rectángulo afectado en el historial
-                const snap = pxCanvas('snap', W, H);
+                const snap = pxCanvas('snap', W, H, false);
                 snap.ctx.clearRect(0, 0, W, H);
                 snap.ctx.drawImage(layer.canvas, 0, 0);
 
@@ -7865,7 +8062,7 @@
                 const x = Math.max(0, s.x0), y = Math.max(0, s.y0);
                 const w = Math.min(s.W, s.x1) - x, h = Math.min(s.H, s.y1) - y;
                 if (w <= 0 || h <= 0) return;
-                const before = s.snap.ctx.getImageData(x, y, w, h);
+                const before = capturePatch(s.snap, x, y, w, h);
                 s.layer.imageData = null;
                 s.layer.textData = null;
                 pushHistoryEntry(s.layer.id, x, y, before);
@@ -7992,7 +8189,7 @@
                     }
                 }
 
-                const before = layer.ctx.getImageData(bx0, by0, bw, bh);
+                const before = capturePatch(layer.canvas, bx0, by0, bw, bh);
                 const t = pxCanvas('fill', bw, bh);
                 t.ctx.putImageData(core, 0, 0);
                 layer.ctx.drawImage(t, bx0, by0);
@@ -8193,7 +8390,7 @@
                 const rect = clampBox(s.box, strokeCanvas.width, strokeCanvas.height);
                 const layer = s.layer;
                 if (rect && layer) {
-                    const before = layer.ctx.getImageData(rect.x, rect.y, rect.w, rect.h);
+                    const before = capturePatch(layer.canvas, rect.x, rect.y, rect.w, rect.h);
                     layer.ctx.save();
                     layer.ctx.globalAlpha = s.cfg.opacity;
                     layer.ctx.drawImage(strokeCanvas, rect.x, rect.y, rect.w, rect.h, rect.x, rect.y, rect.w, rect.h);
@@ -9020,7 +9217,7 @@
                     align: cfg.align, opacity: cfg.opacity, tracking: cfg.tracking || 0, leading: cfg.leading || 125
                 };
                 txRenderLayer(layer);
-                pushLayersHistorySnapshot(t.beforeSnap);   // deshacer restaura la capa (o su estado previo) completa
+                pushLayersHistorySnapshot(t.beforeSnap, [layer]);   // deshacer restaura la capa (o su estado previo) completa
                 refreshActiveLayerThumbnail();
             }
 
@@ -10429,6 +10626,7 @@
                     selOverlay.height = state.canvasHeight;
                 }
                 if (selOverlay.parentElement !== canvasWrapper) canvasWrapper.appendChild(selOverlay);
+                selOverlay.style.display = '';
             }
             const selDisplayScale = () => Math.max(0.0001, (canvasWrapper.clientWidth / Math.max(1, state.canvasWidth)) * (state.zoom || 1));
 
@@ -10516,6 +10714,7 @@
                 selUpdateStrokeMask();
                 clearInterval(selAntsTimer); selAntsTimer = 0;
                 selOverlayCtx.clearRect(0, 0, selOverlay.width, selOverlay.height);
+                selOverlay.style.display = 'none';   // sin selección no se compone esta capa extra
                 selSyncUI();
             }
 
@@ -10733,20 +10932,37 @@
             // Devuelve a su estado anterior los píxeles del parche que quedan fuera de la selección
             function selRestoreOutside(layer, x, y, before) {
                 const sel = state.selection;
-                const W = state.canvasWidth;
                 const w = before.width, h = before.height;
                 if (!sel || w <= 0 || h <= 0) return;
-                const after = layer.ctx.getImageData(x, y, w, h);
-                const a32 = new Uint32Array(after.data.buffer), b32 = new Uint32Array(before.data.buffer);
-                const m = sel.mask;
-                let changed = false;
-                for (let yy = 0; yy < h; yy++) {
-                    const row = (y + yy) * W + x, o = yy * w;
-                    for (let xx = 0; xx < w; xx++) {
-                        if (!m[row + xx] && a32[o + xx] !== b32[o + xx]) { a32[o + xx] = b32[o + xx]; changed = true; }
+                if (!before.isPatch) {                                   // compatibilidad: ImageData
+                    const W = state.canvasWidth;
+                    const after = layer.ctx.getImageData(x, y, w, h);
+                    const a32 = new Uint32Array(after.data.buffer), b32 = new Uint32Array(before.data.buffer);
+                    const m = sel.mask;
+                    for (let yy = 0; yy < h; yy++) {
+                        const row = (y + yy) * W + x, o = yy * w;
+                        for (let xx = 0; xx < w; xx++) if (!m[row + xx]) a32[o + xx] = b32[o + xx];
                     }
+                    layer.ctx.putImageData(after, x, y);
+                    return;
                 }
-                if (changed) layer.ctx.putImageData(after, x, y);
+                // En GPU: fuera de la máscara se vuelve a poner el estado previo (sin leer píxeles)
+                const outside = pxCanvas('selOut', w, h, false);
+                const oc = outside.ctx;
+                oc.globalCompositeOperation = 'copy';
+                oc.drawImage(before.canvas, 0, 0);
+                oc.globalCompositeOperation = 'destination-out';
+                oc.drawImage(sel.maskCanvas, x, y, w, h, 0, 0, w, h);
+                oc.globalCompositeOperation = 'source-over';
+                const L = layer.ctx;
+                L.save();
+                L.globalAlpha = 1;
+                L.beginPath(); L.rect(x, y, w, h); L.clip();
+                L.globalCompositeOperation = 'destination-in';
+                L.drawImage(sel.maskCanvas, 0, 0);
+                L.globalCompositeOperation = 'source-over';
+                L.drawImage(outside, x, y);
+                L.restore();
             }
 
             function selActiveDrawLayer() {
@@ -10762,7 +10978,7 @@
                 const layer = selActiveDrawLayer();
                 if (!layer) return;
                 const w = sel.x1 - sel.x0, h = sel.y1 - sel.y0;
-                const before = layer.ctx.getImageData(sel.x0, sel.y0, w, h);
+                const before = capturePatch(layer.canvas, sel.x0, sel.y0, w, h);
                 layer.ctx.save();
                 layer.ctx.globalCompositeOperation = 'destination-out';
                 layer.ctx.drawImage(sel.maskCanvas, sel.x0, sel.y0, w, h, sel.x0, sel.y0, w, h);
@@ -10846,7 +11062,7 @@
                 else if (a === 'move') selBeginTransform();
             }));
             // Nuevo proyecto / borrador abierto: sin selección
-            window.addEventListener('yoshi:project-open', () => { selClear(); selEnsureOverlay(); });
+            window.addEventListener('yoshi:project-open', () => { selClear(); selOverlay.style.display = 'none'; });
 
             // Eventos de Importación y Transformación / Recorte
             inputImportImage.addEventListener('change', (e) => {
@@ -11038,7 +11254,7 @@
                     syncCanvasDOMOrder();
                     renderLayersUI({ reuseThumbs: true });
                 }
-                pushLayersHistorySnapshot(beforeSnap);
+                pushLayersHistorySnapshot(beforeSnap, []);
                 showToast(`"${layer.name}" creada`);
             });
 
@@ -11066,7 +11282,7 @@
                 layer.wigglyStrokes = [];
                 wgSync();
                 refreshActiveLayerThumbnail();
-                pushLayersHistorySnapshot(beforeSnap);
+                pushLayersHistorySnapshot(beforeSnap, [layer]);
                 showToast(`"${layer.name}" limpiada`);
             });
 
