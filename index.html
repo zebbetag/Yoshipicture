@@ -4251,7 +4251,8 @@
 
                 ctx.save();
                 ctx.globalAlpha = Math.max(0.2, cfg.opacity);
-                if (hpv && CTX_FILTER_OK) ctx.filter = `blur(${Math.max(0.4, previewSize0 * (1 - cfg.hardness) * 0.25)}px)`;
+                const previewBlur = hpv ? Math.max(0.4, previewSize0 * (1 - cfg.hardness) * 0.25) : 0;
+                if (hpv && CTX_FILTER_OK) ctx.filter = `blur(${previewBlur}px)`;
 
                 if (cfg.engine === 'classic' && (cfg.style || 'solid') === 'solid') {
                     if (cfg.tip === 'tapered') {
@@ -4264,6 +4265,13 @@
                 }
 
                 ctx.restore();
+                if (hpv && !CTX_FILTER_OK) {
+                    const out = softBlurRegion(canvasEl, 0, 0, w, h, previewBlur);
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'copy';
+                    ctx.drawImage(out, 0, 0, w, h, 0, 0, w, h);
+                    ctx.restore();
+                }
             }
 
             // --- CATÁLOGO DE PINCELES POR CATEGORÍAS ---
@@ -6573,7 +6581,88 @@
             // ===== Dureza (pincel y borrador): 100% = borde nítido; menos = borde difuminado =====
             // El trazo se dibuja un poco más delgado y se suaviza con desenfoque gaussiano,
             // así el diámetro visible se mantiene parecido al tamaño elegido.
-            const CTX_FILTER_OK = (() => { try { const c = document.createElement('canvas').getContext('2d'); c.filter = 'blur(2px)'; return c.filter === 'blur(2px)'; } catch (e) { return false; } })();
+            // Prueba REAL de ctx.filter: Safari/iPhone acepta la propiedad pero no desenfoca,
+            // así que se dibuja un punto con blur y se comprueba que se haya expandido.
+            const CTX_FILTER_OK = (() => {
+                try {
+                    if (window.__forceNoCtxFilter) return false;
+                    const c = document.createElement('canvas'); c.width = c.height = 21;
+                    const x = c.getContext('2d');
+                    if (!('filter' in x)) return false;
+                    x.filter = 'blur(3px)';
+                    x.fillStyle = '#000'; x.fillRect(9, 9, 3, 3);
+                    x.filter = 'none';
+                    return x.getImageData(4, 10, 1, 1).data[3] > 0;   // 5px fuera del punto: solo hay tinta si hubo desenfoque
+                } catch (e) { return false; }
+            })();
+            // Desenfoque gaussiano por software (3 pasadas de caja) para navegadores sin ctx.filter.
+            // Para desenfoques grandes trabaja a menor resolución y luego reescala suavemente.
+            let softBlurTmp = null, softBlurOut = null;
+            function softBlurRegion(src, sx, sy, w, h, sigma) {
+                const f = Math.max(1, sigma / 2.5);
+                const sw = Math.max(1, Math.round(w / f)), sh = Math.max(1, Math.round(h / f));
+                const s = sigma / f;
+                softBlurTmp = ensureTaperCanvas(softBlurTmp, sw, sh);
+                const t = softBlurTmp.ctx;
+                t.setTransform(1, 0, 0, 1, 0, 0);
+                t.globalCompositeOperation = 'copy';
+                t.imageSmoothingEnabled = true;
+                t.drawImage(src, sx, sy, w, h, 0, 0, sw, sh);
+                t.globalCompositeOperation = 'source-over';
+                const img = t.getImageData(0, 0, sw, sh);
+                const d = img.data, n = sw * sh;
+                // canales premultiplicados para que los bordes no se oscurezcan
+                const ch = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+                for (let i = 0, j = 0; i < n; i++, j += 4) {
+                    const a = d[j + 3] / 255;
+                    ch[0][i] = d[j] * a; ch[1][i] = d[j + 1] * a; ch[2][i] = d[j + 2] * a; ch[3][i] = d[j + 3];
+                }
+                // radios de caja equivalentes a una gaussiana (3 pasadas)
+                const wIdeal = Math.sqrt((12 * s * s / 3) + 1);
+                let wl = Math.floor(wIdeal); if (wl % 2 === 0) wl--;
+                const m = Math.round((12 * s * s - 3 * wl * wl - 12 * wl - 9) / (-4 * wl - 4));
+                const radii = [0, 1, 2].map(k => ((k < m ? wl : wl + 2) - 1) / 2);
+                const tmp = new Float32Array(n);
+                const boxH = (a, b, r) => {
+                    const iarr = 1 / (r + r + 1);
+                    for (let y = 0; y < sh; y++) {
+                        const row = y * sw;
+                        let acc = 0;
+                        for (let k = -r; k <= r; k++) acc += a[row + Math.min(sw - 1, Math.max(0, k))];
+                        for (let x = 0; x < sw; x++) {
+                            b[row + x] = acc * iarr;
+                            acc += a[row + Math.min(sw - 1, x + r + 1)] - a[row + Math.max(0, x - r)];
+                        }
+                    }
+                };
+                const boxV = (a, b, r) => {
+                    const iarr = 1 / (r + r + 1);
+                    for (let x = 0; x < sw; x++) {
+                        let acc = 0;
+                        for (let k = -r; k <= r; k++) acc += a[Math.min(sh - 1, Math.max(0, k)) * sw + x];
+                        for (let y = 0; y < sh; y++) {
+                            b[y * sw + x] = acc * iarr;
+                            acc += a[Math.min(sh - 1, y + r + 1) * sw + x] - a[Math.max(0, y - r) * sw + x];
+                        }
+                    }
+                };
+                for (const c of ch) for (const r of radii) { if (r < 0.5) continue; const rr = Math.round(r); boxH(c, tmp, rr); boxV(tmp, c, rr); }
+                for (let i = 0, j = 0; i < n; i++, j += 4) {
+                    const a = ch[3][i];
+                    const inv = a > 0.001 ? 1 / (a / 255) : 0;
+                    d[j] = ch[0][i] * inv; d[j + 1] = ch[1][i] * inv; d[j + 2] = ch[2][i] * inv; d[j + 3] = a;
+                }
+                t.putImageData(img, 0, 0);
+                softBlurOut = ensureTaperCanvas(softBlurOut, w, h);
+                const o = softBlurOut.ctx;
+                o.setTransform(1, 0, 0, 1, 0, 0);
+                o.globalCompositeOperation = 'copy';
+                o.imageSmoothingEnabled = true;
+                o.imageSmoothingQuality = 'high';
+                o.drawImage(softBlurTmp.canvas, 0, 0, sw, sh, 0, 0, w, h);
+                o.globalCompositeOperation = 'source-over';
+                return softBlurOut.canvas;
+            }
             function hardnessParams(cfg, toolName) {
                 if (toolName !== 'brush' && toolName !== 'eraser') return null;
                 const h = cfg && Number.isFinite(cfg.hardness) ? Math.max(0, Math.min(1, cfg.hardness)) : 1;
@@ -6586,7 +6675,7 @@
                 return hp ? { ...cfg, size: Math.max(0.5, cfg.size * hp.sizeMul) } : cfg;
             }
             // Dibuja `src` (recorte r) sobre ctx aplicando el desenfoque de la dureza.
-            // Sin soporte de ctx.filter (Safari antiguo) usa una sombra desplazada como desenfoque.
+            // Sin soporte real de ctx.filter (Safari / iPhone) usa el desenfoque por software.
             function drawSoftened(ctx, src, r, blur, colorHex, dx = r.x, dy = r.y) {
                 if (CTX_FILTER_OK) {
                     ctx.filter = `blur(${blur}px)`;
@@ -6594,12 +6683,9 @@
                     ctx.filter = 'none';
                     return;
                 }
-                const OFF = 100000;
-                ctx.shadowColor = colorHex || '#000000';
-                ctx.shadowBlur = blur * 2;
-                ctx.shadowOffsetX = OFF;
-                ctx.drawImage(src, r.x, r.y, r.w, r.h, dx - OFF, dy, r.w, r.h);
-                ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0;
+                // iPhone / Safari: desenfoque por software
+                const out = softBlurRegion(src, r.x, r.y, r.w, r.h, blur);
+                ctx.drawImage(out, 0, 0, r.w, r.h, dx, dy, r.w, r.h);
             }
             // Vista previa en vivo: desenfoque CSS sobre el lienzo del trazo (en px CSS)
             let strokeFilterApplied = '';
