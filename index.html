@@ -6090,6 +6090,8 @@
             function startLayerDrag(e, item, fromIndex, layer) {
                 if (e.button !== 0 && e.pointerType === 'mouse') return;
                 if (e.target.closest('button') || e.target.tagName === 'INPUT') return;
+                // Solo el ícono de puntos (izquierda) mueve la capa; el resto de la fila solo la selecciona
+                const canDrag = !!e.target.closest('.layer-grip');
                 const pid = e.pointerId, sx = e.clientX, sy = e.clientY;
                 let dragging = false, ghost = null, cards = [], fromPos = 0, targetPos = 0, step = 0, firstTop = 0, grabDY = 0, lastY = sy, raf = 0;
 
@@ -6144,6 +6146,12 @@
                     lastY = m.clientY;
                     if (!dragging) {
                         if (Math.hypot(m.clientX - sx, m.clientY - sy) <= 5) return;
+                        if (!canDrag) {   // se movió fuera del asa: no es un toque ni un arrastre de capa
+                            window.removeEventListener('pointermove', move, true);
+                            window.removeEventListener('pointerup', finish, true);
+                            window.removeEventListener('pointercancel', finish, true);
+                            return;
+                        }
                         begin();
                     }
                     m.preventDefault();
@@ -6231,12 +6239,13 @@
                             : 'bg-white hover:bg-zinc-50 text-zinc-700 border-zinc-200/80'
                     }`;
 
-                    item.style.touchAction = 'none';
+                    item.style.touchAction = 'pan-y';   // deslizar la fila desplaza la lista; solo el asa arrastra
                     item.addEventListener('pointerdown', (e) => startLayerDrag(e, item, i, layer));
 
                     const dragGrip = document.createElement('div');
                     dragGrip.title = 'Arrastrar para subir o bajar capa';
-                    dragGrip.className = `shrink-0 cursor-grab active:cursor-grabbing ${isActive ? 'text-zinc-400' : 'text-zinc-300 group-hover:text-zinc-500'}`;
+                    dragGrip.style.touchAction = 'none';
+                    dragGrip.className = `layer-grip shrink-0 p-1.5 -m-1.5 cursor-grab active:cursor-grabbing ${isActive ? 'text-zinc-400' : 'text-zinc-300 group-hover:text-zinc-500'}`;
                     dragGrip.innerHTML = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>`;
 
                     const visBtn = document.createElement('button');
@@ -13525,8 +13534,37 @@
                 showToast('Lienzo reiniciado');
             });
 
+            // Editar color: el selector dispara muchísimos eventos al arrastrar. En cada cuadro solo se
+            // actualiza lo visible (el círculo, el indicador y el color del pincel); paleta, vista previa,
+            // teoría del color y guardado se hacen al soltar o al detenerse un momento.
+            let ceHex = null, ceRaf = 0, ceIdle = 0;
+            function colorEditLight() {
+                ceRaf = 0;
+                const hex = ceHex;
+                if (!hex) return;
+                const slot = state.activeColorSlot;
+                state.colors[slot] = hex;
+                state.color = hex;
+                const sw = colorPalette.children[slot];
+                if (sw) { sw.style.backgroundColor = hex; sw.style.color = getContrastTextColor(hex); }
+                activeSlotIndicator.style.backgroundColor = hex;
+                clearTimeout(ceIdle);
+                ceIdle = setTimeout(colorEditCommit, 180);
+            }
+            function colorEditCommit() {
+                clearTimeout(ceIdle); ceIdle = 0;
+                if (ceRaf) { cancelAnimationFrame(ceRaf); ceRaf = 0; }
+                const hex = ceHex;
+                ceHex = null;
+                if (hex) updateActiveSlotColor(hex);
+            }
             customColorInput.addEventListener('input', (e) => {
-                updateActiveSlotColor(e.target.value);
+                ceHex = e.target.value;
+                if (!ceRaf) ceRaf = requestAnimationFrame(colorEditLight);
+            });
+            customColorInput.addEventListener('change', (e) => {
+                ceHex = e.target.value;
+                colorEditCommit();
             });
 
             // Eventos de Configuración de Pincel / Borrador
